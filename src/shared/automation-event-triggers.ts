@@ -38,6 +38,7 @@ export const AUTOMATION_EVENT_KINDS = {
     'security_alert',
     'workflow_finished'
   ],
+  linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
   // The automation's own URL; whoever holds its key or signature can call it.
   webhook: ['call'],
   // Checked on the host that holds the Google sign-in; never sent to Orca Cloud.

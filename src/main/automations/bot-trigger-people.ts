@@ -20,6 +20,7 @@ export type TriggerPeopleSearch = (
 const PERSON_ID: Record<AutomationConnectorEventTrigger['source'], RegExp> = {
   slack: /^[UW][A-Z0-9]{2,}$/,
   github: /^\d+$/,
+  linear: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 }
 
 export const OWN_TRIGGERS_UNSUPPORTED =

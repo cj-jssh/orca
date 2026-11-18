@@ -62,6 +62,7 @@ function bot(overrides: Partial<Bot> = {}): Bot {
     members: [],
     slack: { appId: 'A1', teamId: 'T05' },
     chatSessionId: null,
+    linear: null,
     github: null,
     createdAt: 1,
     updatedAt: 1,

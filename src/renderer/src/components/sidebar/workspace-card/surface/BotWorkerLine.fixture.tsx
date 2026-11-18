@@ -23,7 +23,6 @@ function worktree(id: string, displayName: string, repoId = repo.id): Worktree {
     comment: '',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: false,
     isPinned: false,

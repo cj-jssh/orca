@@ -32,6 +32,8 @@ function resultsToOf(choice: ResultsToChoice): AutomationBotResultsTo {
   switch (choice) {
     case 'channel':
       return { channel: '' }
+    case 'linear':
+      return { linearIssue: '' }
     case 'chat':
     case 'thread':
     case 'none':

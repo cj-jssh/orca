@@ -1,4 +1,3 @@
-import { powerMonitor } from 'electron'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import { installConnectorHost } from '../../connector-cloud/connector-host-install'
 import { registerGoogleSetupHandlers } from '../../ipc/google-setup'
@@ -28,7 +27,7 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
   }
   const runtime = state.runtime
   const userDataPath = getProfileUserDataPath()
-  const host = installConnectorHost({
+  installConnectorHost({
     runtime,
     store: state.store,
     userDataPath,
@@ -38,7 +37,6 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
   if (serve) {
     return
   }
-  powerMonitor.on('resume', host.refreshLinearLogins)
   registerGoogleSetupHandlers()
   registerSlackHandOffHandlers(() => runtime.getConnectorCloud())
   browserManager.setStandingDownloadClaim(

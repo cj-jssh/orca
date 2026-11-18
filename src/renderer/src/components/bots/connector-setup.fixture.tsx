@@ -12,6 +12,7 @@ import {
   useGitHubInstallRecord
 } from '@/lib/bot-github-install-record'
 import { BotGitHubSetupDialog } from './github/BotGitHubSetupDialog'
+import { BotLinearSetupDialog } from './linear/BotLinearSetupDialog'
 import { BotSlackCard } from './slack/BotSlackCard'
 import { BotSlackSetupDialog } from './slack/BotSlackSetupDialog'
 
@@ -27,6 +28,7 @@ const triage: Bot = {
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
   slack: null,
+  linear: null,
   github: null,
   chatSessionId: null,
   createdAt: 1,
@@ -40,6 +42,7 @@ const scout: Bot = {
   id: 'bot-scout',
   name: 'Scout',
   folder: 'scout',
+  linearWorkspaces: [acme],
   github: {}
 }
 
@@ -73,6 +76,7 @@ const neverReturns = (): Promise<never> => new Promise(() => {})
 let linearFake: Record<string, unknown> = {}
 
 function stubConnectors(
+  linear: ConnectorLinearWorkspace[],
   installations: ConnectorGitHubInstallation[]
 ): void {
   publishBots([triage, scout])

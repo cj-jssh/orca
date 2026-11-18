@@ -9,7 +9,6 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItemLinkView } from '../../../../../shared/bots/bot-items'
 import type { PRInfo } from '../../../../../shared/github/pull-requests/pull-request-types'
-import type { AppState } from '@/store/types'
 
 const openAppHttpLink = vi.fn()
 const statUserOpenedPath = vi.fn()
@@ -74,6 +73,7 @@ const BOT: Bot = {
   members: [],
   slack: null,
   chatSessionId: null,
+  linear: null,
   github: null,
   createdAt: 1,
   updatedAt: 1
@@ -127,77 +127,6 @@ it.each([
   render(<BotItemLinks bot={BOT} links={[{ kind, ref }]} chat="Home Chat" />)
   fireEvent.focus(screen.getByRole('button'))
   expect((await screen.findByRole('tooltip')).textContent).toBe(tip)
-})
-
-const FIX_LOGIN: LinearIssue = {
-  id: 'lin-1',
-  identifier: 'ENG-12',
-  title: 'Fix login',
-  url: 'https://linear.app/acme/issue/eng-12',
-  state: { name: 'Todo', type: 'unstarted', color: '#999999' },
-  team: { id: 't1', name: 'Eng', key: 'ENG' },
-  labels: [],
-  labelIds: [],
-  priority: 0,
-  updatedAt: '2026-11-14T00:00:00Z'
-}
-
-it('titles a Linear issue from Orca’s Linear cache, beside its identifier', () => {
-  useAppStore.setState({
-  })
-  render(
-    <BotItemLinks
-      bot={BOT}
-      links={[{ kind: 'url', ref: 'https://linear.app/acme/issue/eng-12/fix' }]}
-      chat="Home Chat"
-    />
-  )
-  expect(screen.getByRole('button').textContent).toBe('Fix loginENG-12')
-  useAppStore.setState({ linearIssueCache: {} })
-})
-
-it('looks Linear titles up once per cache, not on every store write, at N and 10N writes', () => {
-  let reads = 0
-  const cache: AppState['linearIssueCache'] = {}
-  for (let index = 0; index < 500; index += 1) {
-    const data = {
-      ...FIX_LOGIN,
-      id: `lin-${index}`,
-      identifier: `ENG-${index}`,
-      title: `T${index}`
-    }
-    cache[`ENG-${index}`] = {
-      fetchedAt: 1,
-      get data() {
-        reads += 1
-        return data
-      }
-    }
-  }
-  useAppStore.setState({ linearIssueCache: cache })
-  render(
-    <BotItemLinks
-      bot={BOT}
-      links={[1, 2, 3].map((n) => ({
-        kind: 'url',
-        ref: `https://linear.app/acme/issue/eng-${n}/x`
-      }))}
-      chat="Home Chat"
-    />
-  )
-  expect(screen.getAllByRole('button').map((row) => row.textContent)).toEqual([
-    'T1ENG-1',
-    'T2ENG-2',
-    'T3ENG-3'
-  ])
-  const built = reads
-  for (const writes of [5, 50]) {
-    for (let index = 0; index < writes; index += 1) {
-      useAppStore.setState({ rightSidebarOpen: index % 2 === 0 })
-    }
-    expect(reads).toBe(built)
-  }
-  useAppStore.setState({ linearIssueCache: {} })
 })
 
 it('marks Linear and Slack links with their brand mark, others with a link or file icon', () => {

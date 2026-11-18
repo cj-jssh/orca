@@ -21,7 +21,7 @@ export const CONNECTOR_CONTRACT_VERSION = 1
 export { CONNECTOR_PATHS } from './connector-cloud-paths'
 
 /** The shared-app services an owner connects in one browser trip. */
-export const CONNECTOR_CONNECT_SOURCES = ['github'] as const
+export const CONNECTOR_CONNECT_SOURCES = ['linear', 'github'] as const
 export type ConnectorConnectSource = (typeof CONNECTOR_CONNECT_SOURCES)[number]
 
 export const CONNECTOR_FEATURES = [
@@ -92,7 +92,7 @@ export const ConnectorHelloResponse = z.object({
 })
 
 /** Where an Orca Cloud conversation comes from. */
-export const CONNECTOR_CLOUD_SOURCES = ['slack', 'discord', 'github', 'webhook'] as const
+export const CONNECTOR_CLOUD_SOURCES = ['slack', 'discord', 'linear', 'github', 'webhook'] as const
 
 /** A thread; a webhook has none, only its calls' trigger deliveries. */
 export const ConnectorConversation = z.object({

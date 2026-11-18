@@ -14,7 +14,6 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { Store } from '../persistence/loading-store/store'
 import { withGitHubMembersTagged } from '../../shared/bot-types'
 
-const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
 
 export type ConnectorHostOptions = {
   runtime: OrcaRuntimeService
@@ -29,8 +28,6 @@ export type ConnectorHostOptions = {
 
 export type ConnectorHost = {
   gitHubInstallations: ConnectorGitHubInstallations
-  /** Refreshes Connect Linear's logins that are near their end, e.g. once the computer wakes. */
-  refreshLinearLogins: () => void
   /** Stops the host work's timers, for a host that stops without exiting. */
   stop: () => void
 }
@@ -150,16 +147,8 @@ export function installConnectorHost({
   runtime.botAccessWatch = accessWatch
   runtime.connectorGitHubInstallations = gitHubInstallations
   stops.push(accessWatch.start())
-  // Connect Linear's login lasts a day: refresh it after startup's rush, and on wake where the host says.
-  const refreshLinearLogins = () => {
-    refreshDueLinearLogins().catch((error: unknown) =>
-      console.warn('[linear] login refresh failed', error)
-    )
-  }
-  setTimeout(refreshLinearLogins, LINEAR_LOGIN_REFRESH_DELAY_MS).unref?.()
   return {
     gitHubInstallations,
-    refreshLinearLogins,
     stop: () => stops.splice(0).forEach((stop) => stop())
   }
 }

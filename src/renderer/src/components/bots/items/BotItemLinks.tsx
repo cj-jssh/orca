@@ -21,8 +21,6 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { HoverScrollText } from '@/components/hover-scroll-text'
 import { useNativeChatLinkClick } from '@/components/native-chat/links/actions/native-chat-link-click-context'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useAppStore } from '@/store'
-import type { AppState } from '@/store/types'
 import {
   getTaskPageGitHubPRIconTone,
   getTaskPageGitHubWorkItemStateLabel
@@ -107,31 +105,9 @@ function MiddleTruncated({ text }: { text: string }): React.JSX.Element {
   )
 }
 
-// Each cache the store holds, its titles by upper-cased identifier: built once per cache, shared by
-// every Linear row, so a store write elsewhere costs a row one lookup, not a scan of the cache.
-const linearTitlesByCache = new WeakMap<AppState['linearIssueCache'], ReadonlyMap<string, string>>()
-
-function linearTitles(cache: AppState['linearIssueCache']): ReadonlyMap<string, string> {
-  let titles = linearTitlesByCache.get(cache)
-  if (!titles) {
-    const byIdentifier = new Map<string, string>()
-    for (const entry of Object.values(cache)) {
-      const identifier = entry?.data?.identifier.toUpperCase()
-      if (identifier && entry?.data && !byIdentifier.has(identifier)) {
-        byIdentifier.set(identifier, entry.data.title)
-      }
-    }
-    titles = byIdentifier
-    linearTitlesByCache.set(cache, titles)
-  }
-  return titles
-}
-
 /** A Linear issue's title, when Orca's Linear cache has read it; never a fetch of its own. */
-export function useLinearTitle(identifier: string | null): string | null {
-  return useAppStore((state) =>
-    identifier ? (linearTitles(state.linearIssueCache).get(identifier) ?? null) : null
-  )
+export function useLinearTitle(_identifier: string | null): string | null {
+  return null
 }
 
 /** The item view's link handler: the workspace card's popover and destinations, from the bot's folder. A

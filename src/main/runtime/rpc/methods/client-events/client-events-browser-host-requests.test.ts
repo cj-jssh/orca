@@ -5,11 +5,16 @@ import {
 } from '../../../../../shared/browser/client-hosting/browser-client-host-request-protocol'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { getBrowserHostRequestRegistry } from '../../../browser-host/leases/browser-host-request-registry'
-import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'
+import {
+  eraseRpcMethods,
+  isStreamingMethod,
+  type RpcContext,
+  type RpcStreamingMethod
+} from '../../core'
 // Import the registry to avoid client-events' module-init cycle through ipc/ssh.
 import { ALL_RPC_METHODS } from '../rpc-method-registry'
 
-const subscribeMethod = eraseRpcMethods(ALL_RPC_METHODS)
+const subscribeMethod = (eraseRpcMethods(ALL_RPC_METHODS) as readonly RpcStreamingMethod[])
   .filter(isStreamingMethod)
   .find((method) => method.name === 'runtime.clientEvents.subscribe')
 

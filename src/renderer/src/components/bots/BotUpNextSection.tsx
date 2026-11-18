@@ -18,6 +18,7 @@ import {
   type UpNextState
 } from '../../../../shared/bots/bot-look-around'
 import { GitHubIcon } from '../icons/GitHubIcon'
+import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 import { BotPanelCard } from './BotPanelCard'
 import { useBotPanelFold } from './use-bot-panel-fold'

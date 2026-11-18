@@ -16,6 +16,7 @@ import { useWebhooksConnector } from '@/components/bots/webhooks/use-webhooks-co
 import { Button } from '@/components/ui/button'
 import { BotGitHubCard } from '@/components/bots/github/BotGitHubCard'
 import { BotGoogleCard } from '@/components/bots/google/BotGoogleCard'
+import { BotLinearCard } from '@/components/bots/linear/BotLinearCard'
 import { BotSlackCard } from '@/components/bots/slack/BotSlackCard'
 import { BotWebhooksCard } from '@/components/bots/webhooks/BotWebhooksCard'
 import { BotCloudSignInNotice } from '@/components/bots/BotCloudSignInNotice'
@@ -54,6 +55,10 @@ function BotConnectorEntryCard({
     case 'slack':
       return (
         <BotSlackCard bot={bot} teamId={entry.teamId} title={title} defaultOpen={defaultOpen} />
+      )
+    case 'linear':
+      return (
+        <BotLinearCard bot={bot} linear={entry.linear} title={title} defaultOpen={defaultOpen} />
       )
     case 'github':
       return (
@@ -112,7 +117,7 @@ function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: () => void }): React.JS
       <p className="max-w-64 text-xs leading-5 text-muted-foreground">
         {t(
           'bots.connectors.emptyNote',
-          'Let people reach {{name}} in Slack and GitHub, and let it work in your Google and other apps.',
+          'Let people reach {{name}} in Slack, GitHub and Linear, and let it work in your Google and other apps.',
           { name: bot.name }
         )}
       </p>

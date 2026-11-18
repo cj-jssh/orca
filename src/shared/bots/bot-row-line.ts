@@ -75,9 +75,13 @@ export type BotRowLineInput<R> = {
   now: number
 }
 
-/** Its kept place, else what an older link can say: the service's name. */
+// A Linear thread's title starts with its issue key ("ENG-42 · …"), for links from before places were kept.
+const LINEAR_KEY = /^[A-Z][A-Z0-9]*-\d+\b/
+
+/** Its kept place, else what an older link can say: a Linear key, or the service's name. */
 function threadPlace(link: BotRowLineLink): BotRowPlace {
-  return { source: link.source, label: link.place ?? CONNECTOR_SOURCE_NAMES[link.source] }
+  const key = link.source === 'linear' ? LINEAR_KEY.exec(link.title ?? '')?.[0] : undefined
+  return { source: link.source, label: link.place ?? key ?? CONNECTOR_SOURCE_NAMES[link.source] }
 }
 
 /** Paused; else what needs the owner, its chats' or threads' first, then the rest's; else what is

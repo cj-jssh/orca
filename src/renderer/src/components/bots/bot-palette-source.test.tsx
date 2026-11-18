@@ -202,6 +202,7 @@ function makeBot(id: string, name: string): Bot {
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
     slack: null,
+    linear: null,
     github: null,
     chatSessionId: null,
     createdAt: 1,

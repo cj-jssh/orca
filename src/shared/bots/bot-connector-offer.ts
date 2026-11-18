@@ -6,10 +6,10 @@ import type {
   AgentJournalPlainStatusItem
 } from '../agent-session/journal/agent-session-journal-types'
 import { CONNECTOR_SOURCE_NAMES } from '../connectors/external-conversation-link'
-import { botSlackApps, type Bot } from '../bot-types'
+import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { googleBotAsk, type GoogleBotConnectState } from '../google/google-bot-connect-state'
 
-export const CONNECTOR_OFFER_SOURCES = ['slack', 'github', 'google'] as const
+export const CONNECTOR_OFFER_SOURCES = ['slack', 'linear', 'github', 'google'] as const
 export type ConnectorOfferSource = (typeof CONNECTOR_OFFER_SOURCES)[number]
 /** The sources whose card a bot's own links decide; Google's depends on this computer too. */
 export type LinkedOfferSource = Exclude<ConnectorOfferSource, 'google'>
@@ -31,7 +31,7 @@ export const ConnectorOfferSchema = z.object({
   /** A workspace or org the owner named that the bot isn't in yet: the card adds it. */
   workspace: z.string().trim().min(1).max(200).optional(),
   /** Already connected: the card adds access (GitHub repositories or organizations, or another
-   *  Slack workspace). */
+   *  Slack or Linear workspace). */
   addAccess: z.literal(true).optional(),
   /** The host is signed out of Orca: the card is a Sign in line for the source's events. */
   signIn: z.literal(true).optional()
@@ -85,10 +85,23 @@ export function connectorOfferOf(body: AgentJournalItemBody): ConnectorOffer | n
   return parsed.success ? parsed.data : null
 }
 
-type OfferingBot = Pick<Bot, 'slack' | 'slackApps' | 'github'>
+type OfferingBot = Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github'>
 
 function connected(bot: OfferingBot, source: LinkedOfferSource): boolean {
-  return source === 'slack' ? botSlackApps(bot).length > 0 : bot.github !== null
+  return source === 'slack'
+    ? botSlackApps(bot).length > 0
+    : source === 'linear'
+      ? botLinearWorkspaces(bot).length > 0
+      : bot.github !== null
+}
+
+/** Whether a Linear workspace the owner named is one the bot is in; the others' names live in the cloud. */
+function inNamedLinearWorkspace(bot: OfferingBot, workspace: string): boolean {
+  const wanted = workspace.toLowerCase()
+  return botLinearWorkspaces(bot).some(
+    (entry) =>
+      entry.workspaceName.toLowerCase() === wanted || entry.urlKey?.toLowerCase() === wanted
+  )
 }
 
 /**
@@ -118,14 +131,21 @@ export function signInOfferReply(
 }
 
 /** What `bot connectors --offer` answers. A source the bot has gets the card that adds access (more GitHub
- *  repositories or organizations, or another workspace). The bot eval's stand-in answers with it too. */
+ *  repositories or organizations, or another workspace), except a Linear workspace it is already in. The
+ *  bot eval's stand-in answers with it too. */
 export function connectorOfferReply(
   bot: OfferingBot,
   source: LinkedOfferSource,
   workspace: string | undefined
 ): { offered: boolean; message: string; addAccess?: true } {
   const name = CONNECTOR_OFFER_NAMES[source]
-  // A workspace named for Slack gets its own Add workspace card; GitHub's page picks the org.
+  if (source === 'linear' && workspace && inNamedLinearWorkspace(bot, workspace)) {
+    return {
+      offered: false,
+      message: `${name} is already connected in ${workspace}; no card was shown.`
+    }
+  }
+  // A workspace named for Slack or Linear gets its own Add workspace card; GitHub's page picks the org.
   if (connected(bot, source) && (source === 'github' || !workspace)) {
     return {
       offered: true,

@@ -33,7 +33,6 @@ describe('WorktreeCardDetailsHover', () => {
     const badgeMarkup = renderToStaticMarkup(
       <WorktreeCardMetaBadges
         issue={null}
-        linearIssue={null}
         review={null}
         comment={null}
         bot={bot}
@@ -42,7 +41,6 @@ describe('WorktreeCardDetailsHover', () => {
     const hoverMarkup = renderToStaticMarkup(
       <WorktreeCardDetailsHover
         issue={null}
-        linearIssue={null}
         review={null}
         comment={null}
         bot={bot}
@@ -60,7 +58,6 @@ describe('WorktreeCardDetailsHover', () => {
     const botMade = renderToStaticMarkup(
       <WorktreeCardMetaBadges
         issue={null}
-        linearIssue={null}
         review={null}
         comment={null}
         cliProvenance={cliProvenance}
@@ -70,7 +67,6 @@ describe('WorktreeCardDetailsHover', () => {
     const cliMade = renderToStaticMarkup(
       <WorktreeCardMetaBadges
         issue={null}
-        linearIssue={null}
         review={null}
         comment={null}
         cliProvenance={cliProvenance}

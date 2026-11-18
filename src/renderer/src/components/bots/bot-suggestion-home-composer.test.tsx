@@ -131,6 +131,7 @@ const bot: Bot = {
   members: [],
   slack: null,
   chatSessionId: HOME_CHAT,
+  linear: null,
   github: null,
   createdAt: 1,
   updatedAt: 1

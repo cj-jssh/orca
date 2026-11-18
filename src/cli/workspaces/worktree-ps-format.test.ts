@@ -30,7 +30,6 @@ function row(overrides: Partial<RuntimeWorktreePsSummary>): RuntimeWorktreePsSum
       title: 'Sleep headless runs',
       checksStatus: 'success'
     },
-    linkedLinearIssue: null,
     linkedGitLabMR: null,
     linkedGitLabIssue: null,
     comment: '',

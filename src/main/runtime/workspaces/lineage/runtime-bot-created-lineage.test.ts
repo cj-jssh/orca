@@ -125,7 +125,6 @@ function resolvedWorktree(id: string): ResolvedWorktree {
     hostId: 'local',
     instanceId: id,
     linkedPR: null,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: false,
     isPinned: false,

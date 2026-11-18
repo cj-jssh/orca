@@ -18,6 +18,7 @@ export function serveBotConnectors(
         bot: bot.name,
         services: botConnectorServices(bot, {
           gh: state.github?.signedOut ? 'signed-out' : 'signed-in',
+          linear: !state.linearSignedOut
         }),
         workspaces: workspaces(state)
       }

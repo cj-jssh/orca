@@ -3,7 +3,7 @@ import type { Bot } from '../../shared/bot-types'
 import { botAccountSwitchBlocker } from './bot-account-switch-blocker'
 import { stampBotLinkOwners } from '../../shared/bot-link-owners'
 
-function bot(name: string, links: Partial<Pick<Bot, 'slack' | 'github'>>): Bot {
+function bot(name: string, links: Partial<Pick<Bot, 'slack' | 'linear' | 'github'>>): Bot {
   return {
     id: name,
     name,
@@ -16,6 +16,7 @@ function bot(name: string, links: Partial<Pick<Bot, 'slack' | 'github'>>): Bot {
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
     slack: null,
+    linear: null,
     github: null,
     chatSessionId: null,
     createdAt: 1,
@@ -51,7 +52,7 @@ describe('botAccountSwitchBlocker', () => {
   })
 
   it("treats links with no recorded owner as the profile's current account's, and refuses all once it is gone", () => {
-    const blocker = blockerOver([bot('Old', { slack: { appId: 'A1', teamId: 'T1' } })])
+    const blocker = blockerOver([bot('Old', { linear: { workspaceId: 'w', workspaceName: 'W' } })])
 
     expect(blocker.refusal('user-a', 'user-a')).toBeNull()
     expect(blocker.refusal('user-b', 'user-a')).not.toBeNull()
@@ -77,13 +78,15 @@ describe('botAccountSwitchBlocker', () => {
   })
 
   it("keeps an existing link's owner when the link is edited, and stamps no owner when signed out", () => {
-    const helper = bot('Helper', {})
+    const helper = bot('Helper', {
+      linear: { workspaceId: 'w', workspaceName: 'W', ownerUserId: 'user-a' }
+    })
     const edited = stampBotLinkOwners(
       helper,
-      { ...helper, slack: { appId: 'A2', teamId: 'T1' } },
+      { ...helper, linear: { workspaceId: 'w', workspaceName: 'Renamed' } },
       () => 'user-b'
     )
-    expect(edited.slack?.ownerUserId).toBe('user-a')
+    expect(edited.linear?.ownerUserId).toBe('user-a')
     const signedOut = stampBotLinkOwners(helper, { ...helper, github: {} }, () => null)
     expect(signedOut.github?.ownerUserId).toBeUndefined()
   })

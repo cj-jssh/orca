@@ -9,18 +9,6 @@ import { useNativeChatLinkActions } from '@/components/native-chat/links/actions
 import { BotItemLinks } from './BotItemLinks'
 
 const now = Date.now()
-const SHARE_DIALOG_ISSUE: LinearIssue = {
-  id: 'lin-1',
-  identifier: 'ENG-4120',
-  title: 'Share dialog',
-  url: 'https://linear.app/acme/issue/eng-4120',
-  state: { name: 'Todo', type: 'unstarted', color: '#999999' },
-  team: { id: 't1', name: 'Eng', key: 'ENG' },
-  labels: [],
-  labelIds: [],
-  priority: 0,
-  updatedAt: '2026-11-14T00:00:00Z'
-}
 const min = 60_000
 type PrState = 'open' | 'draft' | 'merged' | 'closed'
 const pr = (
@@ -85,8 +73,7 @@ export const liveWorkersAndPr = defineFixture({
 /** The signed-off mock's link set: every PR state, an uncached PR, a cached issue, another repo. */
 export const mixedLinks = defineFixture({
   width: 400,
-  store: {
-  },
+  store: {},
   render: () =>
     frame([
       worker('d1', 'Fix the snapshot test', 'working', { startedAt: now - 6 * min }),

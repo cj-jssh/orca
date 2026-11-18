@@ -40,6 +40,7 @@ export const DOCS: StandInBot = {
   agent: 'claude',
   slack: { appId: 'A0DOCS', teamId: EVAL_BOT.slack.teamId },
   github: {},
+  linear: EVAL_BOT.linear,
   members: [
     {
       id: DANA.userId,

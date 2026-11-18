@@ -37,6 +37,7 @@ function bot(overrides: Partial<Bot> = {}): Bot {
     ],
     slack: { appId: 'A1', teamId: 'T05' },
     chatSessionId: null,
+    linear: null,
     github: null,
     createdAt: 1,
     updatedAt: 1,
@@ -50,6 +51,15 @@ const linearState = {
   ok: true,
   value: {
     workspaces: [
+      {
+        workspaceId: 'org-1',
+        name: 'Acme',
+        urlKey: 'acme',
+        installed: true,
+        userId: 'L-me',
+        userName: 'Dana',
+        defaultBotId: null
+      }
     ],
     installUrl: 'https://connector.example/linear/install'
   }
@@ -62,6 +72,11 @@ const gitHubOn = {
     installUrl: 'https://connector.example/github/install?state=s',
     account: { userId: '42', login: 'dana' },
     installations: [
+      {
+        installationId: '7',
+        accountLogin: 'acme',
+        repositories: [{ fullName: 'acme/web' }, { fullName: 'acme/api' }]
+      }
     ],
     defaultBotId: null
   }
@@ -179,6 +194,10 @@ describe('BotConnectorsSection', () => {
     renderWith(
       bot({ slack: null, members: [], github: {} }),
       { state: 'not_created' },
+      {
+        ok: true,
+        value: { ...gitHubOn.value, account: null, installations: [] }
+      }
     )
     await screen.findByRole('button', { name: 'Finish setup' })
     expect(screen.getByRole('button', { name: 'GitHub' }).getAttribute('aria-expanded')).toBe(
@@ -196,8 +215,15 @@ describe('BotConnectorsSection', () => {
     renderWith(
       bot({
         slack: null,
+        linear: { workspaceId: 'org-1', workspaceName: 'Acme' },
         members: [
           { id: 'U-sam', name: 'Sam Lee' },
+          {
+            id: 'L-bea',
+            name: 'Bea on Linear',
+            source: 'linear',
+            workspaceId: 'org-1'
+          }
         ]
       }),
       { state: 'not_created' }
@@ -252,6 +278,10 @@ describe('BotConnectorsSection', () => {
     renderWith(
       bot({ slack: null, members: [], github: {} }),
       { state: 'not_created' },
+      {
+        ok: true,
+        value: { ...gitHubOn.value, account: null, installations: [] }
+      }
     )
     // Not linked shows as its fix, in the status's place.
     expect(await screen.findByRole('button', { name: 'Finish setup' })).toBeDefined()
@@ -271,8 +301,45 @@ describe('BotConnectorsSection', () => {
           { appId: 'A1', teamId: 'T05' },
           { appId: 'A2', teamId: 'T06' }
         ],
+        linearWorkspaces: [
+          { workspaceId: 'org-1', workspaceName: 'Acme' },
+          { workspaceId: 'org-2', workspaceName: 'Beta', urlKey: 'beta' }
+        ],
         github: { removedInstallationIds: ['8'] }
       }),
+      {
+        state: 'installed',
+        teamId: 'T05',
+        teamName: 'Globex',
+        appId: 'A1',
+        botUserId: 'UB',
+        installerUserId: 'U07',
+        teams: [
+          {
+            state: 'installed',
+            teamId: 'T05',
+            teamName: 'Globex',
+            appId: 'A1',
+            botUserId: 'UB',
+            installerUserId: 'U07'
+          },
+          { state: 'created', teamId: 'T06', appId: 'A2' }
+        ]
+      },
+      {
+        ...gitHubOn,
+        value: {
+          ...gitHubOn.value,
+          installations: [
+            ...gitHubOn.value.installations,
+            {
+              installationId: '8',
+              accountLogin: 'old-org',
+              repositories: null
+            }
+          ]
+        }
+      }
     )
     expect(await screen.findByText('installed by U07')).toBeDefined()
     // Each row is titled for its own place; the workspace not installed yet has no name to show.

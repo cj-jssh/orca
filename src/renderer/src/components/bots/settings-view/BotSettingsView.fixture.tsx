@@ -28,6 +28,7 @@ const builder: Bot = {
   notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true },
   members: [],
   slack: null,
+  linear: null,
   github: {},
   google: true,
   skillProjects: ['orca', 'website'],
@@ -181,6 +182,7 @@ function at(
 // On Linear in Acme with two people, one asking: Linear's whole list on the Who can ask page.
 const withPeople: Bot = {
   ...builder,
+  linear: { workspaceId: 'org-1', workspaceName: 'Acme' },
   members: [
     { id: 'L-bea', name: 'Bea Ortiz', source: 'linear', workspaceId: 'org-1' },
     { id: 'L-jo', name: 'Jo Park', source: 'linear', workspaceId: 'org-1' }
@@ -272,6 +274,7 @@ export const memoryPage = at('page', 'memory', 900)
 export const whoCanAskEmpty = at('panel', 'who-can-ask', 380, {
   ...builder,
   slack: null,
+  linear: null,
   github: null
 })
 export const whoCanAskPeople = at('panel', 'who-can-ask', 380, withPeople, linkedLinear)

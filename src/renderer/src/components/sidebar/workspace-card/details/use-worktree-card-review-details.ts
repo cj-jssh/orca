@@ -76,6 +76,8 @@ export function useWorktreeCardReviewDetails({
     prDisplay
   } = resolveWorktreeCardReview(worktree, hostedReviewEntry, prCacheEntry, t)
 
+  const linkedCnbPR = worktree.linkedCnbPR ?? null
+
   return {
     detachedHeadDisplay,
     branch,
@@ -94,6 +96,7 @@ export function useWorktreeCardReviewDetails({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCnbPR,
     cachedBranchFallbackGitHubPRNumber,
     prDisplay
   }

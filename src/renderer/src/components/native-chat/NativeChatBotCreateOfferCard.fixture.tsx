@@ -18,6 +18,7 @@ function makeBot(id: string, name: string, createdAt: number, avatar: string | n
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
     slack: null,
+    linear: null,
     github: null,
     chatSessionId: null,
     createdAt,

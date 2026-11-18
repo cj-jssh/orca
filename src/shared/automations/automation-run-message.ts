@@ -54,6 +54,7 @@ const WaitEndingSchema = z.discriminatedUnion('kind', [
 const EVENT_SOURCES: Record<AutomationRunEvent['source'], true> = {
   slack: true,
   github: true,
+  linear: true,
   webhook: true,
   gmail: true,
   calendar: true

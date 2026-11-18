@@ -4,21 +4,12 @@ import type { PersistedTrustedOrcaHooks } from '../../../../../src/shared/worksp
 import type { RpcAcceptedResult } from '../../../transport/rpc/rpc-accepted-result'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
-import {
-  taskLinearStatusRead,
-  taskPreflightRead
-} from '../../../tasks/screen-state/mobile-task-runtime-operations'
+import { taskPreflightRead } from '../../../tasks/screen-state/mobile-task-runtime-operations'
 import {
   filterAvailableTaskProviders,
   normalizeVisibleTaskProviders,
   type TaskProvider
 } from '../../../../../src/shared/work-items/task-providers'
-import {
-  readJiraConnectionProbeReply,
-  type MobileJiraConnection
-} from '../../../tasks/providers/jira/jira-mobile-connection'
-import { jiraConnectionStatusProbe } from '../../../tasks/providers/jira/mobile-jira-operations'
-import { useMobileJiraConnectionState } from '../../../tasks/providers/jira/use-mobile-jira-connection-state'
 import type { NewWorktreeRuntimeSettings } from './new-worktree-agent-selection'
 import { newWorkspaceUiStateRead } from './new-workspace-operations'
 
@@ -55,7 +46,6 @@ export function useNewWorkspaceRuntimeContext(
   trustedOrcaHooks: PersistedTrustedOrcaHooks
   setTrustedOrcaHooks: (trust: PersistedTrustedOrcaHooks) => void
   availableProviders: TaskProvider[]
-  jiraConnection: MobileJiraConnection
 } {
   // Owned by the selected host, not the client object, which is rebuilt when any server's relay
   // changes. A fresh owner per selection keeps A -> B -> A from reviving the first A's callbacks.
@@ -92,23 +82,13 @@ export function useNewWorkspaceRuntimeContext(
     (trust: PersistedTrustedOrcaHooks) => publish({ trustedOrcaHooks: trust }),
     [publish]
   )
-  // Tasks can offer Jira setup; the composer requires a connected site.
-  const [jiraConnection, setJiraConnection] = useMobileJiraConnectionState(
-    client,
-    visible ? `visible:${hostId ?? ''}` : 'hidden'
-  )
-
   useEffect(() => {
     if (!visible || !client) {
       return
     }
     let stale = false
     void (async () => {
-      const probes = Promise.allSettled([
-        taskPreflightRead.request(client),
-        taskLinearStatusRead.request(client)
-      ])
-      const jiraProbe = Promise.allSettled([jiraConnectionStatusProbe.request(client)])
+      const probes = Promise.allSettled([taskPreflightRead.request(client)])
       const [settingsRes, uiRes] = await Promise.allSettled([
         optionalSettingsRead.request(client),
         newWorkspaceUiStateRead.request(client)
@@ -135,7 +115,7 @@ export function useNewWorkspaceRuntimeContext(
         }
       }
 
-      const [preflightRes, linearRes] = await probes
+      const [preflightRes] = await probes
       if (stale) {
         return
       }
@@ -144,21 +124,13 @@ export function useNewWorkspaceRuntimeContext(
           readProbeMember(settledValue(preflightRes, taskPreflightRead.interpret), 'glab'),
           'installed'
         ) === true
-      const linearConnected =
-        readProbeMember(settledValue(linearRes, taskLinearStatusRead.interpret), 'connected') ===
-        true
       const visibleProviders = normalizeVisibleTaskProviders(settingsValue?.visibleTaskProviders)
       const availableProviders = filterAvailableTaskProviders(visibleProviders, {
         gitlabInstalled: glabInstalled,
-        linearConnected
+        // Mobile has no CNB client yet, so it offers the code hosts it can serve.
+        cnbConnected: false
       }).filter((provider) => visibleProviders.includes(provider))
       publish({ availableProviders })
-      const [jiraRes] = await jiraProbe
-      if (!stale) {
-        setJiraConnection(
-          readJiraConnectionProbeReply(jiraRes.status === 'fulfilled' ? jiraRes.value : null)
-        )
-      }
     })()
     return () => {
       stale = true
@@ -170,7 +142,6 @@ export function useNewWorkspaceRuntimeContext(
     setRuntimeSettings,
     trustedOrcaHooks,
     setTrustedOrcaHooks,
-    availableProviders,
-    jiraConnection
+    availableProviders
   }
 }

@@ -70,6 +70,8 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
         bot,
         {
           gh,
+          // The Linear task-tracker CLI is gone, so no host reports a Linear sign-in here.
+          linear: false,
           google: getGoogleConnect()?.accounts() ?? [],
           googleApp: Boolean(getGoogleConnect()?.client())
         },

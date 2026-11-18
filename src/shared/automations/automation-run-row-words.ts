@@ -22,6 +22,7 @@ export type AutomationRunResend = 'offer' | 'sent' | 'none'
 const SOURCE_LABELS = {
   github: 'github',
   slack: 'slack',
+  linear: 'linear',
   webhook: 'webhook',
   gmail: 'gmail',
   calendar: 'calendar'
@@ -52,7 +53,8 @@ const DONE_ON = new Set([
   'what.github.review',
   'what.github.mentioned',
   'what.github.pr_pushed',
-  'what.github.review_requested'
+  'what.github.review_requested',
+  'what.linear.mentioned'
 ])
 
 function isCopyKey(key: string): key is AutomationRunCopyKey {
@@ -188,7 +190,9 @@ export function automationRunEventLink(
       ? say('openOnGitHub')
       : event.source === 'slack'
         ? say('openInSlack')
-        : say('openLink')
+        : event.source === 'linear'
+          ? say('openInLinear')
+          : say('openLink')
   return { url: url.toString(), label }
 }
 

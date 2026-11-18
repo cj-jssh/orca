@@ -53,7 +53,6 @@ const worktree: Worktree = {
   comment: '',
   linkedIssue: null,
   linkedPR: null,
-  linkedLinearIssue: null,
   isArchived: false,
   isUnread: false,
   isPinned: false,
@@ -73,6 +72,7 @@ const madeBot: Bot = {
   members: [],
   slack: null,
   chatSessionId: null,
+  linear: null,
   github: null,
   createdAt: 1,
   updatedAt: 1

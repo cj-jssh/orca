@@ -25,7 +25,7 @@ function filePath(id: string): string {
 }
 
 function createCache() {
-  return createIntegrationTokenFileCache({ service: 'Jira', filePath })
+  return createIntegrationTokenFileCache({ service: 'CNB', filePath })
 }
 
 describe('integration token file cache', () => {
@@ -59,7 +59,7 @@ describe('integration token file cache', () => {
   it('uses the backing path as part of a credential identity', () => {
     let path = filePath('first')
     writeFileSync(path, 'first-token')
-    const cache = createIntegrationTokenFileCache({ service: 'Linear', filePath: () => path })
+    const cache = createIntegrationTokenFileCache({ service: 'Google', filePath: () => path })
     expect(cache.read('workspace')).toBe('first-token')
     path = filePath('second')
     expect(cache.has('workspace')).toBe(false)

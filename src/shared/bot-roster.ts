@@ -1,6 +1,6 @@
 // The bots on this computer as another bot sees them: what each is for, where it is linked, and the
 // address that mails it.
-import { botSlackApps, type Bot, type BotAgent } from './bot-types'
+import { botLinearWorkspaces, botSlackApps, type Bot, type BotAgent } from './bot-types'
 import { soulDescription } from './bot-soul'
 
 /** `--to bot:<name>` or `--to bot:<id>` mails that bot. */
@@ -89,6 +89,8 @@ export function botRosterFields(
     | 'paused'
     | 'slack'
     | 'slackApps'
+    | 'linear'
+    | 'linearWorkspaces'
     | 'github'
   >
 ): Omit<BotRosterEntry, 'specialty'> {
@@ -103,10 +105,13 @@ export function botRosterFields(
 
 /** Where a bot's connectors are linked, by the names Orca keeps for them. */
 export function botLinkedPlaces(
-  bot: Pick<Bot, 'slack' | 'slackApps' | 'github'>
+  bot: Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github'>
 ): string[] {
   return [
     ...botSlackApps(bot).map((app) => `Slack workspace ${app.teamId}`),
+    ...botLinearWorkspaces(bot).map(
+      (linear) => `Linear ${linear.workspaceName || linear.workspaceId}`
+    ),
     ...(bot.github ? ['GitHub'] : [])
   ]
 }

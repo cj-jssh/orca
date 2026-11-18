@@ -6,11 +6,11 @@ describe('getWorktreeGitHubPRUrl', () => {
     const url = getWorktreeGitHubPRUrl(
       {
         linkedWorkItem: {
-          provider: 'linear',
+          provider: 'github',
           type: 'issue',
           number: 588,
           title: 'Task',
-          url: 'https://linear.app/team/issue/ENG-588'
+          url: 'https://github.com/acme/app/issues/588'
         },
         linkedItems: [
           { provider: 'github', type: 'pr', number: 589, url: 'https://github.com/a/b/pull/589' },

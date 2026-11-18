@@ -9,6 +9,7 @@ import { botMembersFrom, type BotMember } from '../../shared/bot-types'
 export const AUTOMATION_EVENT_SOURCE_NAMES: Record<AutomationRunEvent['source'], string> = {
   slack: 'Slack',
   github: 'GitHub',
+  linear: 'Linear',
   webhook: 'Webhook',
   gmail: 'Gmail',
   calendar: 'Google Calendar'

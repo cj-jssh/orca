@@ -34,9 +34,6 @@ function contextRecovery(error: unknown, context: CliErrorContext): ContextRecov
       remoteServerSelected: context.remoteServerSelected
     })
   }
-  if (code === 'linear_not_connected') {
-    return linearNotConnectedRecovery(context.remoteServer)
-  }
   // A remote handle sent locally looks stale rather than missing a flag.
   if (
     code === 'terminal_handle_stale' &&

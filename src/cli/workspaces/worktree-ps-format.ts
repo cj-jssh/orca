@@ -75,9 +75,6 @@ function linkLine(row: RuntimeWorktreePsSummary): string | null {
     const checks = pr.checksStatus ? `, checks ${pr.checksStatus}` : ''
     parts.push(`PR #${pr.number} ${pr.state.toLowerCase()}${title}${checks}`)
   }
-  if (row.linkedLinearIssue) {
-    parts.push(`Linear ${row.linkedLinearIssue}`)
-  }
   if (row.linkedIssue !== null) {
     parts.push(`issue #${row.linkedIssue}`)
   }

@@ -19,9 +19,8 @@ import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../../../../cloud/packages/co
 import { defineMethod, InvalidArgumentError } from '../core'
 import { withHostCloudClient } from './bots-slack'
 
-// Linear's link hands the linked user's own sign-in to this host, which keeps it.
-const keepLogin = (source: 'linear' | 'github') =>
-  source === 'linear' ? keepConnectedLinearLogin : undefined
+// Only GitHub's link carries no login handoff today.
+const keepLogin = (_source: 'linear' | 'github') => undefined
 
 export const BOT_CONNECT_METHODS = [
   defineMethod({

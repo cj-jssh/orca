@@ -43,6 +43,7 @@ export function storedConnectorAsker(
 const LINK_HOSTS: Partial<Record<ConnectorSource, readonly string[]>> = {
   slack: ['app.slack.com'],
   github: ['github.com'],
+  linear: ['linear.app']
 }
 const AVATAR_HOSTS = [
   '.slack-edge.com',

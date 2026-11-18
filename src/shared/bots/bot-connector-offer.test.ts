@@ -53,6 +53,7 @@ describe('a Sign in card for a host signed out of Orca', () => {
 describe('an offer for a connector the bot already has', () => {
   const linked = {
     slack: { appId: 'A1', teamId: 'T1' },
+    linear: { workspaceId: 'w1', workspaceName: 'Acme' },
     github: {}
   }
 

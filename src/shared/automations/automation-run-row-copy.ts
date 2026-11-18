@@ -6,6 +6,7 @@ export const AUTOMATION_RUN_COPY = {
   runNow: 'Run now',
   github: 'GitHub',
   slack: 'Slack',
+  linear: 'Linear',
   webhook: 'Webhook',
   gmail: 'Gmail',
   calendar: 'Calendar',
@@ -94,6 +95,10 @@ export const AUTOMATION_RUN_COPY = {
   'what.slack.mentioned': 'Mention',
   'what.slack.message': 'Message',
   'what.slack.reaction': 'Reaction',
+  'what.linear.assigned': 'Assigned',
+  'what.linear.mentioned': 'Mention',
+  'what.linear.issue_created': 'Issue created',
+  'what.linear.issue_moved': 'Issue moved',
   'what.gmail.new_email': 'New email',
   'what.calendar.starting_soon': 'Meeting starting soon',
   'what.other': 'Event'

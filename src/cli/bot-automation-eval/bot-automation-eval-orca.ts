@@ -20,7 +20,6 @@ import {
 } from '../../main/bots/bot-look-around-policy'
 import { serveOrchestration } from '../bot-orchestration-eval/bot-orchestration-eval-orca'
 import { serveConnector } from './bot-automation-eval-connector'
-import { serveOwnerLinear } from './bot-automation-eval-owner-linear'
 import { serveBotConnectors } from './bot-automation-eval-bot-connectors'
 import { serveBots } from '../bot-orchestration-eval/bot-orchestration-eval-bots'
 import {
@@ -138,10 +137,6 @@ function serve(method: string, params: Record<string, unknown>): unknown {
   const botConnectors = serveBotConnectors(state, method, params, io)
   if (botConnectors !== undefined) {
     return botConnectors
-  }
-  const linear = serveOwnerLinear(state, method, params, io)
-  if (linear !== undefined) {
-    return linear
   }
   const connector = serveConnector(state, method, params, io)
   if (connector !== undefined) {

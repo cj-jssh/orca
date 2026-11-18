@@ -6,11 +6,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { BotChatOrigin, BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
 import { GitHubIcon } from '../icons/GitHubIcon'
+import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 
 const ORIGIN_ICONS = {
   home: House,
   slack: SlackIcon,
+  linear: LinearIcon,
   github: GitHubIcon,
   automation: CalendarClock,
   side: MessageSquare
@@ -23,6 +25,8 @@ function useChatKindLabel(origin: BotChatOrigin): string {
       return t('bots.chats.home', 'Home Chat')
     case 'slack':
       return t('bots.chats.kindSlack', 'Slack thread')
+    case 'linear':
+      return t('bots.chats.kindLinear', 'Linear issue')
     case 'github':
       return t('bots.chats.kindGithub', 'GitHub thread')
     case 'automation':

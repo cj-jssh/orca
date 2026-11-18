@@ -7,6 +7,7 @@ import { botConnectorTitleText } from '../bot-connector-titles'
 import { ACCOUNT_CONNECTORS } from '../bot-connectors'
 import { BotWhoCanAskList, type BotWhoCanAskService } from '../BotWhoCanAskList'
 import { useGitHubCard } from '../github/BotGitHubCard'
+import { useLinearCard } from '../linear/BotLinearCard'
 import { useSlackWhoCanAsk } from '../slack/use-slack-who-can-ask'
 
 type PeopleEntry = Extract<BotConnectorEntry, { kind: 'slack' | 'linear' | 'github' }>
@@ -51,6 +52,7 @@ function LinearPeople({
 }: {
   bot: Bot
   entry: PeopleEntry
+  linear: BotLinear
 }): React.JSX.Element {
   return <ConnectorPeople bot={bot} entry={entry} people={useLinearCard(bot, linear).people} />
 }
@@ -83,6 +85,8 @@ export function BotWhoCanAskPage({ bot }: { bot: Bot }): React.JSX.Element {
         switch (entry.kind) {
           case 'slack':
             return <SlackPeople key={entry.key} bot={bot} entry={entry} />
+          case 'linear':
+            return <LinearPeople key={entry.key} bot={bot} entry={entry} linear={entry.linear} />
           case 'github':
             return (
               <GitHubPeople

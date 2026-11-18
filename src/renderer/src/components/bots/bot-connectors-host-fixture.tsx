@@ -4,6 +4,7 @@ import React from 'react'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
 import { refreshBotGitHub } from '@/lib/bot-github-state'
+import { refreshBotLinear } from '@/lib/bot-linear-state'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { resetComposioClientForTest } from './composio/composio-client'
 import { resetBotToolSignInsForTest } from './bot-tools-client'
@@ -25,6 +26,8 @@ export const base: Bot = {
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [{ id: 'U-sam', name: 'Sam Lee' }],
   slack: { appId: 'A1', teamId: 'T1' },
+  linear: null,
+  linearWorkspaces: [{ workspaceId: 'org-globex', workspaceName: 'Globex', urlKey: 'globex' }],
   github: {},
   google: true,
   chatSessionId: null,
@@ -37,6 +40,7 @@ export const empty: Bot = {
   name: 'Scout',
   members: [],
   slack: null,
+  linearWorkspaces: [],
   github: null,
   google: false
 }
@@ -46,6 +50,7 @@ export const slackOnly: Bot = {
   ...base,
   id: 'bot-builder',
   name: 'Bot builder',
+  linearWorkspaces: [],
   github: null,
   google: false
 }
@@ -70,6 +75,7 @@ const notAnswered = async (): Promise<{ ok: false; error: string }> => ({
 const neverReturns = (): Promise<never> => new Promise(() => {})
 
 export type StubOptions = {
+  linearLinked: boolean
   composio: boolean
   /** The key's state on each read of the status, the last one repeating. */
   keys?: ('ok' | 'rejected')[]

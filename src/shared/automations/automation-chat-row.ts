@@ -10,6 +10,7 @@ import type { AutomationRunWording, SayAutomationRun } from './automation-run-ro
 export type AutomationRowMark =
   | 'github'
   | 'slack'
+  | 'linear'
   | 'google'
   | 'webhook'
   | 'schedule'
@@ -21,6 +22,7 @@ export type AutomationRowMark =
 const SOURCE_MARKS = {
   github: 'github',
   slack: 'slack',
+  linear: 'linear',
   gmail: 'google',
   calendar: 'google',
   webhook: 'webhook'
@@ -143,7 +145,8 @@ const REPLY_EVENTS = new Set([
   'slack.mentioned',
   'github.comment',
   'github.review_comment',
-  'github.review'
+  'github.review',
+  'linear.mentioned'
 ])
 
 function waitsForReply(automation: Pick<BotAutomationFacts, 'on'>): boolean {

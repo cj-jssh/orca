@@ -4,7 +4,6 @@ import type { TaskProvider } from '../../../src/shared/work-items/task-providers
 import type { GitHubProjectSettings } from './project-board/github-project-reference'
 import type { GitHubProjectIdentity as GitHubProjectRef } from '../../../src/shared/github/projects/project-identity'
 import type { GitHubProjectSortDirection } from '../../../src/shared/github/projects/project-types'
-import type { JiraIssueFilter } from '../../../src/shared/jira/jira-types'
 
 export type GitHubTaskKind = 'issues' | 'prs'
 
@@ -15,22 +14,6 @@ export type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review'
 export type GitLabView = 'project' | 'todos'
 
 export type GitLabFilter = 'opened' | 'merged' | 'closed' | 'all'
-
-export type LinearFilter = 'assigned' | 'created' | 'all' | 'completed'
-
-export type LinearViewMode = 'list' | 'board'
-
-export type LinearGroupBy = 'none' | 'status' | 'assignee' | 'priority' | 'team'
-
-export type LinearOrderBy = 'priority' | 'updated' | 'identifier'
-
-export type LinearDisplayProperty =
-  | 'state'
-  | 'priority'
-  | 'assignee'
-  | 'team'
-  | 'labels'
-  | 'updated'
 
 export type TaskSort = 'updated' | 'repository'
 
@@ -43,10 +26,6 @@ export type TaskResumeState = {
   githubItemsPreset?: GitHubPreset | 'all' | null
   githubItemsQuery?: string
   githubProjectHiddenFieldIdsByView?: Record<string, string[]>
-  linearPreset?: LinearFilter
-  linearQuery?: string
-  jiraPreset?: JiraIssueFilter
-  jiraQuery?: string
 }
 
 export type RuntimeTaskSettings = {
@@ -57,21 +36,7 @@ export type RuntimeTaskSettings = {
   defaultTaskViewPreset?: GitHubPreset | 'all'
   visibleTaskProviders?: TaskProvider[]
   defaultRepoSelection?: string[] | null
-  defaultLinearTeamSelection?: string[] | null
   githubProjects?: GitHubProjectSettings
-}
-
-export type LinearWorkspace = {
-  id: string
-  organizationName?: string
-  displayName?: string
-}
-
-export type LinearStatusResponse = {
-  connected?: boolean
-  workspaces?: LinearWorkspace[]
-  selectedWorkspaceId?: string | 'all' | null
-  activeWorkspaceId?: string | null
 }
 
 export type GitHubIssueType = {
