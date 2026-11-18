@@ -42,14 +42,6 @@ export type WorkspaceReferenceRequest = {
   sourceContext: TaskSourceContext | null
 }
 
-export function getWorkspaceReferenceLinearWorkspaceId(
-  workspaceId?: string | null,
-  source?: TaskSourceContext | null
-): string {
-  const identity = source?.providerIdentity
-  return workspaceId ?? (identity?.provider === 'linear' ? identity.workspaceId : null) ?? 'all'
-}
-
 export function getWorkspaceReferenceRequest(
   item: WorkspaceAttachment,
   workspace: Worktree,
@@ -64,10 +56,7 @@ export function getWorkspaceReferenceRequest(
           projectId: workspace.projectId ?? repo.id,
           repo
         })
-      : item.provider === 'github' ||
-          item.provider === 'gitlab' ||
-          item.provider === 'linear' ||
-          item.provider === 'jira'
+      : item.provider === 'github' || item.provider === 'gitlab'
         ? getWorkspaceAttachmentSourceContext(item.provider, repo, workspace)
         : null)
   return {
@@ -128,7 +117,7 @@ export function workspaceReferenceReview(
   item: WorkspaceAttachment,
   details: WorkspaceReferenceDetails | undefined
 ): WorktreeCardPrDisplay | null {
-  if (item.provider === 'linear' || item.provider === 'jira' || item.type === 'issue') {
+  if (item.type === 'issue') {
     return null
   }
   return (

@@ -37,7 +37,6 @@ function fixtureWorktree(): Worktree {
     comment: 'Development fixture workspace',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: true,
     isPinned: false,

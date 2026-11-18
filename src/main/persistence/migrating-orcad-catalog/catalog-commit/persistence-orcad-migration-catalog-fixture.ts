@@ -138,7 +138,6 @@ export function dormantState(): OrcadMigrationDormantStatePayload {
           comment: 'Preserve me',
           linkedIssue: null,
           linkedPR: null,
-          linkedLinearIssue: null,
           isArchived: false,
           isUnread: true,
           isPinned: false,

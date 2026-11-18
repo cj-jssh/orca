@@ -1,5 +1,5 @@
 import { CalendarClock, CircleDot, GitMerge, SquareTerminal, StickyNote } from 'lucide-react-native'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { colors } from '../../theme/mobile-theme'
 import { themedStyleSheet } from '../../theme/themed-styles'
 import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
@@ -26,7 +26,6 @@ export function WorktreeMetaGlyphs({ presence }: { presence: WorktreeMetaGlyphPr
       {presence.cli && <SquareTerminal size={11} color={colors.textMuted} />}
       {presence.issue && <CircleDot size={11} color={colors.textMuted} />}
       {presence.jira && <TaskProviderLogo provider="jira" size={10} color={colors.textMuted} />}
-      {presence.linear && <Text style={styles.linearGlyph}>L</Text>}
       {presence.gitLabMR && <GitMerge size={11} color={colors.textMuted} />}
     </View>
   )
@@ -38,10 +37,5 @@ const styles = themedStyleSheet(() => ({
     alignItems: 'center',
     gap: 5,
     marginLeft: 2
-  },
-  linearGlyph: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.textMuted
   }
 }))

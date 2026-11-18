@@ -1,4 +1,4 @@
-// Project switches must retain workspace-scoped Jira/Linear issues and clear repo-scoped GitHub/GitLab sources.
+// Project switches must clear repo-scoped GitHub/GitLab sources.
 // Drive the real ProjectCombobox → handleProjectChange → pill render path, including main’s repo resolution.
 
 import { execFileSync } from 'node:child_process'
@@ -62,33 +62,6 @@ async function openComposerWithLinkedWorkItem(
   )
 }
 
-async function getJiraSourceContext(page: Page): Promise<TaskSourceContext> {
-  return page.evaluate(() => {
-    const state = window.__store?.getState()
-    const activeWorktreeId = state?.activeWorktreeId
-    const setup = state?.projectHostSetups.find((candidate) =>
-      state.worktreesByRepo[candidate.repoId]?.some((worktree) => worktree.id === activeWorktreeId)
-    )
-    if (!setup) {
-      throw new Error('Active project host setup is unavailable')
-    }
-    return {
-      kind: 'task-source',
-      provider: 'jira',
-      projectId: setup.projectId,
-      hostId: setup.hostId,
-      projectHostSetupId: setup.id,
-      repoId: setup.repoId,
-      providerIdentity: {
-        provider: 'jira',
-        siteId: 'e2e-jira-site',
-        siteUrl: 'https://example.atlassian.net',
-        projectKey: 'RDG'
-      }
-    }
-  })
-}
-
 async function switchComposerProject(page: Page, projectName: string): Promise<void> {
   const composer = page.getByRole('dialog')
   const combobox = composer.getByRole('combobox', { name: 'Project' })
@@ -113,32 +86,6 @@ test.describe('New workspace composer linked item across project switches', () =
 
   test.afterEach(() => {
     rmSync(tempRoot, { recursive: true, force: true })
-  })
-
-  test('keeps a Jira issue linked when the project changes', async ({ orcaPage }) => {
-    const jiraSourceContext = await getJiraSourceContext(orcaPage)
-    await openComposerWithLinkedWorkItem(
-      orcaPage,
-      {
-        type: 'issue',
-        provider: 'jira',
-        number: 0,
-        title: 'RDG-344 Migrate homepage from NuxtJS to NextJS',
-        url: 'https://example.atlassian.net/browse/RDG-344',
-        jiraIdentifier: 'RDG-344'
-      },
-      'rdg-344-nuxtjs-nextjs',
-      jiraSourceContext
-    )
-
-    const composer = orcaPage.getByRole('dialog')
-    await expect(composer).toBeVisible()
-    const sourcePill = composer.locator('[data-workspace-source-pill="true"]')
-    await expect(sourcePill).toContainText('RDG-344 Migrate homepage from NuxtJS to NextJS')
-
-    await switchComposerProject(orcaPage, SECOND_PROJECT_NAME)
-
-    await expect(sourcePill).toContainText('RDG-344 Migrate homepage from NuxtJS to NextJS')
   })
 
   test('clears a repo-scoped GitHub issue when the project changes', async ({ orcaPage }) => {

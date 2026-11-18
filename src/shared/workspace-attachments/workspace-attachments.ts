@@ -42,18 +42,12 @@ const ENGLISH_ATTACHMENT_LABELS: WorkspaceAttachmentLabelFormats = {
   issue: (number) => `Issue #${number}`
 }
 
-/** Use provider-native Linear/Jira keys; other references use PR #12-style labels. */
+/** Use the provider-native key when present; otherwise fall back to PR #12-style labels. */
 export function workspaceAttachmentReferenceLabel(
-  item: Pick<
-    WorkspaceAttachment,
-    'provider' | 'type' | 'number' | 'identifier' | 'linearIdentifier' | 'jiraIdentifier'
-  >,
+  item: Pick<WorkspaceAttachment, 'provider' | 'type' | 'number' | 'identifier'>,
   formats: WorkspaceAttachmentLabelFormats = ENGLISH_ATTACHMENT_LABELS
 ): string {
-  if (item.provider === 'linear' || item.provider === 'jira') {
-    return item.identifier ?? item.linearIdentifier ?? item.jiraIdentifier ?? `#${item.number}`
-  }
-  return formats[item.type](item.number)
+  return item.identifier ?? formats[item.type](item.number)
 }
 
 export function getWorkspaceAttachments(
@@ -112,15 +106,6 @@ function synchronizeSelection(
     result[slot] =
       selected?.provider === provider && selected.type === type ? selected.number : null
   }
-  const linear =
-    items.find(
-      (item) =>
-        item.provider === 'linear' &&
-        (item.identifier ?? item.linearIdentifier) === meta.linkedLinearIssue
-    ) ?? items.find((item) => item.provider === 'linear')
-  result.linkedLinearIssue = linear?.identifier ?? linear?.linearIdentifier ?? null
-  result.linkedLinearIssueWorkspaceId = linear?.linearWorkspaceId ?? null
-  result.linkedLinearIssueOrganizationUrlKey = linear?.linearOrganizationUrlKey ?? null
   const previous = legacyWorkspaceAttachments({
     linkedWorkItem: meta.linkedWorkItem,
     linkedTaskSourceContext: meta.linkedTaskSourceContext
@@ -207,12 +192,6 @@ export function normalizeWorkspaceAttachmentUpdate(
     ...updates,
     ...(updates.linkedWorkItem !== undefined
       ? { linkedTaskSourceContext: merged.linkedTaskSourceContext }
-      : {}),
-    ...(updates.linkedLinearIssue !== undefined
-      ? {
-          linkedLinearIssueWorkspaceId: merged.linkedLinearIssueWorkspaceId,
-          linkedLinearIssueOrganizationUrlKey: merged.linkedLinearIssueOrganizationUrlKey
-        }
       : {})
   })
   for (const item of additions) {

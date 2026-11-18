@@ -13,7 +13,6 @@ export type SettingsNavigationBuildOptions = {
   managedBrowserCreationEnabled: boolean
   mobileEmulatorCreationEnabled: boolean
   isDev: boolean
-  isLinearConnected: boolean
   projectGroups?: readonly ProjectGroupSettingsEntry[]
   repos: readonly Repo[]
   projectGrouping?: ProjectGroupingModel

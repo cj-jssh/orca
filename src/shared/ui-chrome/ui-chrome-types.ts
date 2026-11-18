@@ -1,6 +1,3 @@
-import type { LinearConcreteWorkspaceId } from '../linear/workspace-types'
-import type { LinearCustomViewModel } from '../linear/project-types'
-
 export type TaskViewPresetId = 'all' | 'issues' | 'review' | 'my-issues' | 'my-prs' | 'prs'
 
 export type OpenInApplication = {
@@ -19,9 +16,6 @@ export type LeftSidebarAppearanceMode = 'default' | 'match-terminal' | 'tinted'
 /** Strategy for the prefix prepended to worktree branch names. */
 export type BranchPrefixStrategy = 'git-username' | 'custom' | 'none'
 
-/** Casing of the Jira issue key inside generated Jira-linked workspace and branch names. */
-export type JiraIssueKeyCasing = 'lowercase' | 'preserve'
-
 export type FloatingTerminalCwdRequest = {
   path?: string
   requireTrusted?: boolean
@@ -39,8 +33,6 @@ export type WorktreeCardProperty =
   | 'branch'
   // Task metadata on workspace cards; provider-specific persisted values kept for older profiles.
   | 'issue'
-  | 'linear-issue'
-  | 'jira-issue'
   | 'pr'
   | 'automation'
   // Badge marking workspaces created through `orca worktree create`.
@@ -79,17 +71,6 @@ export type TaskResumeState = {
   githubItemsPreset?: TaskViewPresetId | null
   githubItemsQuery?: string
   githubProjectHiddenFieldIdsByView?: Record<string, string[]>
-  linearMode?: 'issues' | 'projects' | 'views' | 'in-orca'
-  linearPreset?: 'assigned' | 'created' | 'all' | 'completed'
-  linearQuery?: string
-  linearContext?: {
-    kind: 'project' | 'view'
-    id: string
-    workspaceId: LinearConcreteWorkspaceId
-    model?: LinearCustomViewModel
-  }
-  jiraPreset?: 'assigned' | 'reported' | 'all' | 'done'
-  jiraQuery?: string
 }
 
 export type RightSidebarTab =

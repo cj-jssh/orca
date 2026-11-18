@@ -5,7 +5,6 @@ import type { WorktreeMeta } from '../meta-types'
 export const WORKTREE_META_PERSISTED_DEFAULTS = {
   linkedIssue: null,
   linkedPR: null,
-  linkedLinearIssue: null,
   linkedGitLabMR: null,
   linkedGitLabIssue: null,
   linkedBitbucketPR: null,

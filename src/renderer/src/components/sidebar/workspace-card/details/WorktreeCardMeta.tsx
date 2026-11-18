@@ -42,8 +42,6 @@ export function WorktreeCardDetailsHover({
   referenceDetails,
   onManageLinks,
   issue,
-  linearIssue,
-  jiraIssue,
   review,
   comment,
   automationProvenance,
@@ -62,7 +60,6 @@ export function WorktreeCardDetailsHover({
   onEditComment,
   onOpenGitHubIssueInOrca,
   onOpenIssueInBrowser,
-  onOpenLinearIssueInOrca,
   onOpenReviewInOrca,
   onUnlinkReview,
   onOpenAutomation,
@@ -123,14 +120,12 @@ export function WorktreeCardDetailsHover({
   const taskActions = getWorktreeCardTaskActions(closeHover, {
     onEditIssue,
     onOpenGitHubIssueInOrca,
-    onOpenIssueInBrowser,
-    onOpenLinearIssueInOrca
+    onOpenIssueInBrowser
   })
   const showIdentityHeader = Boolean(branchName || workspaceTitle)
   const attachments = getWorkspaceAttachments(workspace ?? {})
   const showAttachmentCollection =
-    attachments.length > 1 ||
-    (attachments.length === 1 && !issue && !linearIssue && !jiraIssue && !review)
+    attachments.length > 1 || (attachments.length === 1 && !issue && !review)
 
   if (
     !showIdentityHeader &&
@@ -138,8 +133,6 @@ export function WorktreeCardDetailsHover({
     !onManageLinks &&
     !hasWorktreeCardDetails({
       issue,
-      linearIssue,
-      jiraIssue,
       review,
       comment,
       automationProvenance,
@@ -209,8 +202,6 @@ export function WorktreeCardDetailsHover({
 
               <WorktreeCardTaskDetailSection
                 issue={issue}
-                linearIssue={linearIssue}
-                jiraIssue={jiraIssue}
                 actions={taskActions}
                 onMenuOpenChange={handleIssueMenuOpenChange}
                 onOpenLink={onOpenLink}
@@ -223,8 +214,6 @@ export function WorktreeCardDetailsHover({
             referenceDetails={referenceDetails}
             review={review}
             issue={issue}
-            linearIssue={linearIssue}
-            jiraIssue={jiraIssue}
             showItems={showAttachmentCollection}
             onManage={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
             onOpen={onOpenLink}

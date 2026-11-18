@@ -27,7 +27,6 @@ function createHarness() {
   type Callbacks = Parameters<typeof subscribeRuntimeEnvironmentFromPreload>[2]
   let listener: Parameters<Ipc['on']>[1] | undefined
   const pending: ReturnType<typeof Promise.withResolvers<unknown>>[] = []
-  const issueRead = Promise.withResolvers<null>()
   const ipc: Ipc = {
     invoke: vi.fn((channel) => {
       if (channel !== 'runtimeEnvironments:subscribe') {
@@ -43,7 +42,6 @@ function createHarness() {
     },
     removeListener: vi.fn()
   }
-  const getIssue = vi.fn(() => issueRead.promise)
   const refreshStatus = vi.fn(async () => true)
   const fetchRuntimeEnvironmentRepos = vi.fn(async () => [])
   const acknowledgeAttention = vi.fn(async () => ({ dismissed: 0 }))
@@ -56,8 +54,7 @@ function createHarness() {
         call: vi.fn(async () => ({ id: 'r', ok: true, result: [] }))
       },
       notifications: { acknowledgeAttention },
-      browser: { sessionClientRouteImportSources: async () => ({}) },
-      linear: { getIssue }
+      browser: { sessionClientRouteImportSources: async () => ({}) }
     }
   })
   const status = createCompatibleRuntimeStatusResponse()
@@ -81,12 +78,6 @@ function createHarness() {
       }
     ],
     runtimeStatusByEnvironmentId: new Map([['host-a', { status: status.result, checkedAt: 1 }]]),
-    linearIssueCache: {},
-    linearSearchCache: {},
-    linearListCache: {},
-    linearProjectIssueCache: {},
-    linearCustomViewIssueCache: {},
-    checkLinearConnection: vi.fn(async () => {}),
     refreshRuntimeEnvironmentStatus: refreshStatus,
     fetchRuntimeEnvironmentRepos
   })
@@ -108,7 +99,6 @@ function createHarness() {
   }
   return {
     start,
-    getIssue,
     refreshStatus,
     fetchRuntimeEnvironmentRepos,
     pending,
@@ -127,12 +117,7 @@ function createHarness() {
         id: 'r',
         ok: true as const,
         _meta: { runtimeId: 'remote-runtime' },
-        result: event ?? {
-          type: 'linearLinkedIssueUpdated',
-          worktreeId: 'missing-row',
-          identifier: 'ISSUE-1',
-          workspaceId: 'workspace-a'
-        }
+        result: event ?? { type: 'worktreesChanged', repoId: 'missing-repo', sortOrderOnly: false }
       }
       listener?.(null, {
         subscriptionId: `sub-${index}`,
@@ -145,7 +130,6 @@ function createHarness() {
       pending.forEach((setup, index) =>
         setup.resolve({ subscriptionId: `sub-${index}`, requestId: 'r' })
       )
-      issueRead.resolve(null)
       for (let index = 0; index < 30; index += 1) {
         await Promise.resolve()
       }

@@ -15,7 +15,6 @@ export const WORKSPACE_ATTACHMENT_NUMBER_SLOTS = [
 
 export const WORKSPACE_ATTACHMENT_LEGACY_FIELDS = [
   ...WORKSPACE_ATTACHMENT_NUMBER_SLOTS.map(([slot]) => [slot] as const),
-  ['linkedLinearIssue', 'linkedLinearIssueWorkspaceId', 'linkedLinearIssueOrganizationUrlKey'],
   ['linkedWorkItem', 'linkedTaskSourceContext']
 ] as const
 
@@ -61,24 +60,7 @@ export function legacyWorkspaceAttachments(
   if (meta.linkedWorkItem) {
     items.unshift({
       ...meta.linkedWorkItem,
-      taskSourceContext: meta.linkedTaskSourceContext,
-      ...(meta.linkedWorkItem.provider === 'linear'
-        ? {
-            linearWorkspaceId: meta.linkedLinearIssueWorkspaceId,
-            linearOrganizationUrlKey: meta.linkedLinearIssueOrganizationUrlKey
-          }
-        : {})
-    })
-  }
-  if (meta.linkedLinearIssue?.trim()) {
-    items.push({
-      provider: 'linear',
-      type: 'issue',
-      number: 0,
-      identifier: meta.linkedLinearIssue ?? undefined,
-      linearIdentifier: meta.linkedLinearIssue ?? undefined,
-      linearWorkspaceId: meta.linkedLinearIssueWorkspaceId ?? undefined,
-      linearOrganizationUrlKey: meta.linkedLinearIssueOrganizationUrlKey ?? undefined
+      taskSourceContext: meta.linkedTaskSourceContext
     })
   }
   return normalizeWorkspaceAttachments(items)

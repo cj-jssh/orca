@@ -118,7 +118,6 @@ function isRuntimeClientEvent(
     message.type === 'sshStateChanged' ||
     message.type === 'automationsChanged' ||
     message.type === 'browserProfilesChanged' ||
-    message.type === 'linearLinkedIssueUpdated' ||
     message.type === 'activateWorktree' ||
     message.type === 'worktreeTerminalSleepState' ||
     message.type === 'workspaceViewChanged' ||

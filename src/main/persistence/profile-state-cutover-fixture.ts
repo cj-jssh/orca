@@ -188,7 +188,6 @@ function fixtureWorktreeMeta(): WorktreeMeta {
     comment: 'Preserve this comment',
     linkedIssue: null,
     linkedPR: 42,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: true,
     isPinned: true,

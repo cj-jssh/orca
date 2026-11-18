@@ -29,16 +29,12 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     deleteState: foundation.deleteState,
     branch: review.branch,
     issueEntry: review.issueEntry,
-    linearIssueEntry: review.linearIssueEntry,
-    linearIssueFallbackEntry: review.linearIssueFallbackEntry,
     prDisplay: review.prDisplay
   })
 
   const showStatus = foundation.cardProps.includes('status')
   const {
     issue: showIssue,
-    linearIssue: showLinearIssue,
-    jiraIssue: showJiraIssue,
     pr: showPR,
     automation: showAutomation,
     cli: showCli,
@@ -77,11 +73,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     hoverDetailsOpen,
     showIssue,
     issueCacheKey: review.issueCacheKey,
-    fetchIssue: foundation.fetchIssue,
-    showLinearIssue,
-    linearSourceContext: review.linearSourceContext,
-    linearWorkspaceId: review.linearWorkspaceId,
-    fetchLinearIssue: foundation.fetchLinearIssue
+    fetchIssue: foundation.fetchIssue
   })
 
   const activation = useWorktreeCardActivationActions({
@@ -131,17 +123,12 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     statusPrDisplay: props.statusPrDisplay,
     showStatus,
     showIssue,
-    showLinearIssue,
-    showJiraIssue,
     showPR,
     showAutomation,
     showCli,
     showComment,
     showPorts,
     issueDisplay: linked.issueDisplay,
-    linearIssue: linked.linearIssue,
-    linearIssueDisplay: linked.linearIssueDisplay,
-    jiraIssueDisplay: linked.jiraIssueDisplay,
     prDisplay: review.prDisplay,
     linkedGitLabMR: review.linkedGitLabMR,
     linkedBitbucketPR: review.linkedBitbucketPR,
@@ -168,8 +155,6 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     reviewChecks,
     showStatus,
     showIssue,
-    showLinearIssue,
-    showJiraIssue,
     showPR,
     showAutomation,
     showCli,

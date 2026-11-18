@@ -73,7 +73,7 @@ export function WorkspaceDecisionHoverCard({
   const t = useTranslate()
   const deleteDecision = getDeleteDecisionLabel(worktree, details, t)
   const issueLabel =
-    [details.issueLabel, details.linearIssueLabel].filter(Boolean).join(' · ') ||
+    details.issueLabel ||
     t('auto.components.status.bar.workspaceSpaceDecision.noLinkedIssue', 'No linked issue')
   return (
     <HoverCardContent

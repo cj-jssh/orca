@@ -3,8 +3,6 @@ import { Circle, GitMerge, GitPullRequest } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
-import { JiraIcon } from '@/components/icons/JiraIcon'
-import { LinearIcon } from '@/components/icons/LinearIcon'
 import { FilePathCursorTooltip } from '@/components/file-actions/file-path-cursor-tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -20,9 +18,7 @@ import type { WorktreeTaskState } from './worktree-task-state'
 const PROVIDER_MARKS: Partial<
   Record<string, (props: { className?: string }) => React.JSX.Element>
 > = {
-  GitHub: GitHubIcon,
-  Linear: LinearIcon,
-  Jira: JiraIcon
+  GitHub: GitHubIcon
 }
 
 const STALE_SHIMMER = 'shimmer shimmer-duration-2400 shimmer-steps-30'

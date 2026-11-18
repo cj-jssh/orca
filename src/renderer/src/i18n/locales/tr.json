@@ -1228,13 +1228,6 @@
       "task": "Görev",
       "automationItem": "Otomasyon"
     },
-    "linearIssue": {
-      "createLabel": "{{value0}} numaralı Linear sorunundan worktree oluştur: {{value1}}",
-      "pendingLabel": "{{value0}} numaralı Linear sorunundan worktree oluştur",
-      "loadingLabel": "{{value0}} numaralı Linear sorunu yükleniyor",
-      "createHint": "Linear sorunundan worktree oluştur",
-      "loadingHint": "Linear sorunu yükleniyor…"
-    },
     "renderCapOverflow": "{{value0}} tane daha",
     "seeMore": "Daha fazla gör",
     "filter": {
@@ -1461,7 +1454,6 @@
               "meta": {
                 "persist": {
                   "877e3638d8": "Bu çalışma alanına bağlı sorunu değiştirmek için uzak çalışma zamanını güncelleyin",
-                  "4367540861": "Linear sorunlarını bağlamak için uzak çalışma zamanını güncelleyin",
                   "github": {
                     "pr": {
                       "suppression": "GitHub pull request bağlantısını kaldırmak için uzak çalışma zamanını güncelleyin"
@@ -1504,9 +1496,6 @@
         "ui": {
           "66e3bd7ce6": "{{value0}} adresine gönderildi",
           "53883b7bc3": "{{value0}} adresine gönderilemedi"
-        },
-        "jira": {
-          "856083302c": "Jira bağlantısının yerini daha yeni bir istek aldı."
         },
         "orca": {
           "profiles": {
@@ -1878,34 +1867,6 @@
           }
         }
       },
-      "linear": {
-        "usage": {
-          "examples": {
-            "readTicket": "Bağlı bileti oku",
-            "postUpdate": "İlerleme güncellemesi paylaş",
-            "moveState": "Bileti ileri taşı",
-            "attachPr": "İnceleme bağlantısını ekle",
-            "triageFollowups": "Triyaj yap ve takip bileti oluştur",
-            "readTicketSummary": "İşe başlamadan önce bağlı Linear sorununun tüm bağlamını alın.",
-            "readTicketPrompt": "Bu worktree'ye bağlı Linear sorununu okumak üzere {{value0}} kullanın, ardından başlamadan önce hedefi ve kabul kriterlerini özetleyin.",
-            "postUpdateSummary": "Linear sorununa ilerleme bilgisi veya tamamlanma özeti içeren bir yorum ekleyin.",
-            "postUpdatePrompt": "Neyin değiştiğini ve nasıl doğrulandığını belirten bir tamamlanma güncellemesini bağlı Linear sorununda paylaşmak için {{value0}} kullanın.",
-            "moveStateSummary": "İş ilerledikçe Linear iş akışı durumunu ileri taşıyın.",
-            "moveStatePrompt": "Değişiklik hazır olduğuna göre bağlı Linear sorununu In Review durumuna taşımak için {{value0}} kullanın.",
-            "attachPrSummary": "Pull request veya merge request'i açtığınızda Linear sorununa bağlayın.",
-            "attachPrPrompt": "Bu pull request veya merge request'i bağlı Linear sorununa eklemek için {{value0}} kullanın.",
-            "triageFollowupsSummary": "Atanan kişiyi, önceliği veya tahmini ayarlayın ve üst öğeye bağlı takip biletleri oluşturun.",
-            "triageFollowupsPrompt": "Bağlı Linear sorununu triyaj etmek (öncelik ve tahmini ayarlamak) ve ertelenen temizlik için üst öğeye bağlı bir takip bileti oluşturmak üzere {{value0}} kullanın."
-          }
-        },
-        "issue": {
-          "workspace": {
-            "open": {
-              "4f2c1d8a3b": "Bu soruna bağlı çalışma alanı açılamadı."
-            }
-          }
-        }
-      },
       "codex": {
         "session": {
           "restart": {
@@ -2216,8 +2177,6 @@
         "devSearchKeywordError": "hata",
         "devSearchKeywordNotification": "bildirim",
         "projectHostsSummary": "{{value0}} sunucu",
-        "linearTitle": "Linear",
-        "linearDescription": "Linear'ın Orca'da nasıl çalıştığı, kurulum kontrol listesi, ajan becerisi ve örnek istemler.",
         "pluginsTitle": "Eklentiler",
         "pluginsDescription": "Deneysel Orca eklentilerini yükleyin ve yönetin.",
         "tasksDescription": "Sağlayıcıları bağlayın, Linear becerisini yükleyin ve Görevler bölümünde nelerin görüneceğini seçin.",
@@ -2546,33 +2505,6 @@
         "approvalsRemaining_other": "{{count}} onay kaldı",
         "approvalsRemaining_one": "{{count}} onay kaldı"
       },
-      "JiraIssueWorkspace": {
-        "b0b92666c9": "Yorum",
-        "a585fd204e": "Jira yorumu ekleyin...",
-        "2441be6f9f": "Çalışma alanı başlat",
-        "9178090e26": "Henüz yorum yok.",
-        "5cd09beaf9": "Yeniden dene",
-        "9a980b06b9": "Yorumlar",
-        "c4889a47e4": "Açıklama girilmemiş.",
-        "0f3c07a901": "backend, hata",
-        "aee97b6913": "Etiketler",
-        "444865b4a8": "Başlık",
-        "0b6b5646ed": "Atanmamış",
-        "51bed73f88": "Öncelik yok",
-        "7a96985ca0": "Kapat",
-        "76513c7898": "Jira sorunu önizlemesini kapat",
-        "857bd2f88f": "Seçili sorunu önizleyin, düzenleyin ve üzerinde çalışmaya başlayın.",
-        "0cc62bd690": "İstemi kopyala",
-        "80efa101c5": "Önerilen branch adını kopyala",
-        "38839801e8": "Anahtarı kopyala",
-        "779bb91ee0": "URL'yi kopyala",
-        "69da9a208c": "Jira'da aç",
-        "fa132c8aed": "Yorum eklenemedi.",
-        "ea21952aa3": "Jira sorunu güncellenemedi.",
-        "666cfdd835": "Bilinmiyor",
-        "ef21405c6d": "Jira sorunu",
-        "commentTooLarge": "Yorum, güvenli şekilde gönderilemeyecek kadar büyük."
-      },
       "Landing": {
         "f9eaa9e12d": "Proje ekle",
         "6ca6ff404e": "ORCA",
@@ -2595,112 +2527,6 @@
         "installGit": "Git'i yükle",
         "installGitHubCli": "GitHub CLI'yi yükle",
         "learnMore": "Daha fazla bilgi"
-      },
-      "LinearIssueMarkdownDescriptionEditor": {
-        "d9c47069ef": "Markdown",
-        "a7301a11f3": "kaydet",
-        "632096eb1c": "Bağlantı",
-        "340160f4e8": "Bağlantıyı kaldır",
-        "9eaf02ac01": "Alıntı",
-        "e2a0267c8c": "Kontrol listesi",
-        "d6b2f3d35b": "Numaralı liste",
-        "c82917e06e": "Madde işaretli liste",
-        "ad1869bd54": "Satır içi kod",
-        "28fd951b83": "Üstü çizili",
-        "5666b4493d": "İtalik",
-        "caa88f50d0": "Kalın",
-        "dddaa7a0a6": "Başlık 2",
-        "e3f741d258": "Başlık 1",
-        "68a41d5665": "Gövde metni",
-        "7c52151156": "Sorun açıklaması biçimlendirmesi",
-        "5c16ec8f14": "Bağlantı URL'si",
-        "4f2fddc2b7": "Açıklama girilmemiş."
-      },
-      "LinearIssueTextEditor": {
-        "947ba2d6f4": "kaydetmek için",
-        "04d73b72dc": "Sorun başlığı",
-        "1e08a1ec80": "Başlık zorunludur"
-      },
-      "LinearIssueWorkspace": {
-        "ad5dec37b7": "Seçili sorunu önizleyin, düzenleyin ve üzerinde çalışmaya başlayın.",
-        "c23e79e5c0": "İşlemler",
-        "b0eac92d85": "Yeniden dene",
-        "543970c87a": "Etkinlik",
-        "df4c86ed12": "Kapat",
-        "7a4997d8bb": "Linear sorunu önizlemesini kapat",
-        "e1e0a9bca9": "Çalışma alanı başlat",
-        "30a7f56c0a": "Sorundan çalışma alanı başlat",
-        "30c1242f3a": "Tanımlayıcıyı kopyala",
-        "9a9a884236": "URL'yi kopyala",
-        "97c19a84f1": "Linear URL'sini kopyala",
-        "f63ef94ea8": "Sorunlar",
-        "f6c6381593": "İstemi kopyala",
-        "5d670ec8dc": "Önerilen branch adını kopyala",
-        "937ba6ad9a": "Projeler yükleniyor",
-        "db3f269d98": "Projelerde ara",
-        "b51276c8d6": "Proje",
-        "8b5b593053": "Proje güncellenemedi",
-        "f9d4ef9807": "Proje güncellendi",
-        "38b80780c2": "Projeler yüklenemedi",
-        "42589845bc": "Oluştur",
-        "c182e02de5": "Alt sorun başlığı",
-        "8c55d6696a": "Alt sorun ekle",
-        "b25e453c9d": "Alt sorun oluşturulamadı",
-        "aeed19d003": "{{value0}} oluşturuldu",
-        "9a1317cdd3": "Alt sorun yüklenemedi",
-        "61f424f8ca": "Linear sorunu",
-        "ca8778c124": "Bilinmiyor",
-        "65239a714b": "Linear",
-        "76ffd3c937": "Eklemek için bir proje arayın.",
-        "c11b4e3cc2": "Proje bulunamadı.",
-        "519c3587f3": "Projeye ekle",
-        "openAttachedWorkspace": "Soruna bağlı çalışma alanını aç",
-        "openWorkspace": "Çalışma alanını aç",
-        "openOnLinear": "Linear'da aç",
-        "moreWorkspaceActions": "Diğer sorun çalışma alanı işlemleri",
-        "startNewWorkspace": "Yeni çalışma alanı başlat",
-        "workspaceSection": "Çalışma alanı",
-        "noWorkspaceYet": "Henüz yok",
-        "issueDescriptionLabel": "Sorun açıklaması",
-        "namedUserUpdatedIssue": "{{name}} sorunu güncelledi · {{time}}",
-        "someoneUpdatedIssue": "Birisi sorunu güncelledi · {{time}}"
-      },
-      "LinearItemDrawer": {
-        "04008e6c46": "Sorundan çalışma alanı başlat",
-        "a4fcc57522": "Henüz yorum yok.",
-        "fde849b2b6": "Yorumlar",
-        "9dc54172db": "Kapat · Esc",
-        "0190b760c1": "Linear'da aç",
-        "04a442f796": "Seçili Linear sorununu önizleyin ve düzenleyin.",
-        "d369841269": "Yorumu gönder",
-        "2fcff829a8": "Yorum ekleyin…",
-        "2820f0f0f0": "Bir yorum bırakın...",
-        "6ab35eafd5": "Yorum eklenemedi",
-        "367f828482": "Etiket bulunamadı",
-        "cddd9b04a7": "Etiketler yükleniyor",
-        "23886c7eec": "Etiket ekle",
-        "7f7b89b631": "Etiketler: {{value0}}",
-        "b2376d0179": "Üyeler yükleniyor",
-        "b5675b0694": "Kaydet",
-        "ceeb8c6153": "Temizle",
-        "fbb90300e2": "Özel tahmin",
-        "780ea6ed89": "Durum bulunamadı",
-        "59b6cd3706": "Durumlar yükleniyor",
-        "64bfffc4dd": "Etiketler",
-        "dd304de85a": "Özellikler",
-        "0be31fef8e": "Tahmin, negatif olmayan bir tam sayı olmalıdır",
-        "48e17e8cbd": "Bilinmiyor",
-        "858d0630da": "Önizlemeyi kapat",
-        "39883467f4": "Linear sorunu",
-        "fda549766e": "Yorum yapmak için {{value0}}",
-        "d71cd3003e": "+ Atanan kişi",
-        "commentTooLarge": "Yorum, güvenli şekilde gönderilemeyecek kadar büyük.",
-        "openAttachedWorkspace": "Soruna bağlı çalışma alanını aç",
-        "openWorkspace": "Çalışma alanını aç",
-        "moreWorkspaceActions": "Diğer sorun çalışma alanı işlemleri",
-        "startNewWorkspace": "Yeni çalışma alanı başlat",
-        "setEstimate": "Tahmin belirle",
-        "estimateValue": "Tahmin {{estimate}}"
       },
       "NewWorkspaceComposerCard": {
         "openExistingWorkspace": "Mevcut çalışma alanını aç",
@@ -3033,92 +2859,22 @@
       "TaskPage": {
         "ff69a30681": "İptal",
         "8ff6fdc368": "Oluşturuluyor…",
-        "919a20dd5b": "{{value0}} girin",
-        "56cdb413a2": "Virgülle ayrılmış değerler",
-        "1f0fce91e3": "{{value0}} seçin",
-        "cbcdcbe244": "Gerekli Jira alanları yükleniyor…",
         "34d97ca682": "Neler oluyor?",
-        "f161bf9ede": "Açıklama (isteğe bağlı)",
         "578f730c16": "Kısa özet",
         "16cba35bee": "Başlık",
-        "ae592fee62": "Sorun türü",
-        "7d63e2626e": "Yükleniyor...",
-        "93c57f15e5": "Proje bulunamadı.",
-        "cfb56a7868": "Proje ara...",
         "00022ec0ba": "Proje",
-        "0c11ca0b6d": "Yeni Jira sorunu",
         "d0ca4aa1d0": "Etiketler",
-        "1742eafc14": "Proje Yok",
-        "69591944e7": "Düşük",
-        "7fd59c18d8": "Orta",
-        "345b169f1f": "Yüksek",
-        "f373ab1a4f": "Acil",
-        "713179dfdc": "Öncelik yok",
-        "c8d5bec5f7": "Öncelik",
         "42a9160321": "Atanmamış",
-        "d2a876ca53": "Atanan kişi",
         "154b0fa623": "Durum",
-        "9bc8aea407": "Açıklama ekleyin...",
-        "d9151fd4e9": "Sorun başlığı",
-        "4f3cb99f41": "Takım Değiştir",
-        "c11105dac5": "Yeni sorun",
-        "1b59a07674": "Oluşturuluyor...",
-        "cf72580c04": "Bir açıklama, proje özeti yazın ya da fikirlerinizi toplayın...",
-        "2ea1c701b6": "Hedef tarih",
-        "7da41c9225": "Hedef",
-        "09623359b9": "Başlangıç tarihi",
         "7d08e8be0f": "Başlangıç",
-        "af9e877f30": "Etiket yok",
-        "d6cda23ef1": "Üyeler",
-        "cfaadb6b22": "Sorumlu yok",
-        "34da8ac06c": "Sorumlu",
-        "579f98afcd": "Kısa bir özet ekleyin...",
-        "ecbcc83140": "Proje adı",
-        "b6795e65fd": "Kapat",
-        "a98cbe7664": "Takım",
-        "02f67c0d09": "Yeni Proje",
-        "bdebffcbfe": "Seçili takım için bir Linear projesi oluşturun.",
-        "1361275ec3": "Yeni Linear projesi",
         "7f3f7b4c18": "Açıklama (isteğe bağlı, markdown)",
         "d3d0998b7d": "Yeni GitHub sorunu",
-        "6244a02f46": "Linear'da aç",
         "606a85c774": "Aç",
-        "592a55611b": "Daha fazla takım seçmeyi veya yenilemeyi deneyin; takım filtreleri şu ana kadar yüklenen sorunlara uygulanır.",
-        "618107fab3": "Getirilen sorunlardan hiçbiri seçili takımlarla eşleşmiyor",
-        "903c7af49f": "Linear sorunu bulunamadı",
-        "5ed38a49e5": "Aşağıdaki çalışma alanı hatasını inceleyin, ardından yenileyin.",
-        "cc8795e07c": "Linear sorunları yüklenemedi",
         "f362667d55": "Güncellendi",
         "b1eaa18ace": "Sorun",
-        "37e7ee311e": "Anahtar",
-        "a26a48252e": "Görüntülenecek özellikler",
-        "5d2d835467": "Sıralama",
-        "5659da12fc": "Gruplama",
         "9c57663908": "Görünüm",
-        "af377b13b1": "{{value0}} görünümü",
-        "d47248df4d": "Linear görünüm modu",
-        "f397d513e3": "Geri",
-        "8675cd6188": "Linear",
-        "733b8f2421": "Linear / Görünümler",
-        "bc06ed0fb0": "Görünümlere dön",
-        "b4e10f096e": "Sahip",
-        "a04fe7ba73": "Görünürlük",
-        "0aa8525950": "Model",
         "dfc0c79bd8": "Sorunlar",
-        "8a07f21e76": "Sağlık",
-        "851017590d": "Linear erişimi ekle",
-        "228b25028f": "Size atanan Linear sorunlarına buradan göz atın ve doğrudan çalışmaya başlayın.",
-        "6d56559467": "Linear hesabınızı bağlayın",
-        "linearLoginUnreadableTitle": "Linear'ı yeniden bağla",
-        "linearLoginUnreadableBody": "Kayıtlı Linear oturum açma bilgileri okunamıyor. Ayarlar'dan yeniden bağlayın.",
-        "eee68073b2": "Jira'da aç",
         "9497f2787c": "Çalışma alanı başlat",
-        "eba87f2edb": "Jira sorunu bulunamadı",
-        "63b2abd3aa": "Jira sorunları",
-        "e7115334aa": "Jira'yı gizle",
-        "83bce6be5c": "Jira'ya bağlan",
-        "b518ae6307": "Jira sorunlarına buradan göz atın, sorunları düzenleyin, yeni sorunlar oluşturun ve doğrudan bu sorunlar üzerinden çalışmaya başlayın.",
-        "a150c59da7": "Jira sitenizi bağlayın",
         "bcdc1330b2": "GitLab'de aç",
         "00b7ffb952": "Tür / Durum",
         "eb10c32872": "ID",
@@ -3139,38 +2895,17 @@
         "c679af7ad9": "Yapılacaklarımı yenile",
         "dfd72673e7": "Proje seçimi kaydedilemedi.",
         "b797bdd7c3": "Aramayı temizle",
-        "jiraTextMatchesNotice": "Metin eşleşmeleri gösteriliyor. Jira bu aramayı JQL olarak çalıştıramadı.",
-        "99c2755218": "Sorun arayın veya JQL girin; ör. project = ABC",
-        "2ff9fd71fd": "Jira sorunlarını yenile",
-        "0b65d3fb2c": "Linear projelerinde ara...",
-        "eec0c5c079": "Linear sorunlarında ara…",
-        "8964184a8b": "Linear'ı yenile",
-        "3feb524d42": "Yeni Linear sorunu",
-        "0cbf7e5cf3": "Linear görev modu",
         "ff53631e6f": "GitHub işini yenile",
         "6ffa6be99f": "GitHub işi yenileniyor",
         "b15ceb409d": "GitHub sorunlarında ara…",
         "eee4df4c66": "GitHub PR'larında ara...",
-        "e592d99051": "Tüm Jira siteleri",
-        "d09b7631b7": "Jira sitesi değiştirilemedi.",
-        "8029e2bd4d": "Linear'da açmak için bir Linear takımı seçin",
         "609532fae7": "Varsayılan görev kaynağı kaydedilemedi.",
         "4826fd1ad8": "Kapat · Esc",
         "1a06219d5c": "Görevleri kapat",
-        "3f594861a5": "Takım seçimi kaydedilemedi.",
-        "d0d570b306": "Linear çalışma alanı değiştirilemedi.",
-        "cb98f0350c": "{{value0}} oluşturuldu",
-        "1e1b2ad8f2": "Bu sorunu oluşturmadan önce proje çalışma alanından bir takım seçin.",
-        "3ca9b424a3": "Proje oluşturulamadı.",
         "3f9604efc7": "Sorun #{{value0}} açıldı",
         "585dba2989": "Bu soruna bağlı çalışma alanı açılamıyor.",
         "534a9c6017": "Bu pull request'e bağlı çalışma alanı açılamıyor.",
         "fe380f306c": "Varsayılan görev görünümü kaydedilemedi.",
-        "af2a8371de": "Jira sorun türleri yüklenemedi.",
-        "6775c05483": "Linear durumu güncellenemedi",
-        "745ae567d4": "\"{{value0}}\" {{value1}} için kullanılamıyor",
-        "669e419d65": "Linear görünümünde çalışma alanı bağlamı eksik.",
-        "cba2a2b7fb": "Linear projesinde çalışma alanı bağlamı eksik.",
         "f4374519ae": "Tercih ettiğiniz sorun kaynağı (upstream), {{value0}} için artık yapılandırılmamış. Bunun yerine origin kullanılıyor.",
         "e9139db03f": "{{value0}} gizlenemedi.",
         "b73717af92": "Sonraki",
@@ -3212,21 +2947,8 @@
         "5ebff3a0aa": "Yok",
         "d09bf34db7": "Kapatıldı",
         "1c893195ac": "Durum güncellenemedi",
-        "afc68824ff": "Durum bulunamadı",
-        "cc13109b5d": "Durumlar yükleniyor",
-        "d45a910c4a": "Linear durumunu {{value0}} durumundan değiştir",
-        "d8a517ad89": "Tanımlayıcı",
-        "50387522d7": "Gruplama yok",
-        "d747aed72f": "Pano",
-        "a6f7e93d7f": "Liste",
-        "e78ec261ed": "Görünümler",
         "727069bee5": "Projeler",
         "137e2a8a01": "PR'lar",
-        "18451e99df": "Tamamlandı",
-        "4b6e40e42c": "Tümü Açık",
-        "bd9965df51": "Bildirilen",
-        "1301d376f1": "Atanan",
-        "9cd11ba218": "Jira",
         "11a828abf8": "GitLab",
         "acef77f7ca": "GitHub",
         "7698af5263": "Benimkiler",
@@ -3234,16 +2956,6 @@
         "c2268a9982": "Tümü",
         "37a82eaaf8": "Merge Edildi",
         "e15ba2d2eb": "Sorun oluştur",
-        "e178c0a953": "Sorunu oluşturmadan önce bir Jira projesi seçin.",
-        "0f7b0d964a": "{{value0}} içinde yeni bir sorun oluşturur.",
-        "d7f16d0e32": "Takım Seç",
-        "5301ca0f20": "Proje oluştur",
-        "5af6f0ae5b": "Takım seç",
-        "2bdefbcac3": "Farklı bir arama sorgusu deneyin.",
-        "25ff84769a": "Bu Linear bağlamıyla eşleşen sorun yok.",
-        "60f68a2ef4": "Linear sorunları",
-        "94d900518d": "Seçili ön ayarla eşleşen sorun yok.",
-        "f51e254d35": "Farklı arama terimleri veya JQL deneyin.",
         "e224d76876": "MR",
         "03da966159": "GitLab'de kimlik doğrulayabilmemiz için bir proje seçin.",
         "d591aac6ae": "Bekleyen yapılacak iş yok. Her şey tamam!",
@@ -3259,15 +2971,9 @@
         "31f81cc334": "GitHub işi yenileniyor…",
         "bc46d8204e": "GitHub'da açmak için bir proje seçin",
         "d1132848f8": "GitHub'da açmak için bir GitHub projesi seçin",
-        "2af3ab5c58": "Linear'da açmak için bir takım seçin",
-        "aec5feeb69": "Jira sorunu oluşturulamadı.",
         "7437e340b4": "Sorun oluşturulamadı.",
         "9e03c17847": "Mevcut inceleyenleri görmek için PR ayrıntılarını açın.",
-        "246bd64aed": "{{value0}} öğesini Linear'da aç",
-        "ff90d0abc7": "{{value0}} üzerinden çalışma alanı başlat",
         "8d1e17a3ef": "{{value0}} öğesini GitHub'da aç",
-        "4ac8ff2275": "{{value0}} öğesini Jira'da aç",
-        "40eaf2c27c": "Ayrıntılar",
         "closeAsCompleted": "Tamamlandı olarak kapat",
         "closeAsNotPlanned": "Planlanmadı olarak kapat",
         "closeAsDuplicate": "Yinelenen olarak kapat",
@@ -3281,35 +2987,12 @@
         "useIssueNumber": "#{{value0}} numaralı sorunu kullan",
         "noMatchingIssuesLoaded": "Yüklenen sorunlar arasında eşleşme yok.",
         "editReviewersWithCurrent": "İnceleyenleri düzenle: {{value0}}",
-        "linearEmptyAttributeFilter": "Seçili filtrelerle eşleşen sorun yok. Bir filtreyi temizleyin veya farklı ölçütler deneyin.",
-        "linearEmptyUnfilteredScope": "Bu çalışma alanı kapsamında sorun yok. Arama yapmayı veya takımları ayarlamayı deneyin.",
-        "linearFetchMore": "Daha fazla getir",
-        "jiraSortAscending": "artan",
-        "jiraSortDescending": "azalan",
-        "jiraColumnsPicker": "Sütunlar",
-        "jiraColumnParent": "Üst öğe",
-        "jiraColumnSprint": "Sprint",
-        "jiraColumnStoryPoints": "Puanlar",
-        "jiraColumnOriginalEstimate": "Tahmin",
-        "jiraColumnRemainingEstimate": "Kalan",
-        "jiraSortBy": "Sıralama ölçütü",
-        "jiraToggleSortDirection": "{{value0}} sırala",
         "75a38d7df8": "GitHub verileri geçici olarak kullanılamıyor. API'si çökmüş, hız sınırına takılmış veya erişilemez olabilir. Lütfen kısa süre sonra tekrar deneyin.",
         "noGithubSourceDetected": "Şunun için GitHub kaynağı tespit edilemedi:",
         "noGithubSourceDetectedHint": "GitHub remote'u olmayabilir veya kaynak çözümlenemedi.",
-        "jiraLinkSourceUnavailable": "Bu Jira sorunu bağlanamadı. Jira'yı yeniden bağlayın veya eşleşen siteyi seçin, ardından tekrar deneyin.",
         "loadPageUnreachable": "Sayfa {{value0}}, GitHub aramasının döndürebileceği sınırın ötesinde.",
         "loadPageFailed": "Sayfa {{value0}} GitHub'dan yüklenemedi.",
         "loadPageNoMoreResults": "Sayfa {{value0}}'da başka sonuç yok.",
-        "linearHasWorktreeLoadFailed": "Bir Orca çalışma alanına bağlı Linear sorunları yüklenemedi.",
-        "linearHasWorktreePartialLoadFailed": "Bir Orca çalışma alanına bağlı bazı Linear sorunları yüklenemedi. Tekrar denemek için yenileyin.",
-        "linearHasWorktreeSearchPlaceholder": "Bir Orca çalışma alanına bağlı sorunları filtrele…",
-        "linearModeHasWorktree": "Çalışma Alanı Var",
-        "linearModeHasWorktreeTooltip": "Bir Orca çalışma alanına bağlı Linear kayıtları",
-        "linearEmptyHasWorktree": "Henüz bir Orca çalışma alanına bağlı Linear sorunu yok. Burada görmek için bir Linear sorunu üzerinden çalışmaya başlayın.",
-        "linearOpenAttachedWorkspace": "{{value0}} öğesine bağlı çalışma alanını aç",
-        "linearWorktreesColumn": "Çalışma Alanları",
-        "jiraBoardEmptyColumn": "Sorun yok",
         "backToPullRequests": "Pull request'ler",
         "backToGitHubList": "GitHub listesi",
         "noGitHubRepositoryContext": "Bu sorun için GitHub repository bağlamı yok.",
@@ -3329,24 +3012,8 @@
         "gitlabViewTodos": "Yapılacaklarım",
         "startWorkspaceFromMr": "MR {{number}} üzerinden çalışma alanı başlat",
         "startWorkspaceFromIssue": "Sorun {{number}} üzerinden çalışma alanı başlat",
-        "shownCount_other": "{{count}} gösteriliyor",
-        "shownCount_one": "{{count}} gösteriliyor",
-        "linearProjectPlaceholder": "Proje",
-        "labelCount_other": "{{count}} etiket",
-        "labelCount_one": "{{count}} etiket",
-        "memberCount_other": "{{count}} üye",
-        "memberCount_one": "{{count}} üye",
-        "groupUnassigned": "Atanmamış",
-        "linearProjectContext": "Proje: {{name}}",
-        "linearViewContext": "Görünüm: {{name}}",
         "changedFileCount_other": "{{count}} dosya",
-        "changedFileCount_one": "{{count}} dosya",
-        "resumeRestoration": {
-          "linearProjectNotFound": "Kaydedilen Linear projesi bulunamadı.",
-          "linearProjectRestoreFailed": "Kaydedilen Linear projesi geri yüklenemedi.",
-          "linearViewNotFound": "Kaydedilen Linear görünümü bulunamadı.",
-          "linearViewRestoreFailed": "Kaydedilen Linear görünümü geri yüklenemedi."
-        }
+        "changedFileCount_one": "{{count}} dosya"
       },
       "Terminal": {
         "73768427cf": "Kapat",
@@ -3803,91 +3470,6 @@
         "IssueSourceIndicator": {
           "issueFromRepo": "<repo/> kaynağından sorun",
           "issuesFromRepo": "<repo/> kaynağından sorunlar"
-        }
-      },
-      "linear": {
-        "api": {
-          "key": {
-            "dialog": {
-              "834a52c084": "Doğrulanıyor...",
-              "f8f704a019": "İptal",
-              "e603ee9156": "Çalışma alanı API ayarları",
-              "dc7ccb0f7c": "Kişisel API anahtarları",
-              "e3100b36b9": "Üye API anahtarları engelliyse, çalışma alanı yöneticisinden çalışma alanı API ayarlarında bunlara izin vermesini isteyin.",
-              "d56d3629f4": "Orca'nın o çalışma alanında hesabın erişebildiği her takımı göstermesini istiyorsanız tam erişimi tercih edin. Kısıtlı anahtarlar yalnızca izin verilen takımları gösterir ve özel takımlar için anahtar sahibinin erişimi olması gerekir.",
-              "af52a6227f": "Account > Security & Access üzerinden bir Kişisel API anahtarı oluşturun.",
-              "edec49dfae": "lin_api_...",
-              "7d498f653c": "Kişisel API anahtarı",
-              "c9889a09f8": "Anahtarı oluşturmadan önce hedeflenen çalışma alanını seçmek için Linear'ı kullanın."
-            }
-          }
-        },
-        "project": {
-          "view": {
-            "surfaces": {
-              "8bbecb2510": "Yok",
-              "e1fa97d21d": "Genel bakışını görmek için bir proje seçin.",
-              "1748d3b9af": "Etiketler",
-              "65bda65159": "Üyeler",
-              "c5f79616c3": "Takımlar",
-              "25a2196732": "Hedef",
-              "3fb6473111": "Başlangıç",
-              "111bef9aa8": "Sorumlu",
-              "3be47aed6f": "Öncelik",
-              "f5ef24cf46": "Sağlık",
-              "9ddb58edbd": "Durum",
-              "0a6a5a7dd6": "Son güncelleme",
-              "c8db98b73b": "Kaynaklar",
-              "bb1405eff8": "Kilometre Taşları",
-              "5d99315fb8": "Planlama",
-              "563501f191": "İlerleme",
-              "bb5664d456": "Proje açıklaması yok.",
-              "7b147907dc": "Linear",
-              "a9785c7158": "Yenile",
-              "ee3d2caabd": "Sorunlar",
-              "5f79bc76b0": "Projelere dön",
-              "aac9a4afc6": "Linear'da aç",
-              "7616c986c6": "{{value0}} projesindeki sorunları aç",
-              "openInLinear": "{{value0}} öğesini Linear'da aç",
-              "93e1f6bfca": "Yükleniyor",
-              "linearLoginUnreadable": "Kayıtlı Linear oturum açma bilgileri okunamıyor. Ayarlar'dan yeniden bağlayın.",
-              "f2cc1e0ff6": "Linear / Projeler",
-              "906b5e4cb8": "Linear / Projeler / {{value0}}",
-              "85607ff793": "Proje",
-              "20b9d09b7d": "Bilinmiyor",
-              "f059181bd9": "Özel",
-              "27d91cb1a6": "Paylaşılan",
-              "9f0f51fd9e": "Linear'da görünümler oluşturun veya kaydedin, ardından yenileyin.",
-              "f4c79cff5f": "Aşağıdaki çalışma alanı hatasını inceleyin, ardından yenileyin.",
-              "ef90b21366": "Görünüm bulunamadı",
-              "c0a50f96a4": "Görünümler yüklenemedi",
-              "30402d2c6e": "Arayın veya yenilemeyi deneyin.",
-              "a2f31c4cd6": "Linear projesi bulunamadı",
-              "c9b6e9f90d": "Linear projeleri yüklenemedi",
-              "scopedIssueCount_other": "Seçili kapsamda {{count}} sorun",
-              "scopedIssueCount_one": "Seçili kapsamda {{count}} sorun",
-              "backlog": "İş birikimi"
-            }
-          }
-        },
-        "scope": {
-          "selector": {
-            "91c8871dad": "Takım erişimi ekle",
-            "7783361266": "Tüm takımlar",
-            "e1ae6bebb0": "Takımlar",
-            "a14ce4df2b": "Tüm çalışma alanları",
-            "05baa5ae90": "Çalışma alanı",
-            "89f6580dbf": "Takım ara...",
-            "b3488fad3c": "Hiçbir takım getirilemedi. Erişim; anahtar kapsamına, özel takım üyeliğine, arşivlenmiş takımlara, izinlere veya bir getirme hatasına bağlı olabilir.",
-            "405b33c378": "Getirilen takımlar aramanızla eşleşmiyor.",
-            "teamCount_other": "{{count}} ekip",
-            "teamCount_one": "{{count}} ekip"
-          }
-        },
-        "priority": {
-          "icon": {
-            "priorityValue": "Öncelik: {{label}}"
-          }
         }
       },
       "notification": {
@@ -6445,8 +6027,6 @@
           "c86d83b5c3": "Yeni",
           "1b5c41caee": "Orca Mobile",
           "f323383e9a": "Otomasyonlar",
-          "e7ad3c540d": "Jira görevlerini aç",
-          "c39ab10000": "Linear görevlerini aç",
           "196c1b5362": "GitLab görevlerini aç",
           "0ccba862b8": "GitHub görevlerini aç",
           "fee535205b": "Görevler",
@@ -6542,12 +6122,8 @@
           "b64d8bcca0": "Portlar",
           "26c71e536c": "Notlar",
           "b8dcc6f321": "PR/MR bağlantısı",
-          "ca4d3c522e": "Linear sorunu",
-          "jiraIssue": "Jira sorunu",
           "91dfc653e8": "GitHub sorunu",
           "bdd23b4e07": "GitHub issue'ları",
-          "44713a5d04": "Linear sorunları",
-          "jiraIssues": "Jira sorunları",
           "host": "Ana Makine",
           "cc17bd443b": "Ayrıntılı",
           "0f9b959b31": "PR",
@@ -6591,9 +6167,7 @@
           "8ce44af9a8": "{{value0}} durumunu yeniden adlandır",
           "395e541d5d": "Durumlar",
           "34f03eb0de": "Pano ayarları",
-          "26cbc92150": "Çalışma alanı panosu ayarları",
-          "87d24a0c2f": "Panoyu ve sorun durumunu senkronize et",
-          "4c2eaa78cc": "Bağlı bir çalışma alanını taşımak, eşleşen bir iş akışı durumu varsa ilgili Linear sorununun durumunu günceller."
+          "26cbc92150": "Çalışma alanı panosu ayarları"
         },
         "WorkspaceKanbanStatusLane": {
           "8ad104642b": "Boş",
@@ -6650,7 +6224,6 @@
           "copyLinkFailure": "Bağlantı kopyalanamadı",
           "issueLinkLabel": "Sorun bağlantısı",
           "3ea2702e62": "Bağlı {{value0}} #{{value1}}",
-          "b105fd3057": "Bağlı Linear {{value0}}",
           "3f2649eeb8": "Bağlı sorun #{{value0}}",
           "fe075cb851": "Çalışma alanı notları",
           "automationHeader": "Otomasyon",
@@ -6665,15 +6238,13 @@
           "cliCreatedFromAgent": "`orca worktree create` ile bir ajan tarafından oluşturuldu",
           "cliCreatedFromShell": "`orca worktree create` ile oluşturuldu",
           "cliStartupAgent": "{{value0}} ile başlatıldı",
-          "cliCreated": "Orca CLI tarafından oluşturuldu",
-          "linkedJira": "Bağlı Jira {{value0}}"
+          "cliCreated": "Orca CLI tarafından oluşturuldu"
         },
         "WorktreeCardMetadataStatusBadges": {
           "fe188062a1": "Durum: Açık",
           "2931b42b09": "Durum: Taslak {{value0}}",
           "e888362def": "Durum: Kapalı",
           "f394b3e86e": "Durum: Merge edildi",
-          "af2b07bda5": "Durum: {{value0}}",
           "checksStatus": "Kontroller: {{status}}"
         },
         "WorktreeCardPorts": {
@@ -7076,48 +6647,9 @@
           "6e7f8a9b0c": "Host'u kaldır…",
           "repair": "Yeniden eşleştir…"
         },
-        "LinearAgentSkillSetupPrompt": {
-          "modalTitle": "Linear ticket erişimini etkinleştir",
-          "modalPrompt": "Ajanların eklenen Linear ticket'ını okumasını ve düzenlemesini etkinleştirin.",
-          "dontShowAgain": "Bir daha gösterme",
-          "missingSkill": "Linear ajan becerisi eksik.",
-          "title": "Linear ajan becerisini kur",
-          "remoteCopy": "Bu, host kurulumunu yükler; uzak ajan ortamlarının ayrı bir kuruluma ihtiyacı olabilir.",
-          "hostCopy": "Bağlı Linear işlerinden host ajanına devir için bunu yükleyin.",
-          "dismiss": "Linear ajan becerisi kurulumunu kapat",
-          "setup": "Kur",
-          "recheck": "Yeniden kontrol et",
-          "successTitle": "Linear ticket erişimi hazır",
-          "successDescription": "Ajanlar artık bu çalışma alanından bağlı Linear ticket'larını okuyup güncelleyebilir.",
-          "successDescriptionWsl": "WSL ajanları artık bu çalışma alanından bağlı Linear ticket'larını kullanabilir.",
-          "successDescriptionRemote": "Host ajanları artık bağlı Linear ticket'larını kullanabilir. Uzak ajan ortamlarının hâlâ kendi kurulumuna ihtiyacı olabilir.",
-          "successStatus": "Linear ticket erişimi hazır",
-          "done": "Tamamlandı",
-          "wslCopy": "Bağlı Linear işlerinden WSL ajanına devir için bunu yükleyin.",
-          "wslLabel": "WSL varsayılanı",
-          "toastMissingSkill": "Linear becerisi eksik",
-          "toastInstallSkillDescription": "Ajanlarınızın Orca CLI aracılığıyla Linear görevlerini okuyup düzenleyebilmesi için Linear becerisini yükleyin.",
-          "toastRemoteDescription": "{{value0}} Uzak ajan ortamlarının kendi kurulumuna ihtiyacı olabilir.",
-          "toastWslDescription": "{{value0}} Bu kurulum, seçili WSL ajan çalışma zamanında çalışır.",
-          "modalInstallDescription": "Ajanlarınız için Linear becerisini yükleyin."
-        },
         "FolderWorkspaceComposerDialog": {
           "title": "Klasör Çalışma Alanı Oluştur",
           "create": "Çalışma alanı oluştur"
-        },
-        "WorkspaceKanbanDrawer": {
-          "1975a4e480": "Görev durumu senkronizasyonu başarısız oldu",
-          "e02b0d92ff": "Görev durumu senkronizasyonu atlandı",
-          "c1d2e3f4a5": "{{value0}} kodlu Linear sorunu okunamadı.",
-          "d2e3f4a5b6": "{{value0}} için eşleşen Linear iş akışı durumu yok.",
-          "e3f4a5b6c7": "{{value0}} ile birden fazla Linear iş akışı durumu eşleşiyor.",
-          "f4a5b6c7d8": "{{value0}} kodlu Linear sorunu güncellenemedi.",
-          "a5b6c7d8e9": "{{value0}} kodlu Linear sorunu senkronize edilemedi.",
-          "b6c7d8e9f0": "Görev durumu senkronizasyonu tamamlanamadı.",
-          "f0a1b2c3d4": "{{value0}} kodlu Linear sorunu atlandı: bu çalışma alanı birden fazla ana makinede bulunuyor.",
-          "c7d8e9f0a1": "{{value0}} güncellendi",
-          "d8e9f0a1b2": "{{value0}} atlandı",
-          "e9f0a1b2c3": "{{value0}} başarısız oldu"
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "Üst worktree ayarlanamadı",
@@ -7428,9 +6960,7 @@
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Sorun ayrıntıları kullanılamıyor",
-          "linearIssueUnavailable": "Linear sorun ayrıntıları kullanılamıyor",
-          "loadingIssue": "Sorun yükleniyor…",
-          "loadingLinearIssue": "Linear sorunu yükleniyor…"
+          "loadingIssue": "Sorun yükleniyor…"
         },
         "useWorktreeCardWorkspaceActions": {
           "markRead": "Okundu olarak işaretle",
@@ -8373,14 +7903,10 @@
           "compareBaseRepositoryDefault": "Repo varsayılanı",
           "compareBaseBranchUpstream": "Branch upstream",
           "refreshLocalBaseDescription": "Bir çalışma alanı oluşturduğunuzda Orca uzak temeli yeniler ve <mainBranch>main</mainBranch> veya <masterBranch>master</masterBranch> gibi eşleşen yerel branch'inizi güvenle ileri sarar. Böylece <diffCommand>git diff main...HEAD</diffCommand> gibi komutlar eski geçmişe göre karşılaştırma yapmaz. Branch'te commit edilmemiş değişiklikler veya yalnızca yerelde bulunan commit'ler varsa Orca güncellemeyi atlar.",
-          "jiraIssueKeyCasingDescription": "Orca'nın Jira'ya bağlı yeni çalışma alanları için önerdiği çalışma alanı ve branch adlarındaki Jira sorun anahtarının harf biçimi; örneğin proj-123-fix-login yerine PROJ-123-fix-login. Mevcut çalışma alanları ve sizin yazdığınız adlar hiçbir zaman değiştirilmez.",
-          "jiraIssueKeyCasingLowercase": "Küçük harf",
-          "jiraIssueKeyCasingPreserve": "Büyük harfli anahtar",
           "d12c81a103": "Git Kullanıcı Adı",
           "53a0daed73": "Kaynak Kontrolü Grup Sırası",
           "7826f35f63": "Branch Öneki",
           "f2765fbbf6": "GitLab API Bütçesi",
-          "8cdbaf4b03": "Jira anahtarının harf biçimi",
           "fdbcd676b0": "GitHub API Bütçesi",
           "074f7aa0d6": "Varsayılan Karşılaştırma Tabanı"
         },
@@ -8394,8 +7920,6 @@
           "dc26974909": "Orta Tıkla Seçimden Yapıştır"
         },
         "IntegrationsPane": {
-          "3ba07f933b": "Görevlere göz atmak ve bağlı bağlamla çalışma alanları başlatmak için Orca'nın kullanabileceği sorun izleyicileri bağlayın.",
-          "70e885705b": "Görev sağlayıcıları",
           "1683acbac4": "Orca'nın pull request'ler, merge request'ler, kontroller ve inceleme durumu için kullanabileceği kaynak sunucularını bağlayın.",
           "298c65ecac": "İnceleme sağlayıcıları"
         },
@@ -9099,8 +8623,6 @@
           "23c6874fdf": "AI Özellikleri",
           "65358016ea": "At",
           "devDescription": "UI durumlarını test etmek için yalnızca geliştiricilere yönelik araçlar.",
-          "linearTitle": "Linear",
-          "linearDescription": "Linear'ın Orca'da nasıl çalıştığı, kurulum kontrol listesi, ajan becerisi ve örnek istemler.",
           "tasksDescription": "Sağlayıcılara bağlanın, Linear becerisini yükleyin ve Görevler bölümünde nelerin görüneceğini seçin.",
           "remoteServersDescription": "Orca'yı başka bir makinede çalıştırın ve o makinede buradan çalışın.",
           "noSettingsFoundForQuery": "\"{{value0}}\" için ayar bulunamadı",
@@ -9324,8 +8846,6 @@
           "92ea40234c": "Değişiklikleri Kaydet"
         },
         "TasksPane": {
-          "6b23a34f6d": "Jira",
-          "09ae2d7c51": "Linear",
           "7c5d7fdc20": "GitLab",
           "e14063e727": "GitHub",
           "connectProviderTitle": "{{provider}} bağlantısı kur",
@@ -9334,14 +8854,8 @@
           "retryConnection": "Tekrar dene",
           "openIntegrations": "Entegrasyonlar",
           "connectInIntegrations": "Entegrasyonlar'da kur",
-          "connectJiraTitle": "Jira bağlantısı kur",
-          "connectJiraDescription": "API belirteci veya PAT ile bir Jira Cloud sitesi veya kendi barındırdığınız bir örnek ekleyin.",
-          "manageJira": "Anahtarları yönet",
-          "addJira": "Jira erişimi ekle",
           "githubDescription": "GitHub sorunlarına göz atın ve bunlardan çalışma alanları başlatın.",
           "gitlabDescription": "GitLab sorunlarına göz atın ve bunlardan çalışma alanları başlatın.",
-          "linearDescription": "Linear bağlantısı kurun, ajan becerisini yükleyin ve Görevler'de gösterin.",
-          "jiraDescription": "Jira Cloud veya kendi barındırdığınız Jira'ya bağlanın ve Görevler'de gösterin.",
           "setupTitle": "Görev yönetimi kurulumu",
           "setupDescription": "Her sağlayıcı için bağlantı ve görünürlüğü tek bir yerden tamamlayın. Linear ayrıca, kodlama ajanlarının biletleri okuyup güncelleyebilmesi için ajan becerisine ihtiyaç duyar. En az bir sağlayıcı görünür kalmalıdır.",
           "incompleteBannerTitle": "Bazı görünür sağlayıcılar hâlâ kurulum bekliyor",
@@ -9349,8 +8863,6 @@
           "providersDescription": "Her kart bağlantı adımlarını (ve Linear için beceriyi) ve Görevler'de görünüp görünmediğini gösterir.",
           "integrationsHint": "Tüm sağlayıcıların kimlik bilgileri de şurada bulunur:",
           "integrationsLink": "Entegrasyonlar",
-          "skillHint": ". Linear bağlandıktan sonra kullanım örnekleri Ayarlar → Linear altında kalır.",
-          "incompleteBannerBodyWithLinear": "Kullanmadığınız sağlayıcıları gizleyin veya bir kartı genişletip adımlarını tamamlayın. Linear için: API erişimi, ajan becerisi ve Görevler'de Göster.",
           "30255b39dc": "Görev Sağlayıcıları"
         },
         "TerminalAppearanceSection": {
@@ -9862,7 +9374,6 @@
             "58f4e22fa2": "otomasyon",
             "b186f3cefb": "otomasyonlar",
             "ae13a0d340": "Sol kenar çubuğunun üstünde Otomasyonlar düğmesini gösterin.",
-            "6b846424cc": "linear",
             "2ee4810f38": "github",
             "0d5a74b606": "görevler",
             "9a248333c7": "Sol kenar çubuğunun üstünde Görevler düğmesini gösterin.",
@@ -10558,16 +10069,10 @@
             "originMaster": "origin/master",
             "committedChanges": "commit edilmiş değişiklikler",
             "diffBase": "diff temeli",
-            "jiraIssueKeyCasingDescription": "Orca'nın Jira'ya bağlı yeni çalışma alanları için önerdiği çalışma alanı ve branch adlarındaki Jira sorun anahtarının harf biçimi; örneğin proj-123-fix-login yerine PROJ-123-fix-login. Mevcut çalışma alanları ve sizin yazdığınız adlar hiçbir zaman değiştirilmez.",
-            "jira": "jira",
-            "issueKey": "sorun anahtarı",
-            "uppercase": "büyük harf",
-            "lowercase": "küçük harf",
             "85983bb4f9": "Kaynak Kontrolü Grup Sırası",
             "1ad8060ddc": "Varsayılan Karşılaştırma Temeli",
             "b7562365cd": "GitLab API Bütçesi",
             "410e821889": "Yerel Main'i Güncel Tut",
-            "f760fc929e": "Jira anahtarının harf biçimi",
             "52d52b099d": "GitHub API Bütçesi",
             "25eac7e904": "Branch Ön Eki"
           }
@@ -10593,15 +10098,9 @@
           "search": {
             "a626990bd2": "bağlantıyı kes",
             "3c3d3d8ffa": "bağlan",
-            "faa0b5a0d9": "api anahtarı",
             "c450244ad7": "entegrasyon",
-            "7319e3015b": "linear",
-            "16a486a49d": "Issue'lara göz atmak ve bağlamak için Linear'a bağlanın.",
             "20540996ef": "kimlik bilgileri",
             "2ec2bd328c": "api token'ı",
-            "7345b7c3e6": "atlassian",
-            "e1263dd748": "jira",
-            "76f6af7c57": "Jira Cloud'a bağlanın veya Jira API token kimlik bilgilerini güncelleyin.",
             "8c568d761c": "pull request",
             "33180e8c10": "self-hosted",
             "129fc59aa8": "gitea",
@@ -10621,22 +10120,11 @@
             "7166b9090c": "gh CLI aracılığıyla GitHub kimlik doğrulaması.",
             "760e2446e0": "Kaydedilmiş bir API token'ı veya ortam değişkenleriyle Bitbucket Cloud kimlik doğrulaması.",
             "af5ae87847": "erişim token'ı",
-            "d8906d60a9": "Jira Entegrasyonu",
             "9e238582e8": "Bitbucket Entegrasyonu",
             "a17a94d0b0": "GitHub Entegrasyonu",
             "86a08aa60c": "Gitea Entegrasyonu",
             "cd74b2f587": "GitLab Entegrasyonu",
-            "d905b3ecee": "Linear Entegrasyonu",
             "b3efe7ab71": "Azure DevOps Entegrasyonu"
-          }
-        },
-        "jira": {
-          "integration": {
-            "card": {
-              "statusConnected": "Bağlandı",
-              "statusNotConnected": "Bağlı değil",
-              "jiraTokenName": "Jira API belirteciniz"
-            }
           }
         },
         "machine": {
@@ -11101,9 +10589,6 @@
           "search": {
             "58cda6f9c0": "gizle",
             "44083ae418": "görüntüle",
-            "604d8e4089": "atlassian",
-            "5430396e11": "jira",
-            "412ec3c702": "linear",
             "11f001cdd4": "gitlab",
             "c10ac2125e": "github",
             "3d81c26d78": "kaynak",
@@ -11112,7 +10597,6 @@
             "providersDescription": "Görev sağlayıcılarını bağlayın, Linear ajan becerisini yükleyin ve Görevler'de nelerin görüneceğini seçin.",
             "setup": "kurulum",
             "apiKey": "api anahtarı",
-            "skill": "beceri",
             "connect": "bağlan",
             "12d2fdff3c": "Görev Sağlayıcıları"
           }
@@ -11533,42 +11017,6 @@
             }
           }
         },
-        "task": {
-          "tracker": {
-            "integration": {
-              "cards": {
-                "c90f2ef419": "Yeniden kontrol et",
-                "dd3529015d": "{{value0}} bağlantısını kes",
-                "8b2408a8e5": "Jira bu runtime için bağlı. Bağlı site listesi eski görünüyorsa yeniden kontrol edin.",
-                "8c20e76308": "Bağlı her Jira sitesinin, etkin runtime tarafından saklanan bir belirteci vardır.",
-                "c24e56c532": "Test et",
-                "3e7c10d286": "Test ediliyor...",
-                "a2c0015fb8": "Doğrulandı",
-                "e2ff968276": "Jira'yı Bağla",
-                "60996beda6": "Jira sitesi ekle",
-                "7ca5ffffdb": "Jira Cloud sorunlarını görüntüleyin, oluşturun ve üzerlerinde çalışmaya başlayın.",
-                "a1093a06c7": "Kurulum eylemlerini göstermeden önce Jira erişimi kontrol ediliyor.",
-                "cef18762a2": "Linear ayarlarınızdan bir Kişisel API anahtarı ile erişim ekleyin. Tam erişimli anahtarlar, anahtar sahibinin erişebildiği her takımı görebilir.",
-                "6224fe9d34": "Bağlı her Linear çalışma alanının, etkin runtime tarafından saklanan bir anahtarı vardır. Tam erişimli anahtarlar, anahtar sahibinin erişebildiği tüm takımları kapsayabilir; kısıtlı anahtarlar istenildiğinde değiştirilebilir.",
-                "1a12e33fe5": "Linear Erişimi Ekle",
-                "622c224082": "Çalışma alanı erişimi ekle",
-                "eae4a9f16b": "Sorunları görüntülemek ve bağlamak için Linear erişimi ekleyin.",
-                "fe9231215b": "Kurulum eylemlerini göstermeden önce Linear erişimi kontrol ediliyor.",
-                "disconnect_all": "Bağlantıyı kes",
-                "account_scope_prefix": "Hesap kapsamı",
-                "2d60ec7921": "Bir API belirteci ile Jira Cloud sitesi veya kişisel erişim belirteci ya da kullanıcı adı ve parola ile self-hosted Jira bağlayın. Kimlik bilgileri seçilen uzak runtime'a gönderilir ve orada runtime'ın desteklediği şifrelemeyle saklanır.",
-                "977e360b71": "Bir API belirteci ile Jira Cloud sitesi veya kişisel erişim belirteci ya da kullanıcı adı ve parola ile self-hosted Jira bağlayın. Kimlik bilgileri yerel olarak saklanır ve yerel runtime depolaması destekliyorsa şifrelenir.",
-                "statusConnected": "Bağlı",
-                "statusNotConnected": "Bağlı değil",
-                "linearTokenName": "Linear API belirteciniz",
-                "connectedSiteSingular": "{{count}} site bağlı",
-                "connectedSitePlural": "{{count}} site bağlı",
-                "connectedWorkspaceSingular": "{{count}} çalışma alanı bağlı",
-                "connectedWorkspacePlural": "{{count}} çalışma alanı bağlı"
-              }
-            }
-          }
-        },
         "token": {
           "source": {
             "control": {
@@ -11886,35 +11334,6 @@
           "tooltipTitle": "Repository geçersiz kılmaları",
           "surface": "Sohbet veya CLI"
         },
-        "linear": {
-          "agent": {
-            "skill": {
-              "install": {
-                "cta": {
-                  "skillLabel": "Ajan becerisi:",
-                  "checking": "Kontrol ediliyor...",
-                  "installed": "Yüklü",
-                  "notInstalled": "Yüklü değil",
-                  "recheck": "Yeniden kontrol et",
-                  "description": "Ajanların Linear görevlerini okumasına ve düzenlemesine izin verin. Tam yönlendirmeli kurulum (bağlantı + beceri + görünürlük) Ayarlar → Görev Kaynakları altındadır.",
-                  "copyFailed": "Komut kopyalanamadı.",
-                  "copyCommand": "Komutu kopyala",
-                  "installedDescription": "Ajan becerisi yüklendi. Güncellemek için şunu çalıştırın:",
-                  "copiedCommand": "Komut kopyalandı."
-                }
-              },
-              "search": {
-                "title": "Linear",
-                "description": "Linear becerisinin durumu, kullanım örnekleri ve Görev Kaynakları kurulumuna bağlantılar.",
-                "linear": "linear",
-                "tickets": "biletler",
-                "issues": "issue'lar",
-                "skill": "beceri",
-                "orcaLinear": "orca-linear"
-              }
-            }
-          }
-        },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
           "f6e5d4c3b2": "Grok CLI oturumunuzdan (oturum dosyası ~/.grok/auth.json) haftalık kredi kullanımını gösterir.",
@@ -11984,15 +11403,6 @@
           "copyExampleAria": "{{value0}} için örnek istemi kopyala",
           "done": "Tamam",
           "copyPrompt": "İstemi kopyala"
-        },
-        "LinearAgentSkillPane": {
-          "title": "Linear",
-          "description": "Linear'ın Orca'daki işleyişi: sorunlara göz atın, bağlantılı çalışma alanları başlatın ve ajanların /orca-linear ile sorunları güncellemesine izin verin.",
-          "skillTitle": "Linear becerisi",
-          "howToUse": "Örnek istemler",
-          "howToUseDescription": "Bir istemi kopyalamak için karta tıklayın. Beceri yüklendikten sonra bunları Linear'a bağlı bir worktree'de kullanın.",
-          "manageConnectionHint": "Bağlı Linear çalışma alanlarını ve API anahtarlarını şurada gözden geçirin:",
-          "manageConnectionLink": "Entegrasyonlar"
         },
         "MobileRelayBetaNotice": {
           "notice": "Orca Relay beta aşamasındadır."
@@ -12272,56 +11682,14 @@
             "aliases": "plugins mods extensions eklentiler modlar uzantılar"
           }
         },
-        "LinearAgentSkillGuide": {
-          "setupConnectTitle": "1. Linear'ı bağlayın",
-          "setupConnectBody": "Orca'nın sorunları listeleyebilmesi ve bağlı çalışma alanlarını açabilmesi için kişisel API anahtarı.",
-          "manageKeys": "Anahtarları yönet",
-          "addAccess": "Erişim ekle",
-          "setupSkillTitle": "2. Ajan becerisini yükleyin",
-          "setupSkillBody": "Kodlama ajanlarına okuma, güncelleme paylaşma, triyaj yapma ve pull veya merge request ekleme için /orca-linear sağlar.",
-          "setupVisibleTitle": "3. Linear'ı Görevler'de gösterin",
-          "setupVisibleBody": "Linear'ı Görevler kaynak seçicisinde ve kenar çubuğu kısayollarında tutar.",
-          "setupTitle": "Kurulum kontrol listesi",
-          "setupBody": "Tam Görevler + ajan döngüsü için üçü de gereklidir. İlk kurulum yolu da Görev Kaynakları altındadır.",
-          "setupReady": "Hepsi hazır",
-          "setupProgress": "{{total}} adımdan {{done}} tanesi hazır",
-          "notesTitle": "Bilmekte fayda var",
-          "notesIntro": "Linear bağlandıktan ve beceri yüklendikten sonra hızlı hatırlatmalar.",
-          "noteLinkedTitle": "Bir Linear sorunundan başlayın",
-          "noteLinkedBody": "Bilet işlemleri, sorunun bağlam olarak kalması için Görevler'den oluşturulan bir worktree'de en iyi şekilde çalışır.",
-          "noteSlashTitle": "/orca-linear'ı belirtin",
-          "noteSlashBody": "Sohbette /orca-linear kullanın (veya sade bir dille isteyin); böylece ajan o tur için beceriyi yükler.",
-          "noteKeysTitle": "Anahtarlar çalışma zamanını izler",
-          "noteKeysBody": "API anahtarları ve çalışma alanları etkin çalışma zamanı için saklanır.",
-          "noteVisibilityTitle": "Gizlemek bağlantıyı kesmek değildir",
-          "noteVisibilityBody": "Linear'ı Görev Kaynakları bölümünde gizlemek, onu yalnızca seçiciden kaldırır. Anahtarınızı veya becerinizi kaldırmaz.",
-          "setupChecking": "Kontrol ediliyor…",
-          "setupUnverified": "Doğrulanamıyor",
-          "c5cd02806b": "Görev Kaynakları"
-        },
-        "TaskSourceLinearSetup": {
-          "connectTitle": "Linear'ı bağla",
-          "connectDescription": "Orca'nın sorunlara göz atabilmesi ve bilet bağlamıyla çalışma alanları açabilmesi için bir Kişisel API anahtarı ekleyin.",
-          "manageAccess": "Anahtarları yönet",
-          "addAccess": "Linear erişimi ekle",
-          "connectedHint": "Çalışma alanları ve anahtarlar etkin çalışma zamanı için saklanır. İstediğiniz zaman daha fazla erişim ekleyebilirsiniz.",
-          "recheck": "Bağlantıyı yeniden kontrol et",
-          "skillTitle": "Linear ajan becerisini yükle",
-          "skillDescription": "Ajanlara biletleri okuma, güncelleme paylaşma, durum değiştirme ve pull veya merge request ekleme için /orca-linear sağlar.",
-          "skillBlocked": "Önce Linear'ı bağlayın, ardından ajanlar için beceriyi yükleyin.",
-          "skillPanelTitle": "Linear becerisi",
-          "showDescription": "Linear'ı Görevler sayfası kaynak seçicisine ve kenar çubuğu kısayollarına dahil edin."
-        },
         "TaskSourceProviderCard": {
           "statusChecking": "Kontrol ediliyor…",
           "statusReady": "Hazır",
           "statusConnectRequired": "Bağlantı gerekli",
-          "statusSkillRequired": "Beceri gerekli",
           "statusUnavailable": "Durum kullanılamıyor",
           "statusIncomplete": "Kurulum gerekiyor",
           "collapseSetup": "{{provider}} kurulum adımlarını daralt",
           "expandSetup": "{{provider}} kurulum adımlarını göster",
-          "statusUnverified": "Doğrulanamıyor",
           "d2d9e9707b": "Görevler'den gizli"
         },
         "TaskSourceShowInTasksStep": {
@@ -15246,10 +14614,7 @@
           "277f30eb34": "Linear, GitLab, Bitbucket, Azure DevOps, Gitea ve Jira, Ayarlar > Entegrasyonlar'da bulunur.",
           "3a3e360289": "Diğer görev kaynakları",
           "80e3ce0bc9": "Yeniden kontrol et",
-          "04ef416712": "Linear erişimi ekle",
-          "dd9c186a8b": "Çalışma alanı erişimi ekle",
           "c91a5782f1": "Bağlandı",
-          "27743304b1": "Linear",
           "af69f42372": "GitHub CLI kimlik doğrulamasını çalıştırmak için Enter'a basın. Tarayıcı veya cihaz akışı bittikten sonra GitHub'ı yeniden kontrol edin.",
           "f9d2e12d17": "GitHub oturum açma komutu",
           "6d469169f2": "GitHub kurulumu",
@@ -15259,11 +14624,8 @@
           "8405043962": "Oturum açma gerekiyor",
           "5c115cb713": "CLI kurulu değil",
           "217beb0658": "GitHub",
-          "4983ae7433": "Kişisel API anahtarıyla Linear erişimi ekleyin. Tam erişimli anahtarlar, anahtar sahibinin erişebildiği her takımı gösterebilir.",
           "d6e5dba05a": "Oturum aç",
-          "0b4a7d23ab": "Oturum açılıyor",
-          "linearWorkspacesLinkedSingular": "{{count}} çalışma alanı bağlandı. İstediğiniz zaman başka bir çalışma alanı ekleyebilir veya kısıtlı bir anahtarı değiştirebilirsiniz.",
-          "linearWorkspacesLinkedPlural": "{{count}} çalışma alanı bağlandı. İstediğiniz zaman başka bir çalışma alanı ekleyebilir veya kısıtlı bir anahtarı değiştirebilirsiniz."
+          "0b4a7d23ab": "Oturum açılıyor"
         },
         "NotificationStep": {
           "3bede04483": "Test Bildirimi Gönder",
@@ -15402,7 +14764,6 @@
             "6f07a18604": "Ad",
             "2e4c7c95fe": "Branch",
             "2cfc6be192": "GitLab",
-            "7a47af0565": "Linear",
             "0a180280bd": "GitHub",
             "b3c60c2b7c": "Akıllı",
             "26824f60dd": "Tümü",
@@ -15410,37 +14771,17 @@
             "2319d87718": "Merge edildi",
             "622864b52a": "Açık",
             "fda67f0b61": "mevcut proje",
-            "3e8bb1176a": "Sorunları aramak için Ayarlar'da Linear'ı bağlayın.",
             "switchTaskSourceTitle": "Görev kaynağı değiştirilsin mi?",
             "currentTaskSource": "mevcut görev kaynağı",
-            "placeholderNameOrLinearUrl": "Bir ad, Linear URL'si veya Jira URL'si yazın",
             "placeholderWorkspaceName": "Bir çalışma alanı adı yazın",
-            "placeholderSmartWithBranchGitLabLinear": "Bir ad, #1234, branch, GitHub/GitLab, Linear veya Jira URL'si yazın",
-            "placeholderSmartGitLabLinear": "Bir ad, #1234, GitHub/GitLab, Linear veya Jira URL'si yazın",
             "placeholderSmartWithBranchGitLab": "Bir ad, #1234, branch, GitHub, GitLab veya Jira URL'si yazın",
             "placeholderSmartGitLab": "Bir ad, #1234, GitHub, GitLab veya Jira URL'si yazın",
             "unavailable": "Kullanılamıyor",
             "searchGitHub": "GitHub PR'larında ve sorunlarında ara",
             "searchGitLab": "GitLab MR'larında ve sorunlarında ara",
             "searchBranches": "Branch'lerde ara",
-            "searchLinear": "Linear sorunlarında ara",
             "workspaceName": "Çalışma alanı adı",
-            "loadingJira": "Jira sorunu yükleniyor…",
-            "jiraDisconnected": "Bu sorunu bağlamak için Ayarlar'da Jira'yı bağlayın",
-            "jiraSiteNotConnected": "Bu Jira sitesi bağlı değil",
-            "jiraRuntimeUpdate": "Jira'yı bağlamak için uzak çalışma zamanını güncelleyin",
-            "jiraReadFailed": "Bu Jira sorunu yüklenemedi",
-            "chooseJiraAccount": "Bir Jira hesabı seçin",
-            "jiraLoaded": "Jira sorunu yüklendi",
-            "openSettings": "Ayarlar",
-            "retryJira": "Yeniden dene",
-            "searchJira": "Jira sorunlarında arayın veya bir sorun URL'si yapıştırın",
-            "jiraMode": "Jira",
-            "jiraSelectBindFailed": "Bu Jira sorunu bağlanamadı. Eşleşen siteyi seçin veya Jira'yı yeniden bağlayın, sonra tekrar deneyin.",
             "emoji": "Emoji",
-            "loadingLinearIssue": "Linear sorunu yükleniyor…",
-            "linearLoginUnreadableTitle": "Linear'ı yeniden bağla",
-            "linearLoginUnreadableBody": "Kayıtlı Linear oturum açma bilgisi okunamıyor. Ayarlar'dan yeniden bağlayın.",
             "keepRepo": "{{name}} seçimini koru",
             "switchToRepo": "{{name}} seçimine geç",
             "crossRepoDifferentTaskSource": "GitHub URL'si, seçili görev kaynağından farklı olan {{repo}} reposunu gösteriyor.",
@@ -16044,13 +15385,11 @@
             "list_end": ", ve ",
             "list_pair": " ve ",
             "list_mid": ", ",
-            "code_host_tasks_caption": "Kod barındırma hizmetinizdeki sorunlar da görev olarak kullanılabilir.",
             "review_step_title": "Ajanlar çalışırken PR durumunu görün",
             "review_step_description": "Orca'nın PR veya MR durumunu, kontrolleri ve incelemeleri gösterebilmesi için bir inceleme sağlayıcısı bağlayın.",
             "task_step_title": "Orca'dan çıkmadan görevleriniz üzerinde ajan başlatın",
             "reviewConnectedSummary": "İnceleme durumu için <provider>{{provider}}</provider> bağlandı",
-            "tasksConnectedSummary": "<sources/> görevler için bağlandı",
-            "codeHostTasksSummary": "<provider>{{provider}}</provider> sorunları görev olarak kullanılabilir · ekibiniz çalışmalarını Linear veya Jira'da planlıyorsa ilgili hizmeti ekleyin"
+            "tasksConnectedSummary": "<sources/> görevler için bağlandı"
           },
           "connect": {
             "integration": {
@@ -18351,41 +17690,6 @@
           }
         }
       },
-      "jira": {
-        "connect": {
-          "dialog": {
-            "63ce735809": "Bağlan",
-            "4a2ab52781": "Doğrulanıyor…",
-            "79e7aaed39": "İptal",
-            "7b3967c12f": "Atlassian API belirteci",
-            "3d81bf3ab3": "API belirteci",
-            "e91b9a4073": "you@example.com",
-            "2849ddb295": "Atlassian e-posta",
-            "70fcd360c4": "https://example.atlassian.net",
-            "e176f9d0c5": "Jira Cloud site URL'si",
-            "d785c42b8b": "Sorunlara göz atmak için bir Jira Cloud site URL'si, Atlassian e-postası ve API belirteci kullanın.",
-            "8388bdea2b": "Jira sitesi bağla",
-            "2e2b69e48e": "Sorunlara göz atmak için kendi barındırdığınız bir Jira temel URL'si ve kişisel erişim belirteci kullanın.",
-            "b67e919bd5": "Jira örnek türü",
-            "17787d6e4b": "Atlassian Cloud",
-            "bc7a831773": "Kendi sunucunuzda barındırılan",
-            "3489e186d6": "Jira site URL'si",
-            "cbc27fa599": "https://jira.example.com",
-            "730d973bae": "Kişisel erişim belirteci",
-            "8b9c7b9e7b": "Jira kişisel erişim belirteci",
-            "ccfb086d3e": "Jira profilinizin Personal Access Tokens bölümünde bir kişisel erişim belirteci oluşturun.",
-            "1d947a07ab": "Sorunlara göz atmak için kendi barındırdığınız bir Jira temel URL'si, kullanıcı adı ve parola kullanın.",
-            "f49708c369": "Jira kimlik doğrulama yöntemi",
-            "84a810dd0e": "Kullanıcı adı ve parola",
-            "8d1223fa5c": "Kullanıcı adı",
-            "be9eba0a1b": "kullanıcı adı",
-            "70035652d7": "Parola",
-            "c50abbf340": "Jira hesap parolası",
-            "d8737db691": "Jira Server veya Data Center hesap kullanıcı adınızı ve parolanızı kullanın.",
-            "createTokenInSettings": "<link>Atlassian hesap ayarlarında</link> bir belirteç oluşturun."
-          }
-        }
-      },
       "rightSidebar": {
         "FolderWorkspaceWorktreesPanel": {
           "unavailable": "Çalışma alanları yalnızca klasör çalışma alanları için gösterilir.",
@@ -18483,23 +17787,6 @@
               "hostCount_one": "{{count}} sunucu"
             }
           }
-        },
-        "page": {
-          "hooks": {
-            "use": {
-              "task": {
-                "page": {
-                  "jira": {
-                    "create": {
-                      "dialog": {
-                        "jiraRequiredFieldsLoadFailed": "Gerekli Jira alanları yüklenemedi."
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
         }
       },
       "taskPageEmptyState": {
@@ -18582,36 +17869,6 @@
             }
           }
         }
-      },
-      "linear-issue-attribute-filter-dropdowns": {
-        "removeFilter": "{{value0}} filtresini kaldır",
-        "teamRequired": "Bu çalışma alanı için durum, atanan kişi ve etiketleri yüklemek üzere bir takım seçin.",
-        "filters": "Filtreler",
-        "allWorkspacesTitle": "Bir çalışma alanı seçin",
-        "allWorkspacesBody": "Durum, atanan kişi ve etiket filtreleri tek bir Linear çalışma alanından gelen id'leri kullanır. Bu özelliklere göre filtrelemek için bir çalışma alanı seçin.",
-        "clearAll": "Tüm filtreleri temizle",
-        "partialCoverage": "kısmi",
-        "partialCoverageTitle": "Bazı takımlar bu filtreye dahil edilmemiş olabilir. Ayrıntılar için Filtreler'i açın."
-      },
-      "linear-issue-attribute-filter-coverage-notice": {
-        "statusPartialTeamCoverage": "{{value1}} takım durumundan {{value0}} tanesi filtreleniyor; kalan takımlardaki sorunlar dahil edilmiyor.",
-        "labelsPartialTeamCoverage": "{{value1}} takım etiketinden {{value0}} tanesi filtreleniyor; kalan takımlardaki sorunlar dahil edilmiyor.",
-        "statusAtIdLimit": "Filtreleme sınırına ulaşıldı: {{value0}} takım durumu filtreleniyor. Bu sınırı aşan seçimler dahil edilmiyor.",
-        "labelsAtIdLimit": "Filtreleme sınırına ulaşıldı: {{value0}} takım etiketi filtreleniyor. Bu sınırı aşan seçimler dahil edilmiyor."
-      },
-      "linear-issue-attribute-filter-sections": {
-        "status": "Durum",
-        "priority": "Öncelik",
-        "assignee": "Atanan kişi",
-        "labels": "Etiketler",
-        "countSelected": "{{count}} seçili",
-        "partialCoverageMarker": "· kısmi",
-        "selected": "seçili",
-        "searchPriority": "Önceliği filtrele…",
-        "searchStatus": "Durumu filtrele…",
-        "searchLabels": "Etiketleri filtrele…",
-        "searchAssignee": "Atanan kişiyi filtrele…",
-        "back": "Geri"
       },
       "browser-pane": {
         "markup": {
@@ -18989,23 +18246,6 @@
         "resumed": "Yeniden başlatmanın ardından otomatik olarak sürdürüldü.",
         "changeInSettings": "Ayarlar bölümünde değiştir"
       },
-      "TaskPageJiraSavedFilters": {
-        "6c381858a1": "Kayıtlı filtreler",
-        "d14121662d": "Henüz kayıtlı filtre yok.",
-        "af0dd8c528": "{{value0}} filtresini düzenle",
-        "bae9bd87bf": "En fazla {{value0}} filtre kaydedebilirsiniz.",
-        "85506127a5": "Geçerli filtreyi kaydet",
-        "7aef259c28": "Jira filtresini düzenle",
-        "4f0e55d2e5": "Jira filtresini kaydet",
-        "466c1b12ce": "Hızlı erişim için bu JQL sorgusuna bir ad verin.",
-        "e4c2f52972": "Ad",
-        "0ab71bb840": "Bu adda kayıtlı bir filtre zaten var.",
-        "42ce360813": "JQL",
-        "7b21c59a26": "Filtreyi sil",
-        "a62f9db53d": "İptal",
-        "c77189bc0c": "Filtreyi güncelle",
-        "19af906d12": "Filtreyi kaydet"
-      },
       "OrcaSignInProgress": {
         "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
         "copyLink": "Oturum açma bağlantısını kopyala",
@@ -19042,9 +18282,6 @@
         "unconfirmed": "Doğrulanamadı",
         "permission": "Dikkat gerekiyor"
       },
-      "issueComments": {
-        "you": "Siz"
-      },
       "ZoomOverlay": {
         "uiZoom": "Arayüz Yakınlaştırması",
         "editorZoom": "Düzenleyici Yakınlaştırması",
@@ -19073,27 +18310,6 @@
         "allChecksPassing": "Tüm kontroller başarılı",
         "checksPassingOfTotal_other": "{{count}} kontrolden {{passing}} tanesi başarılı",
         "checksPassingOfTotal_one": "{{count}} kontrolden {{passing}} tanesi başarılı"
-      },
-      "taskPageJiraBoard": {
-        "changeStatusFailed": "Durum değiştirilemedi."
-      },
-      "jiraIssue": {
-        "loadStatusChangesFailed": "Durum değişiklikleri yüklenemedi.",
-        "loadCommentsFailed": "Yorumlar yüklenemedi."
-      },
-      "taskPageJiraLinkedIssues": {
-        "someIssuesFailed": "Çalışma alanlarına bağlı bazı Jira sorunları yüklenemedi. Yeniden denemek için yenileyin."
-      },
-      "taskPageJiraLoadState": {
-        "failedToLoadIssues": "Jira sorunları yüklenemedi.",
-        "authFailed": "Jira kimlik doğrulaması yapılamadı. Ayarlar bölümünde Jira'ya yeniden bağlanıp tekrar deneyin.",
-        "accessDenied": "Jira bu sorun aramasına erişimi reddetti. Proje izinlerini kontrol edin veya farklı bir JQL sorgusu deneyin.",
-        "rateLimited": "Jira bu sorun aramasını istek sınırı nedeniyle kısıtladı. Biraz sonra yeniden deneyin.",
-        "serverError": "Sorunlar yüklenirken Jira sunucu hatası oluştu. Biraz sonra yeniden deneyin.",
-        "jqlFailed": "Bu JQL sorgusu Jira'da çalıştırılamadı. Sözdizimini kontrol edip yeniden deneyin.",
-        "unreachable": "Jira'ya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "loadFailed": "Jira sorunları yüklenemedi. Biraz sonra yeniden deneyin.",
-        "errorWithCode": "Hata {{code}}: {{summary}}"
       },
       "cmdJ": {
         "quickActionUnavailable": {
@@ -19315,17 +18531,6 @@
           "managePullRequests": "Orca'dan çıkmadan pull request'leri okuyun, yorum yapın ve merge edin"
         }
       }
-    },
-    "jiraIssueAssigneeField": {
-      "label": "Atanan kişi",
-      "automatic": "Otomatik",
-      "assignToMe": "Bana ata ({{name}})"
-    },
-    "jiraUserPicker": {
-      "select": "{{value0}} seçin",
-      "search": "Kullanıcı ara",
-      "empty": "Kullanıcı bulunamadı",
-      "useKnownId": "Bilinen \"{{value0}}\" kullanıcı kimliğini kullan"
     },
     "native-chat": {
       "install": {
@@ -20512,7 +19717,6 @@
           },
           "ticket": {
             "workItem": "İş öğesi",
-            "linear": "Linear",
             "issue": "Sorun"
           },
           "triState": {
@@ -20950,15 +20154,6 @@
     "agentChildRow": {
       "ended": "Sona erdi"
     },
-    "jiraIssueTitleField": {
-      "generate": "Açıklamadan başlık oluştur",
-      "stop": "Başlık oluşturmayı durdur",
-      "canceled": "Oluşturma iptal edildi.",
-      "webUnavailable": "Jira başlığı oluşturma web istemcisinde kullanılamıyor.",
-      "hostUpdateRequired": "Jira başlıkları oluşturmak için daha yeni bir Orca sunucusu gerekiyor. Jira bağlantısının bulunduğu ana makineyi güncelleyip yeniden deneyin.",
-      "generating": "Başlık oluşturuluyor. Durdurmak için tıklayın.",
-      "failed": "Açıklamadan özet oluşturulamadı."
-    },
     "markdown-callout": {
       "note": "Not",
       "tip": "İpucu",
@@ -20996,26 +20191,6 @@
         "bothSources": "orca.yaml + yerel",
         "localSource": "yerel ayarlar"
       }
-    },
-    "JiraIssueWorkspace": {
-      "pendingChange": "Başka bir sorun değişikliği devam ediyor."
-    },
-    "jiraProjectPicker": {
-      "search": "Jira projelerinde ara",
-      "empty": "Proje bulunamadı.",
-      "label": "Jira projesi",
-      "all": "Tüm Jira projeleri"
-    },
-    "RepositoryJiraProjectSection": {
-      "saveFailed": "Varsayılan Jira projesi kaydedilemedi.",
-      "runtimeUpdate": "Varsayılan Jira projesi kaydetmek için bu çalışma zamanını güncelleyin.",
-      "title": "Varsayılan Jira projesi",
-      "description": "Jira sorun seçicisi ve Görevler listesinde varsayılan olarak bu projeyi kullanın. Her worktree için değiştirebilirsiniz.",
-      "none": "Varsayılan proje yok",
-      "connect": "Proje seçmek için Entegrasyonlar bölümünden Jira'yı bağlayın.",
-      "keywordJira": "jira",
-      "keywordDefaultProject": "varsayılan proje",
-      "keywordIssuePicker": "sorun seçicisi"
     },
     "managed-runtime": {
       "cancelled": "Kurulum iptal edildi.",
@@ -21069,13 +20244,6 @@
       "stepDownload": "İndir",
       "stepUnpack": "Arşivden çıkar",
       "stepCheck": "Kontrol et"
-    },
-    "linearWorkspacePicker": {
-      "search": "Linear çalışma alanlarında ara",
-      "empty": "Çalışma alanı bulunamadı.",
-      "label": "Linear çalışma alanı",
-      "all": "Tüm Linear çalışma alanları",
-      "unavailable": "Kullanılamayan Linear çalışma alanı"
     },
     "orchestration": {
       "workerAutoClose": {
@@ -22359,10 +21527,8 @@
       "kind": {
         "github_pr": "GitHub PR",
         "github_issue": "GitHub sorunu",
-        "linear_task": "Linear görevi",
         "gitlab_mr": "GitLab MR",
         "gitlab_issue": "GitLab sorunu",
-        "jira_task_url": "Jira görevi (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
         "gitea_pr": "Gitea PR"
@@ -22389,11 +21555,6 @@
       "seenIn": "{{label}} içinde görüldü",
       "unavailableTab": "Sekme kullanılamıyor",
       "sessions": "Oturumlar ve terminaller",
-      "jiraModeRequired": "Bu sorunu yüklemek için Akıllı veya Jira seçeneğini seçin.",
-      "linearModeRequired": "Bu sorunu yüklemek için Akıllı veya Linear seçeneğini seçin.",
-      "loadingLinear": "Linear sorunu yükleniyor…",
-      "linearConnectRequired": "Bu sorunu bağlamak için Ayarlar'dan Linear'ı bağlayın.",
-      "linearReadFailed": "Bu Linear sorunu yüklenemedi. URL'yi ve bağlı çalışma alanını kontrol edin.",
       "retrySource": "Yeniden dene",
       "lastKnownStatus": "Bilinen son durum",
       "reviewTarget": "Hedef: {{branch}}",
@@ -22524,99 +21685,6 @@
       "rateLimitedInMinutes_other": "GitHub istek sınırına ulaşıldı. Yaklaşık {{count}} dakika sonra tekrar deneyin.",
       "rateLimitedInMinutesSignedOut_one": "GitHub istek sınırına ulaşıldı. Yaklaşık {{count}} dakika sonra tekrar deneyin veya Orca'nın hesabınızdaki daha yüksek sınırı kullanabilmesi için `gh auth login` komutunu çalıştırın.",
       "rateLimitedInMinutesSignedOut_other": "GitHub istek sınırına ulaşıldı. Yaklaşık {{count}} dakika sonra tekrar deneyin veya Orca'nın hesabınızdaki daha yüksek sınırı kullanabilmesi için `gh auth login` komutunu çalıştırın."
-    }
-  },
-  "jira": {
-    "connect": {
-      "scopedTokenGuide": "Kapsamı belirlenmiş belirteçler için read:jira-work, write:jira-work ve read:jira-user izinleri gerekir. Bearer kimlik doğrulaması kullanmak için e-posta alanını boş bırakın.",
-      "oldHostGuide": "Bu uzak çalışma zamanı, e-posta ve kapsamı belirlenmemiş bir API belirteci gerektirir. Kapsamı belirlenmiş belirteçler kullanmak için uzak çalışma zamanını güncelleyin.",
-      "scopedDescription": "Sorunlara göz atmak için Jira Cloud site URL'si ve API belirteci kullanın. Kapsamı belirlenmiş belirteçlerde e-posta alanı boş bırakılabilir.",
-      "optionalEmail": "Atlassian e-postası (kapsamı belirlenmiş belirteçler için isteğe bağlı)"
-    },
-    "workspace": {
-      "startAnother": "Yeni çalışma alanı başlat",
-      "empty": "Bir Jira sorununu çalışma alanına bağlayın veya başka bir görünüm seçin.",
-      "openFailed": "Bu Jira sorununa bağlı çalışma alanı açılamıyor.",
-      "mode": "Çalışma alanı var",
-      "search": "Bağlı sorunlarda ara",
-      "linkedCount_other": "{{key}} ile bağlantılı {{count}} çalışma alanı",
-      "linkedCount_one": "{{key}} ile bağlantılı {{count}} çalışma alanı"
-    },
-    "prompt": {
-      "dialogTitle": "Şablondan istem kopyala",
-      "template": "Şablon",
-      "custom": "Özel şablon",
-      "templateText": "Şablon metni",
-      "variables": "Sorun bağlamı için $jira-issue, ek talimatlarınız için $other-prompt kullanın. Bu cihazda kaydedilir.",
-      "other": "Ek talimatlar (isteğe bağlı)",
-      "preview": "Önizleme",
-      "implementation": "Geliştirmeyi başlat",
-      "bug": "Hatayı araştır",
-      "testPlan": "Test planı yaz",
-      "prSummary": "PR özeti taslağı oluştur"
-    },
-    "copy": {
-      "context": "{{key}} bağlamını kopyala",
-      "actions": "Sorun bağlamını kopyala"
-    },
-    "savedFilters": {
-      "retry": "Yeniden dene",
-      "find": "Kayıtlı filtre bul",
-      "noMatch": "Eşleşen filtre yok.",
-      "loadFailed": "Kayıtlı Jira filtreleri yüklenemedi.",
-      "saveFailed": "Jira filtreleri kaydedilemedi."
-    },
-    "statusFilters": {
-      "loadFailed": "Jira durum filtreleri yüklenemedi.",
-      "saveFailed": "Jira durum filtreleri kaydedilemedi.",
-      "manualQuery": "Durum filtreleri hazır görünümlere uygulanır. Kullanmak için aramayı temizleyin.",
-      "label": "Jira sorunlarını duruma göre filtrele",
-      "clear": "Durumları temizle",
-      "jql": "Durum filtresi JQL'i",
-      "editJql": "JQL olarak düzenle",
-      "catalogHint": "Durumlar yüklenen sorunlardan alınır. Bu görünümdeki diğer durumları keşfetmek için durumları temizleyin."
-    },
-    "transitions": {
-      "changeStatus": "Durumu değiştir: {{status}}",
-      "loadError": "Durum değişiklikleri yüklenemedi.",
-      "retry": "Yeniden dene",
-      "loading": "Durum değişiklikleri yükleniyor…",
-      "completeInJira": "“{{name}}” işlemini Jira'da tamamla",
-      "unsupported": "Jira, Orca'nın henüz toplayamadığı alanları gerektiriyor: {{fields}}.",
-      "chooseResolution": "Bir çözüm seçin",
-      "comment": "Yorum",
-      "back": "Geri",
-      "apply": "Durumu değiştir",
-      "empty": "Kullanılabilir durum değişikliği yok."
-    },
-    "board": {
-      "currentSprint": "Mevcut sprint",
-      "viewMode": "Jira görünümü",
-      "list": "Liste",
-      "board": "Pano",
-      "moveIssue": "{{key}} taşı",
-      "moveTitle": "{{key}} sorununu {{column}} sütununa taşı",
-      "moveDescription": "Hangi durum değişikliklerinin kullanılabileceğini ve hangi alanları gerektirdiğini Jira belirler.",
-      "chooseTransition": "Bir durum değişikliği seçin:",
-      "cancel": "İptal",
-      "noTransition": "{{key}} için {{column}} durumuna geçiş kullanılamıyor.",
-      "queryTooLong": "Jira sorgusu çok uzun. Sorguyu kısaltın veya filtreleri temizleyin."
-    },
-    "favourites": {
-      "loadFailed": "Jira favorileri yüklenemedi.",
-      "clearFailed": "Kayıtlı filtre temizlenemedi. Yükleme veya kaydetme işlemi tamamlandıktan sonra yeniden deneyin.",
-      "applyFailed": "Jira favorisi uygulanamadı.",
-      "siteMismatch": "Favorinin Jira sitesinden bir proje seçin veya proje filtresini temizleyin.",
-      "label": "Jira favorileri",
-      "chooseSite": "Favorilerini kullanmak için bağlı Jira sitelerinden birini seçin.",
-      "unsupported": "Favorileri kullanmak için Jira'nın bağlı olduğu ana makineyi güncelleyin.",
-      "refresh": "Yenile",
-      "loading": "Favoriler yükleniyor…",
-      "find": "Jira favorisi bul",
-      "empty": "Jira favorisi bulunamadı.",
-      "truncated": "Bazı favoriler listelenemedi. Listeyi daraltmak için favorilerinizi Jira'da düzenleyin.",
-      "clear": "Jira favorisini temizle",
-      "activeLabel": "Jira favorileri: {{name}}"
     }
   },
   "workspaceSpace": {
@@ -23171,40 +22239,8 @@
         "workspaceAuthExpired": "Bu çalışma alanı için Linear kimlik doğrulamasının süresi doldu."
       }
     },
-    "jira": {
-      "connectionFailed": "Bağlantı kurulamadı",
-      "localTokenStorage": "Belirteciniz yerel olarak saklanır ve yerel çalışma zamanı depolaması destekliyorsa şifrelenir.",
-      "remoteTokenStorage": "Belirteciniz seçilen uzak çalışma zamanına gönderilir ve orada çalışma zamanının desteklediği şifrelemeyle saklanır."
-    },
     "linear": {
-      "addAccess": "Linear erişimi ekle",
-      "apiKeyHint": "Orca'nın kullanmasını istediğiniz Linear çalışma alanı için bir Kişisel API anahtarı yapıştırın. Bu çalışma alanı zaten bağlıysa Orca kayıtlı anahtarını değiştirir.",
-      "commentsLoadFailed": "Yorumlar yüklenemedi.",
-      "connect": "Bağlan",
-      "connectionFailed": "Bağlantı kurulamadı",
-      "descriptionUpdateFailed": "Açıklama güncellenemedi",
-      "fetchMore": "Daha fazla getir",
-      "issuesLoadFailed": "Linear sorunları yüklenemedi.",
-      "listLabel": "Linear listesi",
-      "localKeyStorage": "Yerel çalışma zamanı anahtarları bu cihazda saklanır; kullanılabiliyorsa Electron'un şifreli depolaması kullanılır.",
-      "projectNotFound": "Proje bulunamadı.",
-      "remoteKeyStorage": "Bu anahtar etkin uzak çalışma zamanı tarafından saklanır.",
-      "titleUpdateFailed": "Başlık güncellenemedi",
-      "truncated": {
-        "issues_one": "İlk {{count}} sorun gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "issues_other": "İlk {{count}} sorun gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "projectIssues_one": "İlk {{count}} proje sorunu gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "projectIssues_other": "İlk {{count}} proje sorunu gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "projects_one": "İlk {{count}} proje gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "projects_other": "İlk {{count}} proje gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "viewIssues_one": "Görünümdeki ilk {{count}} sorun gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "viewIssues_other": "Görünümdeki ilk {{count}} sorun gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "views_one": "İlk {{count}} görünüm gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın.",
-        "views_other": "İlk {{count}} görünüm gösteriliyor. Tümünü görmek için arama yapın veya Linear'ı açın."
-      },
-      "updateAccess": "Erişimi güncelle",
-      "updateWorkspaceAccess": "{{workspace}} için Linear erişimini güncelle",
-      "workspaceApiKeyHint": "{{workspace}} için bir Kişisel API anahtarı yapıştırın. Bu çalışma alanı zaten bağlıysa Orca kayıtlı anahtarını değiştirir."
+      "issuesLoadFailed": "Linear sorunları yüklenemedi."
     }
   },
   "editorConflicts": {

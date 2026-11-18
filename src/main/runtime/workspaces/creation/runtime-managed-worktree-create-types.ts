@@ -35,9 +35,6 @@ export type RuntimeManagedWorktreeCreateArgs = {
   branchIntent?: CreateWorktreeArgs['branchIntent']
   linkedIssue?: number | null
   linkedPR?: number | null
-  linkedLinearIssue?: string
-  linkedLinearIssueWorkspaceId?: string | null
-  linkedLinearIssueOrganizationUrlKey?: string | null
   linkedGitLabMR?: number | null
   linkedGitLabIssue?: number | null
   linkedBitbucketPR?: number | null

@@ -35,9 +35,6 @@ export type QuickCreationRequestInput = {
   agentLaunchRoute?: WorktreeCreationRequest['agentLaunchRoute']
   launchInputs?: WorktreeCreationRequest['launchInputs']
   legacyLaunchInputs?: WorktreeCreationRequest['legacyLaunchInputs']
-  linkedLinearIssue: string | undefined
-  linkedLinearIssueWorkspaceId: string | undefined
-  linkedLinearIssueOrganizationUrlKey: string | undefined
   branchNameOverride: string | undefined
   branchIntent?: WorktreeCreationRequest['branchIntent']
   parentWorktreeId: string | null
@@ -105,13 +102,6 @@ export function buildQuickCreationRequest(
     ...(input.launchInputs ? { launchInputs: input.launchInputs } : {}),
     ...(input.legacyLaunchInputs ? { legacyLaunchInputs: input.legacyLaunchInputs } : {}),
     ...(input.creationStartup ? { creationStartup: input.creationStartup } : {}),
-    ...(input.linkedLinearIssue ? { linkedLinearIssue: input.linkedLinearIssue } : {}),
-    ...(input.linkedLinearIssueWorkspaceId !== undefined
-      ? { linkedLinearIssueWorkspaceId: input.linkedLinearIssueWorkspaceId }
-      : {}),
-    ...(input.linkedLinearIssueOrganizationUrlKey !== undefined
-      ? { linkedLinearIssueOrganizationUrlKey: input.linkedLinearIssueOrganizationUrlKey }
-      : {}),
     ...(input.branchNameOverride ? { branchNameOverride: input.branchNameOverride } : {}),
     ...(input.branchIntent ? { branchIntent: input.branchIntent } : {}),
     ...(input.parentWorktreeId ? { parentWorktreeId: input.parentWorktreeId } : {}),

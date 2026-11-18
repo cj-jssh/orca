@@ -7,7 +7,6 @@ import ProjectViewWrapper from '@/components/github-project/ProjectViewWrapper'
 import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
-import { TaskPageJiraContent } from './jira/Content'
 import { TaskPageCnbItemList } from './cnb/ItemList'
 export function TaskPageContent({
   model
@@ -76,9 +75,7 @@ export function TaskPageContent({
     <TaskPageGitLabTodoList model={model} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />
-  ) : taskSource === 'cnb' ? (
-    <TaskPageCnbItemList model={model} />
   ) : (
-    <TaskPageJiraContent model={model} />
+    <TaskPageCnbItemList model={model} />
   )
 }

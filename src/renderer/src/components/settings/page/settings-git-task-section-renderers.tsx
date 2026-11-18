@@ -66,7 +66,7 @@ export function renderTasksSettingsSection(
       title={t('auto.components.settings.Settings.c0900fa64a', 'Task sources')}
       description={t(
         'auto.components.settings.Settings.tasksDescription',
-        'Connect providers, install the Linear skill, and choose what appears in Tasks.'
+        'Connect providers and choose what appears in Tasks.'
       )}
       searchEntries={navigation.getSectionSearchEntries('tasks')}
     >

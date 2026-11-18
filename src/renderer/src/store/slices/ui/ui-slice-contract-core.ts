@@ -6,8 +6,6 @@ import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
-import type { JiraIssue } from '../../../../../shared/jira/jira-types'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
@@ -84,10 +82,6 @@ export type TaskPageData = {
   openGitHubInitialTab?: 'conversation' | 'checks' | 'files'
   openGitLabWorkItem?: GitLabWorkItem
   openGitLabSourceContext?: TaskSourceContext | null
-  openLinearIssue?: LinearIssue
-  openLinearSourceContext?: TaskSourceContext | null
-  openJiraIssue?: JiraIssue
-  openJiraSourceContext?: TaskSourceContext | null
 }
 
 export type NewWorkspaceDraft = {
@@ -102,14 +96,11 @@ export type NewWorkspaceDraft = {
   note: string
   attachments: string[]
   linkedWorkItem: {
-    provider?: 'github' | 'gitlab' | 'cnb' | 'linear' | 'jira'
+    provider?: 'github' | 'gitlab' | 'cnb'
     type: 'issue' | 'pr' | 'mr'
     number: number
     title: string
     url: string
-    linearIdentifier?: string
-    linearBranchName?: string
-    jiraIdentifier?: string
     repoId?: string
   } | null
   /** Preserve where provider data came from, separately from the host chosen to run the workspace. */

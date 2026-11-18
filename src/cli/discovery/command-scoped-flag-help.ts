@@ -22,8 +22,7 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     path: '--path <folder>        Source folder of exactly one installed unpacked extension'
   },
   'reference add': {
-    url: '--url <url-or-jira-key> Full review/issue URL or Jira key; use positionals or repeated --url',
-    'reference-site': '--reference-site <id> Jira site for bare keys; see orca jira connection'
+    url: '--url <url>            Full review or issue URL; use positionals or repeated --url'
   },
   'reference remove': {
     url: '--url <url>            Full review or issue URL; pass all URLs positionally or all as repeated --url',
@@ -47,16 +46,14 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     timeout: `--timeout <ms>         How long to wait before failing with wait_timeout (default ${COMPUTER_WAIT_DEFAULT_TIMEOUT_MS})`
   },
   'reference find': {
-    query: '--query <url-or-key>   Full URL or native issue key such as STA-1234',
+    query: '--query <url>          Full review or issue URL, or a shorthand that resolves to one',
     repo: '--repo <selector>      Filter by workspace repository membership',
     'include-archived': '--include-archived     Include archived workspaces',
     limit: '--limit <n>            Maximum matching workspaces (default 50)'
   },
   'worktree create': {
     branch: '--branch <name>        Git branch name to use instead of the prefixed default',
-    reference:
-      '--reference <url-or-jira-key> Attach an issue/review URL or Jira key; repeat for several',
-    'reference-site': '--reference-site <id> Jira site for bare keys; see orca jira connection',
+    reference: '--reference <url>      Attach an issue or review URL; repeat for several',
     pr: '--pr <number>          Linked GitHub pull request number',
     'gitlab-issue': '--gitlab-issue <number|url> Linked GitLab issue in the source project',
     'gitlab-mr': '--gitlab-mr <number|url> Linked GitLab merge request in the source project'

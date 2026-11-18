@@ -93,11 +93,7 @@ export function WorkspaceSpaceStatusBadge({
       </Badge>
     )
   }
-  if (
-    decisionDetails?.reviewLabel ||
-    decisionDetails?.issueLabel ||
-    decisionDetails?.linearIssueLabel
-  ) {
+  if (decisionDetails?.reviewLabel || decisionDetails?.issueLabel) {
     return (
       <Badge variant="outline">
         {t('auto.components.status.bar.WorkspaceSpaceManagerPanel.720870a18e', 'Keep: linked')}

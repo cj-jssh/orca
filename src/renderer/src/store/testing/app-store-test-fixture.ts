@@ -12,9 +12,7 @@ import { createSettingsSlice } from '../slices/settings/create-settings-slice'
 import { createKeybindingsSlice } from '../slices/keybindings/keybindings'
 import { createGitHubSlice } from '../github/github'
 import { createHostedReviewSlice } from '../slices/hosted-review/hosted-review'
-import { createLinearSlice } from '../slices/linear/linear'
 import { createPreflightSlice } from '../slices/preflight/preflight'
-import { createJiraSlice } from '../slices/jira/jira'
 import { createEditorSlice } from '../slices/editor/create-editor-slice'
 import { createStatsSlice } from '../slices/process-stats/stats'
 import { createMemorySlice } from '../slices/process-stats/memory'
@@ -85,9 +83,7 @@ export function createTestStore(
         ...createKeybindingsSlice(...a),
         ...createGitHubSlice(...a),
         ...createHostedReviewSlice(...a),
-        ...createLinearSlice(...a),
         ...createPreflightSlice(...a),
-        ...createJiraSlice(...a),
         ...createEditorSlice(...a),
         ...createStatsSlice(...a),
         ...createMemorySlice(...a),

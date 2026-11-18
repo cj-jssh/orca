@@ -191,7 +191,6 @@ test('keeps a paired client workspace create-with-agent off the other client and
         undefined,
         undefined,
         undefined,
-        undefined,
         { command: 'echo sta-2802-startup' }
       )
       return result.worktree.id

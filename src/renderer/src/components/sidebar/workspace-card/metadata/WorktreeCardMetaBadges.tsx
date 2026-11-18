@@ -1,8 +1,6 @@
 import React from 'react'
 import { CalendarClock, CircleDot, Link2, SquareTerminal, StickyNote } from 'lucide-react'
 import { cn } from '@/lib/class-names'
-import { LinearIcon } from '@/components/icons/LinearIcon'
-import { JiraIcon } from '@/components/icons/JiraIcon'
 import { MetaIconBadge } from './WorktreeCardMetadataControls'
 import { getReviewLabel, ReviewIcon } from '../review/worktree-review-presentation'
 import type {
@@ -19,8 +17,6 @@ function hasComment(comment: string | null): boolean {
 export function hasWorktreeCardDetails({
   linkedItemCount = 0,
   issue,
-  linearIssue,
-  jiraIssue,
   review,
   comment,
   automationProvenance,
@@ -29,8 +25,6 @@ export function hasWorktreeCardDetails({
   return Boolean(
     linkedItemCount > 0 ||
     issue ||
-    linearIssue ||
-    jiraIssue ||
     review ||
     hasComment(comment) ||
     automationProvenance ||
@@ -47,8 +41,6 @@ export const WorktreeCardMetaBadges = React.forwardRef<
     referenceItems,
     referenceDetails,
     issue,
-    linearIssue,
-    jiraIssue,
     review,
     comment,
     automationProvenance,
@@ -63,8 +55,6 @@ export const WorktreeCardMetaBadges = React.forwardRef<
     !hasWorktreeCardDetails({
       linkedItemCount,
       issue,
-      linearIssue,
-      jiraIssue,
       review,
       comment,
       automationProvenance,
@@ -75,12 +65,7 @@ export const WorktreeCardMetaBadges = React.forwardRef<
   }
 
   const reviewItems = referenceItems?.filter((item) => item.type !== 'issue') ?? []
-  const linearItems = referenceItems?.filter((item) => item.provider === 'linear') ?? []
-  const jiraItems = referenceItems?.filter((item) => item.provider === 'jira') ?? []
-  const issueItems =
-    referenceItems?.filter(
-      (item) => item.type === 'issue' && item.provider !== 'linear' && item.provider !== 'jira'
-    ) ?? []
+  const issueItems = referenceItems?.filter((item) => item.type === 'issue') ?? []
 
   return (
     // Radix asChild needs trigger props/ref forwarded to the DOM node for attachment-only hover.
@@ -90,12 +75,7 @@ export const WorktreeCardMetaBadges = React.forwardRef<
       className={cn('ml-auto flex shrink-0 items-center gap-1 pr-1.5', className)}
       aria-label={t('auto.components.sidebar.WorktreeCardMeta.3e65e11cc6', 'Workspace metadata')}
     >
-      {linkedItemCount > 0 &&
-      !referenceItems?.length &&
-      !issue &&
-      !linearIssue &&
-      !jiraIssue &&
-      !review ? (
+      {linkedItemCount > 0 && !referenceItems?.length && !issue && !review ? (
         <MetaIconBadge
           label={t('workspace.links.showLinked', 'Show {{count}} linked reviews and tasks', {
             count: linkedItemCount,
@@ -144,42 +124,14 @@ export const WorktreeCardMetaBadges = React.forwardRef<
           </MetaIconBadge>
         )
       )}
-      {jiraItems.length ? (
-        <WorktreeReferenceStack items={jiraItems} details={referenceDetails} />
-      ) : (
-        jiraIssue && (
-          <MetaIconBadge
-            label={t(
-              'auto.components.sidebar.WorktreeCardMeta.linkedJira',
-              'Linked Jira {{value0}}',
-              { value0: jiraIssue.identifier }
-            )}
-          >
-            <JiraIcon className="text-muted-foreground" />
-          </MetaIconBadge>
-        )
-      )}
-      {linearItems.length || reviewItems.length ? (
+      {reviewItems.length ? (
         <span
           className="inline-flex shrink-0 items-center gap-1.5"
           data-workspace-reference-groups=""
         >
-          <WorktreeReferenceStack items={linearItems} details={referenceDetails} />
           <WorktreeReferenceStack items={reviewItems} details={referenceDetails} />
         </span>
-      ) : (
-        linearIssue && (
-          <MetaIconBadge
-            label={t(
-              'auto.components.sidebar.WorktreeCardMeta.b105fd3057',
-              'Linked Linear {{value0}}',
-              { value0: linearIssue.identifier }
-            )}
-          >
-            <LinearIcon className="text-muted-foreground" />
-          </MetaIconBadge>
-        )
-      )}
+      ) : null}
       {!reviewItems.length && review && (
         <MetaIconBadge
           label={t(

@@ -108,6 +108,7 @@ function buildParentPrChecksRow(
   const refreshIdentity = getParentPrChecksRefreshIdentity(args.worktree, args.repo, branch)
   const outcome = args.refreshOutcomes?.get(refreshIdentity)
   const reviewSnapshot = getReviewSnapshot(args, branch, outcome)
+  const { suppressedGitHubPR = null, linkedCnbPR = null } = args.worktree
   const fallbackDisplay = getWorktreeCardPrDisplay(
     reviewSnapshot.review,
     args.worktree.linkedPR,
@@ -115,7 +116,7 @@ function buildParentPrChecksRow(
     args.worktree.linkedBitbucketPR ?? null,
     args.worktree.linkedAzureDevOpsPR ?? null,
     args.worktree.linkedGiteaPR ?? null,
-    { suppressedGitHubPR: args.worktree.suppressedGitHubPR ?? null, linkedCnbPR: args.worktree.linkedCnbPR ?? null }
+    { suppressedGitHubPR, linkedCnbPR }
   )
   const review = reviewSnapshot.review
   const status = classifyParentPrChecksRowStatus({

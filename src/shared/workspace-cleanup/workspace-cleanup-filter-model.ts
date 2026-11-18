@@ -15,7 +15,7 @@ export type WorkspaceCleanupGitState = 'clean' | 'dirty' | 'unpushed' | 'unknown
 export type WorkspaceCleanupAgentState = 'working' | 'permission' | 'idle'
 /** `draft` is a review STATE, not a separate flag. */
 export type WorkspaceCleanupReviewState = 'open' | 'draft' | 'merged' | 'closed' | 'unknown'
-export type WorkspaceCleanupTicketSource = 'work-item' | 'linear' | 'issue'
+export type WorkspaceCleanupTicketSource = 'work-item' | 'issue'
 export type WorkspaceCleanupBlockerMode = 'any-of' | 'none-of'
 
 export type WorkspaceCleanupSortField =

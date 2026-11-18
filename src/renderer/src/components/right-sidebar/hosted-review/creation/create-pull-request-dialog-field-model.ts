@@ -1,4 +1,3 @@
-import type { WorkspaceAttachmentMetadata } from '../../../../../../shared/workspace-attachments/workspace-attachment-legacy'
 import type { SourceControlAiSettingsInput } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
@@ -29,7 +28,6 @@ export type UseCreatePullRequestDialogFieldsOptions = {
   worktreeId: string | null
   worktreePath: string
   branch: string
-  workspace?: WorkspaceAttachmentMetadata | null
   eligibility: HostedReviewCreationEligibility | null
   currentBaseRef?: string | null
   repo?: Pick<Repo, 'sourceControlAi'> | null

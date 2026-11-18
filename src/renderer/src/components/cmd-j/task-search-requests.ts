@@ -1,24 +1,9 @@
 import { useAppStore } from '@/store'
-import {
-  linearSearchIssuesForTarget,
-  linearStatusForTarget
-} from '@/runtime/linear/runtime-linear-client'
-import { jiraSearchIssuesForTarget } from '@/runtime/jira/runtime-jira-client'
-import { jiraStatusForTarget } from '@/runtime/jira/runtime-jira-project-client'
-import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
-import { resolveJiraSourceHostId } from '../../../../shared/jira/jira-source-host'
-import { getJiraAccountLabel } from '@/lib/work-items/jira/jira-account-label'
 import {
   getRepoExecutionHostId,
-  parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import {
-  normalizeTaskSourceContext,
-  type TaskSourceContext
-} from '../../../../shared/work-items/task-source-context'
 import {
   normalizeVisibleTaskProviders,
   type TaskProvider
@@ -29,8 +14,6 @@ import type { PaletteFilterState } from './palette-filter'
 import { getTaskEligibleRepos } from '../task-page/task-page-default-repo-selection'
 import { getRepoBackedProviderAvailability } from '../task-page/source-selection/task-source-provider-availability'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-import { searchJiraIssuesByKeyOrText } from '../task-page/jira/listing/jira-key-or-text-search'
-import { bindTaskPageJiraItemSourceContext } from '../task-page/jira/task-page-jira-item-source-context'
 import { makeCmdJTaskSearchResult, type CmdJTaskSearchResult } from './task-search-results'
 
 const RESULT_LIMIT = 12
@@ -153,145 +136,5 @@ export function createCmdJTaskSearchRequests(args: {
       })
     }
   }
-  const hostIds = filter.hostIds.length
-    ? filter.hostIds
-    : filter.repoIds.length
-      ? [...new Set(eligibleRepos.map(getRepoExecutionHostId))]
-      : [args.accountBackedTaskSourceHostId]
-  const accountRequestIds = new Set<string>()
-  for (const requestedHostId of hostIds) {
-    const parsed = parseExecutionHostId(requestedHostId)
-    if (!parsed) {
-      continue
-    }
-    const initialRepo =
-      eligibleRepos.find((repo) => getRepoExecutionHostId(repo) === requestedHostId) ?? null
-    if (filter.repoIds.length && !initialRepo) {
-      continue
-    }
-    for (const provider of ['linear', 'jira'] as const) {
-      if (!providers.includes(provider) || (provider === 'linear' && parsed.kind === 'ssh')) {
-        continue
-      }
-      // Jira credentials stay on the desktop for SSH repositories; runtime hosts own theirs.
-      const hostId =
-        provider === 'jira'
-          ? resolveJiraSourceHostId({ workspaceHostId: requestedHostId })
-          : parsed.id
-      const requestId = `${provider}:${hostId}`
-      const target = ipcOrRuntimeTargetForHostId(hostId)
-      if (!target || accountRequestIds.has(requestId)) {
-        continue
-      }
-      const hostLabel = hostLabels.get(hostId) ?? hostId
-      const source = normalizeTaskSourceContext({
-        provider,
-        projectId:
-          (initialRepo ? getTaskPageRepoSourceContext(initialRepo, 'github')?.projectId : null) ??
-          initialRepo?.id ??
-          'account-backed-task-source',
-        hostId,
-        repoId: initialRepo?.id ?? null
-      })
-      if (!source) {
-        continue
-      }
-      accountRequestIds.add(requestId)
-      requests.push({
-        id: requestId,
-        provider,
-        hostId,
-        hostLabel,
-        run: async () => {
-          if (signal.aborted) {
-            return []
-          }
-          return provider === 'linear'
-            ? searchLinear(source, target, query, signal, initialRepo?.id ?? null, hostLabel)
-            : searchJira(source, target, query, signal, initialRepo?.id ?? null, hostLabel)
-        }
-      })
-    }
-  }
   return requests
-}
-
-async function searchLinear(
-  source: TaskSourceContext,
-  target: RuntimeClientTarget,
-  query: string,
-  signal: AbortSignal,
-  initialRepoId: string | null,
-  hostLabel: string
-): Promise<CmdJTaskSearchResult[]> {
-  const status = await linearStatusForTarget(target)
-  if (signal.aborted || !status.connected) {
-    return []
-  }
-  const workspaceId = status.selectedWorkspaceId ?? status.activeWorkspaceId ?? undefined
-  const issues = await linearSearchIssuesForTarget(target, query, RESULT_LIMIT, workspaceId)
-  return issues.flatMap((issue) => {
-    const itemSource = normalizeTaskSourceContext({
-      ...source,
-      providerIdentity: {
-        provider: 'linear',
-        workspaceId: issue.workspaceId ?? (workspaceId === 'all' ? null : workspaceId) ?? null,
-        workspaceName: issue.workspaceName ?? null,
-        teamId: issue.team.id,
-        teamKey: issue.team.key
-      },
-      accountLabel: issue.workspaceName ?? null
-    })
-    return itemSource
-      ? [
-          makeCmdJTaskSearchResult(
-            { provider: 'linear', issue },
-            itemSource,
-            initialRepoId,
-            hostLabel
-          )
-        ]
-      : []
-  })
-}
-
-async function searchJira(
-  source: TaskSourceContext,
-  target: RuntimeClientTarget,
-  query: string,
-  signal: AbortSignal,
-  initialRepoId: string | null,
-  hostLabel: string
-): Promise<CmdJTaskSearchResult[]> {
-  const status = await jiraStatusForTarget(target)
-  if (signal.aborted || !status.connected) {
-    return []
-  }
-  const siteId = status.selectedSiteId ?? status.activeSiteId ?? undefined
-  const issues = await searchJiraIssuesByKeyOrText(query, (jql) =>
-    jiraSearchIssuesForTarget(target, jql, RESULT_LIMIT, siteId, signal)
-  )
-  return issues.flatMap((issue) => {
-    const itemSource =
-      bindTaskPageJiraItemSourceContext({
-        issue,
-        sites: status.sites ?? [],
-        sourceContext: source
-      }) ??
-      normalizeTaskSourceContext({
-        ...source,
-        providerIdentity: { provider: 'jira', siteId: issue.siteId ?? null, siteUrl: null },
-        accountLabel: getJiraAccountLabel(status.viewer)
-      })
-    return itemSource
-      ? [
-          makeCmdJTaskSearchResult(
-            { provider: 'jira', issue },
-            itemSource,
-            initialRepoId,
-            hostLabel
-          )
-        ]
-      : []
-  })
 }

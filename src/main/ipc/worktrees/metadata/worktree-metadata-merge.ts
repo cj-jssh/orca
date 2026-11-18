@@ -73,9 +73,6 @@ export function mergeWorktree(
     ...(meta?.suppressedGitHubPR !== undefined
       ? { suppressedGitHubPR: meta.suppressedGitHubPR }
       : {}),
-    linkedLinearIssue: meta?.linkedLinearIssue ?? null,
-    linkedLinearIssueWorkspaceId: meta?.linkedLinearIssueWorkspaceId ?? null,
-    linkedLinearIssueOrganizationUrlKey: meta?.linkedLinearIssueOrganizationUrlKey ?? null,
     ...getLinkedWorkItemMetadata(meta),
     isArchived: meta?.isArchived ?? false,
     isUnread: meta?.isUnread ?? false,

@@ -109,9 +109,6 @@ export type WorktreeCreationRequest = {
       promptPlan?: LaunchAgentStartupPromptPlan
     }
   }
-  linkedLinearIssue?: string
-  linkedLinearIssueWorkspaceId?: string | null
-  linkedLinearIssueOrganizationUrlKey?: string | null
   branchNameOverride?: string
   branchIntent?: CreateWorktreeArgs['branchIntent']
   /** Parent picked in the composer's Advanced drawer. Sidebar nesting only, no git effect. */

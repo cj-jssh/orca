@@ -2,9 +2,6 @@ import {
   collectCompactWorkspaceWords,
   foldWorkspaceNameWhitespaceToHyphen
 } from './workspace-name-text-scanner'
-import { escapeRegex } from '../../text/regex-escaping'
-import type { JiraIssueKeyCasing } from '../../ui-chrome/ui-chrome-types'
-import { JIRA_ISSUE_KEY_PATTERN } from '../../jira/jira-issue-url'
 
 function normalizeApostrophes(input: string): string {
   return input.replace(/[\u2018\u2019]/g, "'")
@@ -47,9 +44,7 @@ export type WorkspaceIntentWorkItem = {
   type: 'issue' | 'pr' | 'mr'
   number: number
   title: string
-  provider?: 'github' | 'gitlab' | 'cnb' | 'linear' | 'jira'
-  linearIdentifier?: string
-  jiraIdentifier?: string
+  provider?: 'github' | 'gitlab' | 'cnb'
 }
 
 export type WorkspaceIntentName = {
@@ -57,26 +52,7 @@ export type WorkspaceIntentName = {
   seedName: string
 }
 
-export type WorkspaceSeedNameOptions = {
-  jiraIssueKeyCasing?: JiraIssueKeyCasing
-}
-
-// Restore casing only for the leading Jira key in generated seeds.
-export function applyJiraIssueKeyCasing(
-  seedName: string,
-  jiraIdentifier: string | undefined,
-  casing: JiraIssueKeyCasing | undefined
-): string {
-  const key = jiraIdentifier?.trim().toUpperCase()
-  if (casing !== 'preserve' || !key || !JIRA_ISSUE_KEY_PATTERN.test(key)) {
-    return seedName
-  }
-  // Slugification preserves key characters, so restoring leading-key casing is lossless.
-  const lowerKey = key.toLowerCase()
-  return seedName === lowerKey || seedName.startsWith(`${lowerKey}-`)
-    ? `${key}${seedName.slice(key.length)}`
-    : seedName
-}
+export type WorkspaceSeedNameOptions = Record<string, never>
 
 function getLinkedWorkItemTitleSubject(item: { title: string }): string {
   return item.title
@@ -156,7 +132,6 @@ function compactWords(input: string, maxWords = 4): string {
 }
 
 function compactWorkItemTitle(title: string, item: WorkspaceIntentWorkItem): string {
-  const identifier = item.linearIdentifier ?? item.jiraIdentifier
   let withoutPrefix = title
     .trim()
     .replace(/^(?:issue|pr|pull request|mr|merge request)\s*[#!]?\d+\s*[:-]\s*/i, '')
@@ -166,21 +141,10 @@ function compactWorkItemTitle(title: string, item: WorkspaceIntentWorkItem): str
   if (item.number > 0) {
     withoutPrefix = withoutPrefix.replace(new RegExp(`\\b[#!]?${item.number}\\b`, 'g'), '').trim()
   }
-  if (identifier) {
-    withoutPrefix = withoutPrefix
-      .replace(new RegExp(`^${escapeRegex(identifier)}\\s*[:-]?\\s*`, 'i'), '')
-      .trim()
-  }
   return compactWords(withoutPrefix || title, 3)
 }
 
 function workItemIdentity(item: WorkspaceIntentWorkItem): string {
-  if (item.linearIdentifier) {
-    return item.linearIdentifier.toUpperCase()
-  }
-  if (item.jiraIdentifier) {
-    return item.jiraIdentifier.toUpperCase()
-  }
   if (item.type === 'pr') {
     return `PR ${item.number}`
   }
@@ -191,24 +155,11 @@ function workItemIdentity(item: WorkspaceIntentWorkItem): string {
 }
 
 export function getLinkedWorkItemWorkspaceName(
-  item: WorkspaceIntentWorkItem,
-  options: WorkspaceSeedNameOptions = {}
+  item: WorkspaceIntentWorkItem
 ): WorkspaceIntentName | null {
-  const identifier = item.linearIdentifier ?? item.jiraIdentifier
-  let subject = getLinkedWorkItemTitleSubject(item) || item.title.trim()
-  if (identifier) {
-    subject = subject
-      .replace(new RegExp(`^${escapeRegex(identifier)}\\s*[:-]?\\s*`, 'i'), '')
-      .trim()
-  }
-  const displayName = [identifier, subject].filter(Boolean).join(' ') || workItemIdentity(item)
-  const seedName = applyJiraIssueKeyCasing(
-    slugifyForWorkspaceName(displayName),
-    item.provider === 'jira' || (!item.provider && !item.linearIdentifier)
-      ? item.jiraIdentifier
-      : undefined,
-    options.jiraIssueKeyCasing
-  )
+  const subject = getLinkedWorkItemTitleSubject(item) || item.title.trim()
+  const displayName = subject || workItemIdentity(item)
+  const seedName = slugifyForWorkspaceName(displayName)
   if (!seedName) {
     return null
   }
@@ -255,21 +206,6 @@ export function getWorkspaceIntentName(args: {
     return null
   }
   return { displayName, seedName }
-}
-
-export function getLinearIssueWorkspaceName(issue: { identifier: string; title: string }): string {
-  const key = slugifyForWorkspaceName(issue.identifier)
-  const titleSlug = getLinkedWorkItemSuggestedName(issue)
-  if (!key) {
-    return titleSlug
-  }
-  let dedupedTitleSlug = titleSlug
-  if (titleSlug === key) {
-    dedupedTitleSlug = ''
-  } else if (titleSlug.startsWith(`${key}-`)) {
-    dedupedTitleSlug = titleSlug.slice(key.length + 1)
-  }
-  return slugifyForWorkspaceName([key, dedupedTitleSlug].filter(Boolean).join('-'))
 }
 
 export function resolveWorkspaceCreateName(args: {

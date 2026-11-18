@@ -5,7 +5,7 @@ import type { SkillUsageExample } from '@/lib/skills/examples/skill-usage-exampl
 import { SkillUsageExampleDialog } from './SkillUsageExampleDialog'
 import { SettingsGroup } from '../../settings/section-layout/SettingsGroup'
 
-// Share example-card dialogs so orchestration and Linear stay consistent.
+// Share example-card dialogs so every skill surface stays consistent.
 export function SkillUsageExamplesSection({
   heading,
   description,

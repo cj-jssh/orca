@@ -23,27 +23,10 @@ export type CnbTaskProviderIdentity = {
   webUrl?: string | null
 }
 
-export type LinearTaskProviderIdentity = {
-  provider: 'linear'
-  workspaceId?: string | null
-  workspaceName?: string | null
-  teamId?: string | null
-  teamKey?: string | null
-}
-
-export type JiraTaskProviderIdentity = {
-  provider: 'jira'
-  siteId?: string | null
-  siteUrl?: string | null
-  projectKey?: string | null
-}
-
 export type TaskProviderIdentity =
   | GitHubTaskProviderIdentity
   | GitLabTaskProviderIdentity
   | CnbTaskProviderIdentity
-  | LinearTaskProviderIdentity
-  | JiraTaskProviderIdentity
 
 export function normalizeTaskProviderIdentity(
   provider: TaskProvider,
@@ -82,21 +65,6 @@ export function normalizeTaskProviderIdentity(
         project: normalizeNonEmptyString(raw.project),
         webUrl: normalizeNonEmptyString(raw.webUrl)
       }
-    case 'linear':
-      return {
-        provider,
-        workspaceId: normalizeNonEmptyString(raw.workspaceId),
-        workspaceName: normalizeNonEmptyString(raw.workspaceName),
-        teamId: normalizeNonEmptyString(raw.teamId),
-        teamKey: normalizeNonEmptyString(raw.teamKey)
-      }
-    case 'jira':
-      return {
-        provider,
-        siteId: normalizeNonEmptyString(raw.siteId),
-        siteUrl: normalizeNonEmptyString(raw.siteUrl),
-        projectKey: normalizeNonEmptyString(raw.projectKey)
-      }
   }
 }
 
@@ -128,21 +96,13 @@ export function isStoredTaskProviderIdentity(provider: TaskProvider, identity: u
       return ['projectId', 'namespace', 'project', 'webUrl'].every((key) =>
         isNullableOptionalString(raw[key])
       )
-    case 'linear':
-      return ['workspaceId', 'workspaceName', 'teamId', 'teamKey'].every((key) =>
-        isNullableOptionalString(raw[key])
-      )
-    case 'jira':
-      return ['siteId', 'siteUrl', 'projectKey'].every((key) => isNullableOptionalString(raw[key]))
   }
 }
 
 const TASK_PROVIDER_IDENTITY_FIELDS: Record<TaskProvider, readonly string[]> = {
   github: ['owner', 'repo', 'host'],
   gitlab: ['projectId', 'namespace', 'project', 'webUrl'],
-  cnb: ['projectId', 'namespace', 'project', 'webUrl'],
-  linear: ['workspaceId', 'workspaceName', 'teamId', 'teamKey'],
-  jira: ['siteId', 'siteUrl', 'projectKey']
+  cnb: ['projectId', 'namespace', 'project', 'webUrl']
 }
 
 export function areTaskProviderIdentitiesEqual(
@@ -178,10 +138,6 @@ export function taskProviderIdentityCachePart(
       return identity.projectId ?? [identity.namespace, identity.project].filter(Boolean).join('/')
     case 'cnb':
       return identity.projectId ?? [identity.namespace, identity.project].filter(Boolean).join('/')
-    case 'linear':
-      return [identity.workspaceId, identity.teamId ?? identity.teamKey].filter(Boolean).join('/')
-    case 'jira':
-      return [identity.siteId ?? identity.siteUrl, identity.projectKey].filter(Boolean).join('/')
   }
 }
 

@@ -4,11 +4,8 @@ type WorkspaceIdentityStateInput = Pick<
   ComposerModel,
   | 'initialBaseBranch'
   | 'initialParentWorktreeId'
-  | 'initialLinearBranchName'
   | 'initialLinkedWorkItem'
-  | 'linkedWorkItem'
   | 'linkedWorkItemSeedIdentity'
-  | 'name'
   | 'newWorkspaceDraft'
   | 'persistDraft'
   | 'selectedRepoConnectionId'
@@ -22,10 +19,7 @@ import {
   getWorkspaceSourceProvider,
   isGitLabIssueUrl
 } from '../../../../../shared/new-workspace/workspace-source'
-import {
-  type SmartNameMode,
-  isBlockingJiraUrlIntent
-} from '../../../../../shared/new-workspace/smart-workspace-source-results'
+import type { SmartNameMode } from '../../../../../shared/new-workspace/smart-workspace-source-results'
 import type { GitPushTarget } from '../../../../../shared/worktree/types'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
@@ -47,11 +41,8 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   const {
     initialBaseBranch,
     initialParentWorktreeId,
-    initialLinearBranchName,
     initialLinkedWorkItem,
-    linkedWorkItem,
     linkedWorkItemSeedIdentity,
-    name,
     newWorkspaceDraft,
     persistDraft,
     selectedRepoConnectionId,
@@ -119,9 +110,7 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     persistDraft ? newWorkspaceDraft?.compareBaseRef : undefined
   )
 
-  const [branchNameOverride, updateBranchNameOverride] = useState<string | undefined>(
-    initialLinearBranchName
-  )
+  const [branchNameOverride, updateBranchNameOverride] = useState<string | undefined>(undefined)
   const [branchIntent, setBranchIntent] = useState<CreateWorktreeArgs['branchIntent']>()
   const setBranchNameOverride = useCallback((value: SetStateAction<string | undefined>) => {
     setBranchIntent(undefined)
@@ -132,14 +121,10 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     initialParentWorktreeId ?? null
   )
 
-  const [branchNameOverridePreservesNameEdits, setBranchNameOverridePreservesNameEdits] = useState(
-    Boolean(initialLinearBranchName)
-  )
+  const [branchNameOverridePreservesNameEdits, setBranchNameOverridePreservesNameEdits] =
+    useState(false)
 
   const [smartNameMode, setSmartNameMode] = useState<SmartNameMode>('smart')
-
-  // Why: a pasted Jira URL is not a workspace name yet — block create until it resolves to an issue.
-  const sourceIntentBlocksCreate = !linkedWorkItem && isBlockingJiraUrlIntent(smartNameMode, name)
 
   const [reuseEligibleBranch, setReuseEligibleBranch] = useState<string | null>(null)
 
@@ -238,7 +223,6 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     setBranchNameOverridePreservesNameEdits,
     smartNameMode,
     setSmartNameMode,
-    sourceIntentBlocksCreate,
     reuseEligibleBranch,
     setReuseEligibleBranch,
     reuseSelectedBranch,

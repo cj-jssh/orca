@@ -210,9 +210,6 @@ function getTicketSources(
   if (worktree.linkedWorkItem != null) {
     sources.push('work-item')
   }
-  if ((worktree.linkedLinearIssue ?? '').length > 0) {
-    sources.push('linear')
-  }
   if (worktree.linkedIssue != null) {
     sources.push('issue')
   }

@@ -17,30 +17,15 @@ import {
 import {
   getSourceOptions,
   getGitHubModeButtons,
-  getLinearModeOptions,
-  getJiraPresets,
   getGitLabIssueFilters,
-  getGitLabMRFilters,
-  getLinearViewOptions,
-  getLinearGroupOptions,
-  getLinearOrderOptions,
-  getLinearDisplayProperties
+  getGitLabMRFilters
 } from '@/components/task-page/task-page-localized-options'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
 export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
-  const {
-    settings,
-    pageData,
-    repos,
-    updateSettings,
-    linearStatus,
-    preflightStatus,
-    jiraStatus,
-    preflightStatusCurrent,
-    linearConnected
-  } = model
+  const { settings, pageData, repos, updateSettings, preflightStatus, preflightStatusCurrent } =
+    model
   const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
 
   // Explicit repo preselection overrides saved defaults so repo-scoped entry points stay single-repo.
@@ -105,23 +90,6 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   )
 
   const primaryRepo = selectedRepos[0] ?? null
-  const linearWorkspaces = linearStatus.workspaces ?? []
-  const selectedLinearWorkspaceId =
-    linearStatus.selectedWorkspaceId ??
-    linearStatus.activeWorkspaceId ??
-    linearWorkspaces[0]?.id ??
-    null
-  const selectedLinearWorkspace =
-    selectedLinearWorkspaceId && selectedLinearWorkspaceId !== 'all'
-      ? (linearWorkspaces.find((workspace) => workspace.id === selectedLinearWorkspaceId) ?? null)
-      : null
-  const jiraSites = useMemo(() => jiraStatus.sites ?? [], [jiraStatus.sites])
-  const selectedJiraSiteId =
-    jiraStatus.selectedSiteId ?? jiraStatus.activeSiteId ?? jiraSites[0]?.id ?? null
-  const selectedJiraSite =
-    selectedJiraSiteId && selectedJiraSiteId !== 'all'
-      ? (jiraSites.find((site) => site.id === selectedJiraSiteId) ?? null)
-      : null
   const preferredVisibleTaskProviders = useMemo(
     () => normalizeVisibleTaskProviders(settings?.visibleTaskProviders),
     [settings?.visibleTaskProviders]
@@ -133,14 +101,12 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
         preferredVisibleTaskProviders,
         {
           gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          cnbConnected: preflightStatusCurrent && preflightStatus?.cnb?.configured === true,
-          linearConnected: linearConnected === true
+          cnbConnected: preflightStatusCurrent && preflightStatus?.cnb?.configured === true
         },
         defaultTaskSource
       ),
     [
       defaultTaskSource,
-      linearConnected,
       preferredVisibleTaskProviders,
       preflightStatusCurrent,
       preflightStatus?.cnb?.configured,
@@ -149,14 +115,8 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   )
   const sourceOptions = getSourceOptions()
   const githubModeButtons = getGitHubModeButtons()
-  const linearModeOptions = getLinearModeOptions()
-  const jiraPresets = getJiraPresets()
   const gitLabIssueFilters = getGitLabIssueFilters()
   const gitLabMRFilters = getGitLabMRFilters()
-  const linearViewOptions = getLinearViewOptions()
-  const linearGroupOptions = getLinearGroupOptions()
-  const linearOrderOptions = getLinearOrderOptions()
-  const linearDisplayPropertyOptions = getLinearDisplayProperties()
   const visibleSourceOptions = useMemo(
     () => sourceOptions.filter((source) => visibleTaskProviders.includes(source.id)),
     [sourceOptions, visibleTaskProviders]
@@ -199,25 +159,13 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     selectedRepos: typeof selectedRepos
     selectedReposKey: typeof selectedReposKey
     primaryRepo: typeof primaryRepo
-    linearWorkspaces: typeof linearWorkspaces
-    selectedLinearWorkspaceId: typeof selectedLinearWorkspaceId
-    selectedLinearWorkspace: typeof selectedLinearWorkspace
-    jiraSites: typeof jiraSites
-    selectedJiraSiteId: typeof selectedJiraSiteId
-    selectedJiraSite: typeof selectedJiraSite
     preferredVisibleTaskProviders: typeof preferredVisibleTaskProviders
     defaultTaskSource: typeof defaultTaskSource
     visibleTaskProviders: typeof visibleTaskProviders
     sourceOptions: typeof sourceOptions
     githubModeButtons: typeof githubModeButtons
-    linearModeOptions: typeof linearModeOptions
-    jiraPresets: typeof jiraPresets
     gitLabIssueFilters: typeof gitLabIssueFilters
     gitLabMRFilters: typeof gitLabMRFilters
-    linearViewOptions: typeof linearViewOptions
-    linearGroupOptions: typeof linearGroupOptions
-    linearOrderOptions: typeof linearOrderOptions
-    linearDisplayPropertyOptions: typeof linearDisplayPropertyOptions
     visibleSourceOptions: typeof visibleSourceOptions
     hideTaskSource: typeof hideTaskSource
   }
@@ -231,25 +179,13 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   nextModel.selectedRepos = selectedRepos
   nextModel.selectedReposKey = selectedReposKey
   nextModel.primaryRepo = primaryRepo
-  nextModel.linearWorkspaces = linearWorkspaces
-  nextModel.selectedLinearWorkspaceId = selectedLinearWorkspaceId
-  nextModel.selectedLinearWorkspace = selectedLinearWorkspace
-  nextModel.jiraSites = jiraSites
-  nextModel.selectedJiraSiteId = selectedJiraSiteId
-  nextModel.selectedJiraSite = selectedJiraSite
   nextModel.preferredVisibleTaskProviders = preferredVisibleTaskProviders
   nextModel.defaultTaskSource = defaultTaskSource
   nextModel.visibleTaskProviders = visibleTaskProviders
   nextModel.sourceOptions = sourceOptions
   nextModel.githubModeButtons = githubModeButtons
-  nextModel.linearModeOptions = linearModeOptions
-  nextModel.jiraPresets = jiraPresets
   nextModel.gitLabIssueFilters = gitLabIssueFilters
   nextModel.gitLabMRFilters = gitLabMRFilters
-  nextModel.linearViewOptions = linearViewOptions
-  nextModel.linearGroupOptions = linearGroupOptions
-  nextModel.linearOrderOptions = linearOrderOptions
-  nextModel.linearDisplayPropertyOptions = linearDisplayPropertyOptions
   nextModel.visibleSourceOptions = visibleSourceOptions
   nextModel.hideTaskSource = hideTaskSource
   return nextModel

@@ -26,8 +26,7 @@ vi.mock('./repos-changed-notification', () => ({ notifyReposChanged: vi.fn() }))
 
 const linkedItems: WorkspaceAttachment[] = [
   { provider: 'github', type: 'pr', number: 7 },
-  { provider: 'gitlab', type: 'mr', number: 8 },
-  { provider: 'linear', type: 'issue', number: 0, identifier: 'APP-42' }
+  { provider: 'gitlab', type: 'mr', number: 8 }
 ]
 
 async function invoke(channel: string, args: unknown): Promise<unknown> {

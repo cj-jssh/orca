@@ -10,8 +10,6 @@ export type WorkspaceCardShowOptions = {
   ci: boolean
   branch: boolean
   issue: boolean
-  linearIssue: boolean
-  jiraIssue: boolean
   pr: boolean
   automation: boolean
   cli: boolean
@@ -76,8 +74,6 @@ export type WorkspaceCardFacts = {
     count: number
     /** A GitHub or GitLab issue is linked. */
     issue: boolean
-    linearIssue: boolean
-    jiraIssue: boolean
   }
   provenance: { automation: boolean; cli: boolean }
   ports: { count: number }

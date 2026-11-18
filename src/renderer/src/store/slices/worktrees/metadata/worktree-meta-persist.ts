@@ -7,7 +7,6 @@ import {
   runtimeEnvironmentSupportsCapability
 } from '../../../../runtime/rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../../../../runtime/rpc/calls/runtime-rpc-call'
-import { TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY } from '../../../../../../shared/work-items/task-source-runtime-capabilities'
 import {
   WORKTREE_RENAME_ERROR_DISMISS_RUNTIME_CAPABILITY,
   WORKTREE_GITHUB_PR_SUPPRESSION_RUNTIME_CAPABILITY,
@@ -118,18 +117,6 @@ async function persistWorktreeMetaUntracked(
       translate(
         'auto.store.slices.worktrees.metadata.worktree.meta.persist.877e3638d8',
         'Update the remote runtime to change this workspace’s linked issue'
-      )
-    )
-  }
-  // task-source-context.v1 is a sound proxy for the Linear keys: #5322 added them
-  // to the schema and is an ancestor of the commit introducing that capability.
-  if (target.kind === 'environment' && 'linkedLinearIssue' in updates) {
-    await assertRuntimeEnvironmentCapability(
-      target.environmentId,
-      TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY,
-      translate(
-        'auto.store.slices.worktrees.metadata.worktree.meta.persist.4367540861',
-        'Update the remote runtime to link Linear issues'
       )
     )
   }

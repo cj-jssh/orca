@@ -35,11 +35,11 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
   {
     id: 'tasks',
     title: 'Tasks',
-    meta: 'GitHub · Linear',
-    lede: 'Start work directly from GitHub or Linear.',
+    meta: 'GitHub · GitLab · CNB',
+    lede: 'Start work directly from GitHub, GitLab or CNB.',
     primaryTileId: 'tile-03',
     relatedTileIds: [],
-    docsUrl: 'https://orca.dev/docs/review/linear'
+    docsUrl: 'https://orca.dev/docs/tasks'
   },
   {
     id: 'agents-orchestration',

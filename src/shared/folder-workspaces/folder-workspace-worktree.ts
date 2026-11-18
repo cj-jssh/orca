@@ -101,14 +101,6 @@ export function folderWorkspaceToWorktree(folderWorkspace: FolderWorkspace): Wor
         ? selectedTask.number
         : null,
     linkedPR: null,
-    linkedLinearIssue:
-      selectedTask?.provider === 'linear'
-        ? (selectedTask.identifier ?? selectedTask.linearIdentifier ?? null)
-        : null,
-    linkedLinearIssueWorkspaceId:
-      selectedTask?.provider === 'linear' ? (selectedTask.linearWorkspaceId ?? null) : null,
-    linkedLinearIssueOrganizationUrlKey:
-      selectedTask?.provider === 'linear' ? (selectedTask.linearOrganizationUrlKey ?? null) : null,
     linkedGitLabMR: null,
     linkedGitLabIssue:
       selectedTask?.provider === 'gitlab' && selectedTask.type === 'issue'

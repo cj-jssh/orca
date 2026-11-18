@@ -1,44 +1,24 @@
-import type { TaskPageJiraSummaryGenerationModel } from './jira/creation/use-task-page-jira-summary-generation'
+import type { TaskPageGitHubIssueCreationModel } from './github/issue-creation/use-task-page-github-issue-creation'
 import { useEffect } from 'react'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
-export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationModel) {
+export function useTaskPageGlobalEffects(model: TaskPageGitHubIssueCreationModel) {
   const {
     closeTaskPage,
     activeModal,
-    linearStatusContextKey,
     preflightStatusChecked,
-    preflightStatusContextKey,
-    checkLinearConnection,
+    preflightStatusCurrent,
     refreshPreflightStatus,
     expectedPreflightContextKey,
-    jiraStatusContextKey,
-    checkJiraConnection,
-    providerRuntimeContextKey,
-    preflightStatusCurrent,
-    linearStatusReady,
-    jiraStatusReady,
     githubListPending,
     tasksRefreshing,
     tasksFiltering,
     dialogWorkItem,
-    newIssueOpen,
-    selectedLinearIssue,
-    selectedJiraIssue,
-    newLinearIssueOpen,
-    newJiraIssueOpen
+    newIssueOpen
   } = model
   const githubTasksBusy = githubListPending || tasksRefreshing || tasksFiltering
   useEffect(() => {
     // Why: when a modal is open, let it own Esc dismissal.
-    if (
-      dialogWorkItem ||
-      selectedJiraIssue ||
-      selectedLinearIssue ||
-      newIssueOpen ||
-      newLinearIssueOpen ||
-      newJiraIssueOpen ||
-      activeModal !== 'none'
-    ) {
+    if (dialogWorkItem || newIssueOpen || activeModal !== 'none') {
       return
     }
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -75,36 +55,13 @@ export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationMod
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [
-    activeModal,
-    closeTaskPage,
-    dialogWorkItem,
-    newIssueOpen,
-    newLinearIssueOpen,
-    newJiraIssueOpen,
-    selectedLinearIssue,
-    selectedJiraIssue
-  ])
+  }, [activeModal, closeTaskPage, dialogWorkItem, newIssueOpen])
   useEffect(() => {
     if (!preflightStatusCurrent || !preflightStatusChecked) {
       void refreshPreflightStatus()
     }
-    if (!linearStatusReady) {
-      void checkLinearConnection()
-    }
-    if (!jiraStatusReady) {
-      void checkJiraConnection()
-    }
   }, [
-    checkJiraConnection,
-    checkLinearConnection,
     expectedPreflightContextKey,
-    jiraStatusContextKey,
-    jiraStatusReady,
-    linearStatusContextKey,
-    linearStatusReady,
-    providerRuntimeContextKey,
-    preflightStatusContextKey,
     preflightStatusChecked,
     preflightStatusCurrent,
     refreshPreflightStatus

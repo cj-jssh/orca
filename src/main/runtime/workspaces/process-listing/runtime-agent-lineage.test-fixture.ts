@@ -77,7 +77,6 @@ export function publicLineageFixture(worktreeId = 'repo::/workspace') {
       sortOrder: 0,
       linkedIssue: null,
       linkedPR: null,
-      linkedLinearIssue: null,
       linkedGitLabMR: null,
       linkedGitLabIssue: null,
       comment: '',

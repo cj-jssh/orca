@@ -64,7 +64,6 @@ test('a journaled conversion reopens a UNC drive project at its drive path', asy
           comment: 'half-way through the refactor',
           linkedIssue: null,
           linkedPR: null,
-          linkedLinearIssue: null,
           isArchived: false,
           isUnread: false,
           isPinned: false,

@@ -1,10 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import {
-  JIRA_INTEGRATION_SECTION_ID,
-  LINEAR_INTEGRATION_SECTION_ID
-} from '../../integrations/task-trackers/task-provider-integration-section-ids'
 
 // Provider rows carry these ids so search results can scroll to and highlight them.
 export const INTEGRATION_SETTING_TARGET_IDS = {
@@ -13,9 +9,7 @@ export const INTEGRATION_SETTING_TARGET_IDS = {
   bitbucket: 'integrations-bitbucket',
   azuredevops: 'integrations-azure-devops',
   gitea: 'integrations-gitea',
-  cnb: 'integrations-cnb',
-  jira: JIRA_INTEGRATION_SECTION_ID,
-  linear: LINEAR_INTEGRATION_SECTION_ID
+  cnb: 'integrations-cnb'
 } as const
 
 export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
@@ -174,74 +168,6 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.2ec2bd328c',
         'api token'
-      )
-    ]
-  },
-  {
-    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.jira,
-    title: translate('auto.components.settings.integrations.search.d8906d60a9', 'Jira integration'),
-    description: translate(
-      'auto.components.settings.integrations.search.76f6af7c57',
-      'Connect Jira Cloud or update Jira API token credentials.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.integrations.search.e1263dd748', 'jira'),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.7345b7c3e6',
-        'atlassian'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.c450244ad7',
-        'integration'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.2ec2bd328c',
-        'api token'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.20540996ef',
-        'credentials'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.3c3d3d8ffa',
-        'connect'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.a626990bd2',
-        'disconnect'
-      )
-    ]
-  },
-  {
-    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.linear,
-    title: translate(
-      'auto.components.settings.integrations.search.d905b3ecee',
-      'Linear integration'
-    ),
-    description: translate(
-      'auto.components.settings.integrations.search.16a486a49d',
-      'Connect Linear to browse and link issues.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.7319e3015b',
-        'linear'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.c450244ad7',
-        'integration'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.faa0b5a0d9',
-        'api key'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.3c3d3d8ffa',
-        'connect'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.integrations.search.a626990bd2',
-        'disconnect'
       )
     ]
   }

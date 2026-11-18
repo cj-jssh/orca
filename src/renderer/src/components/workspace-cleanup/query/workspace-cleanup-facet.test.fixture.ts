@@ -52,7 +52,6 @@ export function makeWorktreeFacts(
     isPinned: false,
     isUnread: false,
     linkedIssue: null,
-    linkedLinearIssue: null,
     ...overrides
   }
 }

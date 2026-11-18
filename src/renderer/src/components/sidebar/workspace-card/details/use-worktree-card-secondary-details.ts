@@ -21,17 +21,12 @@ export function useWorktreeCardSecondaryDetails({
   statusPrDisplay,
   showStatus,
   showIssue,
-  showLinearIssue,
-  showJiraIssue,
   showPR,
   showAutomation,
   showCli,
   showComment,
   showPorts,
   issueDisplay,
-  linearIssue,
-  linearIssueDisplay,
-  jiraIssueDisplay,
   prDisplay,
   linkedGitLabMR,
   linkedBitbucketPR,
@@ -49,14 +44,10 @@ export function useWorktreeCardSecondaryDetails({
   // Why: unread lives in the left status lane, so the Status toggle owns both the dot/PR slot and unread emphasis.
   const showUnreadEmphasis = showStatus && worktree.isUnread
   const hoverIssue = issueDisplay
-  const hoverLinearIssue = linearIssueDisplay
-  const hoverJiraIssue = jiraIssueDisplay
   const hoverReview = prDisplay
   const statusLaneReview = statusPrDisplay ?? hoverReview
   const hoverComment = worktree.comment
   const metaIssue = showIssue ? hoverIssue : null
-  const metaLinearIssue = showLinearIssue ? hoverLinearIssue : null
-  const metaJiraIssue = showJiraIssue ? hoverJiraIssue : null
   const metaReview = showPR ? hoverReview : null
   const metaAutomationProvenance = showAutomation ? worktree.automationProvenance : null
   const metaCliProvenance = showCli ? worktree.cliProvenance : null
@@ -217,24 +208,12 @@ export function useWorktreeCardSecondaryDetails({
     },
     [hoverReview, hoverReviewProvider, updateWorktreeMeta, worktree]
   )
-  const handleOpenLinearIssueInOrca = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation()
-      if (!linearIssue) {
-        return
-      }
-      openTaskPage({ taskSource: 'linear', openLinearIssue: linearIssue })
-    },
-    [linearIssue, openTaskPage]
-  )
   // The experimental card draws the PR in its status lane; Classic lists it with the other details.
   const reviewInStatusLane = newCardStyle
   const hasDetails =
     getWorkspaceAttachments(worktree).length > 0 ||
     hasWorktreeCardDetails({
       issue: metaIssue,
-      linearIssue: metaLinearIssue,
-      jiraIssue: metaJiraIssue,
       review: reviewInStatusLane ? null : metaReview,
       comment: metaComment,
       automationProvenance: metaAutomationProvenance,
@@ -248,14 +227,10 @@ export function useWorktreeCardSecondaryDetails({
   return {
     showUnreadEmphasis,
     hoverIssue,
-    hoverLinearIssue,
-    hoverJiraIssue,
     hoverReview,
     statusLaneReview,
     hoverComment,
     metaIssue,
-    metaLinearIssue,
-    metaJiraIssue,
     metaReview,
     metaAutomationProvenance,
     metaCliProvenance,
@@ -269,7 +244,6 @@ export function useWorktreeCardSecondaryDetails({
     handleOpenReviewInBrowser,
     hasExplicitLinkedReview,
     handleUnlinkReview,
-    handleOpenLinearIssueInOrca,
     reviewInStatusLane,
     hasDetails,
     hasPorts,

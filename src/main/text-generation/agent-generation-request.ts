@@ -79,8 +79,7 @@ export async function runGenerationRequest(input: {
             operation: input.operation,
             spawnAgent: input.spawnAgent,
             shouldExecute: input.shouldExecute,
-            legacyVariantFlag:
-              input.params.agentId === 'opencode' && input.operation !== 'jira-issue-summary'
+            legacyVariantFlag: input.params.agentId === 'opencode'
           })
         : runLocalPlanForAgent({
             agentId: input.params.agentId,
@@ -114,11 +113,7 @@ export async function runGenerationRequest(input: {
     },
     failedExit: (outcome) => (outcome.success ? undefined : outcome.failureOutput)
   })
-  if (
-    input.operation !== 'jira-issue-summary' &&
-    !result.success &&
-    input.params.agentId === 'opencode'
-  ) {
+  if (!result.success && input.params.agentId === 'opencode') {
     const retry = openCodeVariantRetryPlan(plan, result.failureOutput?.stderr ?? '')
     if (retry) {
       result = await execute(retry)
@@ -134,8 +129,7 @@ export async function runGenerationRequest(input: {
   if (
     !result.success ||
     !isCustomAgentId(input.params.agentId) ||
-    input.operation === 'pull-request-fields' ||
-    input.operation === 'jira-issue-summary'
+    input.operation === 'pull-request-fields'
   ) {
     return result
   }

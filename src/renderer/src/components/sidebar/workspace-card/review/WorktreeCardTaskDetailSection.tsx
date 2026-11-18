@@ -13,16 +13,8 @@ import {
   workspaceAttachmentProviderLabel
 } from '../metadata/worktree-attachment-editing'
 import type { WorktreeCardTaskActionHandlers } from './worktree-card-task-actions'
-import {
-  getIssueTaskState,
-  getLinearTaskState,
-  type WorktreeTaskState
-} from './worktree-task-state'
-import type {
-  WorktreeCardIssueDisplay,
-  WorktreeCardJiraIssueDisplay,
-  WorktreeCardLinearIssueDisplay
-} from '../metadata/worktree-card-meta-types'
+import { getIssueTaskState, type WorktreeTaskState } from './worktree-task-state'
+import type { WorktreeCardIssueDisplay } from '../metadata/worktree-card-meta-types'
 
 type CardTask = {
   item: WorkspaceAttachment
@@ -34,8 +26,6 @@ type CardTask = {
 // Why: expressing the card's tasks as attachments shares labels, sources and menus with linked rows.
 function getCardTasks(
   issue: WorktreeCardIssueDisplay | null | undefined,
-  linearIssue: WorktreeCardLinearIssueDisplay | null | undefined,
-  jiraIssue: WorktreeCardJiraIssueDisplay | null | undefined,
   t?: Translate
 ): CardTask[] {
   const tasks: CardTask[] = []
@@ -45,33 +35,6 @@ function getCardTasks(
       title: issue.title,
       state: getIssueTaskState(issue.state, t),
       labels: issue.labels
-    })
-  }
-  if (linearIssue) {
-    tasks.push({
-      item: {
-        provider: 'linear',
-        type: 'issue',
-        number: 0,
-        identifier: linearIssue.identifier,
-        url: linearIssue.url
-      },
-      title: linearIssue.title,
-      state: getLinearTaskState(linearIssue.stateName, linearIssue.stateType, t),
-      labels: linearIssue.labels
-    })
-  }
-  if (jiraIssue) {
-    tasks.push({
-      item: {
-        provider: 'jira',
-        type: 'issue',
-        number: 0,
-        identifier: jiraIssue.identifier,
-        url: jiraIssue.url
-      },
-      title: jiraIssue.title,
-      state: null
     })
   }
   return tasks
@@ -93,13 +56,7 @@ export function WorktreeCardTaskActions({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const github = item.provider === 'github'
-  const openInOrca = !isCardTask
-    ? undefined
-    : github
-      ? actions.onOpenGitHubIssueInOrca
-      : item.provider === 'linear'
-        ? actions.onOpenLinearIssueInOrca
-        : undefined
+  const openInOrca = !isCardTask ? undefined : github ? actions.onOpenGitHubIssueInOrca : undefined
   const onEdit = isCardTask && github ? actions.onEditIssue : undefined
   const { onCopyLink, onOpenIssueInBrowser } = actions
   // Why: Copy link covers every row with a URL, so only URL-less, non-editable rows have no menu.
@@ -147,23 +104,19 @@ export function WorktreeCardTaskActions({
 
 export function WorktreeCardTaskDetailSection({
   issue,
-  linearIssue,
-  jiraIssue,
   actions,
   onMenuOpenChange,
   onOpenLink,
   onManageLinks
 }: {
   issue?: WorktreeCardIssueDisplay | null
-  linearIssue?: WorktreeCardLinearIssueDisplay | null
-  jiraIssue?: WorktreeCardJiraIssueDisplay | null
   actions: WorktreeCardTaskActionHandlers
   onMenuOpenChange: (open: boolean) => void
   onOpenLink: (url: string, event: MouseEvent) => void
   onManageLinks?: (event: MouseEvent) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const tasks = getCardTasks(issue, linearIssue, jiraIssue, t)
+  const tasks = getCardTasks(issue, t)
   if (!tasks.length) {
     return null
   }

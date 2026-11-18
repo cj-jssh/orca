@@ -15,8 +15,6 @@ import {
 } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
 import { parseGitLabIssueOrMRLink } from '../../../../../../shared/new-workspace/gitlab-links'
-import { parseLinearIssueInput } from '../../../../../../shared/linear/links'
-import { parseJiraIssueUrl } from '../../../../../../shared/jira/jira-issue-url'
 import { isWorkItemLinkQueryTooLarge } from '../../../../../../shared/new-workspace/work-item-link-query-bounds'
 
 export const ATTACHMENT_INPUT_KINDS = [
@@ -26,17 +24,12 @@ export const ATTACHMENT_INPUT_KINDS = [
     label: () => translate('workspace.links.kind.github_issue', 'GitHub issue')
   },
   {
-    value: 'linear-issue',
-    label: () => translate('workspace.links.kind.linear_task', 'Linear task')
+    value: 'gitlab-mr',
+    label: () => translate('workspace.links.kind.gitlab_mr', 'GitLab MR')
   },
-  { value: 'gitlab-mr', label: () => translate('workspace.links.kind.gitlab_mr', 'GitLab MR') },
   {
     value: 'gitlab-issue',
     label: () => translate('workspace.links.kind.gitlab_issue', 'GitLab issue')
-  },
-  {
-    value: 'jira-issue',
-    label: () => translate('workspace.links.kind.jira_task_url', 'Jira task (URL)')
   },
   {
     value: 'bitbucket-pr',
@@ -59,8 +52,6 @@ export function workspaceAttachmentProviderLabel(item: WorkspaceAttachment): str
   const labels = {
     github: 'GitHub',
     gitlab: 'GitLab',
-    linear: 'Linear',
-    jira: 'Jira',
     bitbucket: 'Bitbucket',
     'azure-devops': 'Azure DevOps',
     gitea: 'Gitea',
@@ -87,8 +78,6 @@ export function parseWorkspaceAttachmentInput(
   }
   const github = parseGitHubIssueOrPRLink(value)
   const gitlab = parseGitLabIssueOrMRLink(value)
-  const jira = parseJiraIssueUrl(value)
-  const linear = parseLinearIssueInput(value)
   if (/^https?:\/\//i.test(value)) {
     const otherReview = parseOtherReviewUrl(value)
     if (otherReview) {
@@ -100,41 +89,6 @@ export function parseWorkspaceAttachmentInput(
     if (gitlab && Number.isSafeInteger(gitlab.number) && gitlab.number > 0) {
       return { provider: 'gitlab', type: gitlab.type, number: gitlab.number, url: value }
     }
-    if (jira) {
-      return {
-        provider: 'jira',
-        type: 'issue',
-        number: 0,
-        identifier: jira.issueKey,
-        jiraIdentifier: jira.issueKey,
-        url: value
-      }
-    }
-    if (linear) {
-      return {
-        provider: 'linear',
-        type: 'issue',
-        number: 0,
-        identifier: linear.identifier,
-        linearIdentifier: linear.identifier,
-        url: value,
-        linearOrganizationUrlKey: linear.organizationUrlKey
-      }
-    }
-    return null
-  }
-  if (kind === 'linear-issue') {
-    return linear
-      ? {
-          provider: 'linear',
-          type: 'issue',
-          number: 0,
-          identifier: linear.identifier,
-          linearIdentifier: linear.identifier
-        }
-      : null
-  }
-  if (kind === 'jira-issue') {
     return null
   }
   const number = Number(value.replace(/^[#!]/, ''))
@@ -144,7 +98,12 @@ export function parseWorkspaceAttachmentInput(
   if (kind === 'gitlab-mr' || kind === 'gitlab-issue') {
     return { provider: 'gitlab', type: kind === 'gitlab-mr' ? 'mr' : 'issue', number }
   }
-  if (kind === 'bitbucket-pr' || kind === 'azure-devops-pr' || kind === 'gitea-pr' || kind === 'cnb-pr') {
+  if (
+    kind === 'bitbucket-pr' ||
+    kind === 'azure-devops-pr' ||
+    kind === 'gitea-pr' ||
+    kind === 'cnb-pr'
+  ) {
     const provider =
       kind === 'bitbucket-pr'
         ? 'bitbucket'

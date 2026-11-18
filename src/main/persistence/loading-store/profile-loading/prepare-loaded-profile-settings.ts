@@ -124,17 +124,7 @@ export function prepareLoadedProfileSettings(
     visibleTaskProviders: parsed.settings?.visibleTaskProviders,
     defaultTaskSource: parsed.settings?.defaultTaskSource
   })
-  const visibleTaskProvidersDefaultedForJira =
-    parsed.settings?.visibleTaskProvidersDefaultedForJira === true
-  const migratedVisibleTaskProviders = visibleTaskProvidersDefaultedForJira
-    ? rawTaskProviderSettings.visibleTaskProviders
-    : rawTaskProviderSettings.visibleTaskProviders.includes('jira')
-      ? rawTaskProviderSettings.visibleTaskProviders
-      : [...rawTaskProviderSettings.visibleTaskProviders, 'jira' as const]
-  const taskProviderSettings = normalizeTaskProviderSettings({
-    visibleTaskProviders: migratedVisibleTaskProviders,
-    defaultTaskSource: rawTaskProviderSettings.defaultTaskSource
-  })
+  const taskProviderSettings = rawTaskProviderSettings
   const primarySelectionDefaultedForLinux =
     parsed.settings?.primarySelectionMiddleClickPasteDefaultedForLinux === true
   const primarySelectionDefaultedForTerminalDefaults =
@@ -149,9 +139,6 @@ export function prepareLoadedProfileSettings(
   const stampPrimarySelectionTerminalDefaults =
     primarySelectionPlatformDefaultEnabled && !primarySelectionDefaultedForTerminalDefaults
   if (migratePrimarySelectionPlatformDefault || stampPrimarySelectionTerminalDefaults) {
-    markNeedsSave()
-  }
-  if (!visibleTaskProvidersDefaultedForJira) {
     markNeedsSave()
   }
   const claudeAgentTeamsDefaultDisabledMigrated =

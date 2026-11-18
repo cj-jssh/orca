@@ -120,8 +120,6 @@ export function getWorkspaceCleanupTicketSourceLabel(source: WorkspaceCleanupTic
   switch (source) {
     case 'work-item':
       return translate('components.workspace.cleanup.browse.ticket.workItem', 'Work item')
-    case 'linear':
-      return translate('components.workspace.cleanup.browse.ticket.linear', 'Linear')
     case 'issue':
       return translate('components.workspace.cleanup.browse.ticket.issue', 'Issue')
   }

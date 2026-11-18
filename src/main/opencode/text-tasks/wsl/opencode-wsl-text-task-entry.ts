@@ -24,7 +24,6 @@ const request = z.object({
       'commit-message',
       'pull-request-fields',
       'branch-name',
-      'jira-issue-summary',
       'conversation-name',
       'dictation-cleanup'
     ])

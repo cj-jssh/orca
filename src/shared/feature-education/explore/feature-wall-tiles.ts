@@ -82,14 +82,14 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
   {
     id: 'tile-03',
     kind: 'media',
-    title: 'GitHub & Linear, native',
+    title: 'GitHub, GitLab & CNB, native',
     caption:
-      'Find connected GitHub or Linear work in Tasks, open its context, and start workspaces without switching tools.',
+      'Find connected GitHub, GitLab or CNB work in Tasks, open its context, and start workspaces without switching tools.',
     gifPath: 'tile-03.webp',
     posterPath: 'tile-03.poster.jpg',
     recordedAtPath: 'tile-03.recorded-at.json',
     owner: 'task-integrations',
-    docsUrl: 'https://orca.dev/docs/review/linear'
+    docsUrl: 'https://orca.dev/docs/tasks'
   },
   {
     id: 'tile-04',

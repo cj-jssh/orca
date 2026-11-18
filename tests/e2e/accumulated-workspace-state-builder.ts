@@ -93,7 +93,6 @@ export function buildAccumulatedWorkspaceSeed(
       comment: `Accumulated benchmark workspace ${index}`,
       linkedIssue: null,
       linkedPR: null,
-      linkedLinearIssue: null,
       isArchived: false,
       isUnread: index % 5 === 0,
       isPinned: index % 11 === 0,

@@ -71,12 +71,6 @@ export type RuntimeClientEvent =
   // Old clients drop the unknown type; the report RPC has the same run.
   | WorkspaceCleanupRunFinishedEvent
   | {
-      type: 'linearLinkedIssueUpdated'
-      worktreeId: string
-      identifier: string
-      workspaceId: string
-    }
-  | {
       type: 'activateWorktree'
       repoId: string
       worktreeId: string

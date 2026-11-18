@@ -9,21 +9,10 @@ import { useTaskPageGitHubDetail } from './github/use-task-page-github-detail'
 import { useTaskPageGitHubCacheReconciliation } from './github/cache/use-task-page-github-cache-reconciliation'
 import { useTaskPageGitHubIssueDraft } from './github/issue-creation/use-task-page-github-issue-draft'
 import { useTaskPageDetailRouting } from './use-task-page-detail-routing'
-import { useTaskPageLinearViewState } from './linear/use-task-page-linear-view-state'
-import { useTaskPageJiraListState } from './jira/use-task-page-jira-list-state'
 import { useTaskPageResumeRestoration } from './use-task-page-resume-restoration'
 import { useTaskPageProviderMetadata } from './use-task-page-provider-metadata'
-import { useTaskPageGitLabLoading } from './gitlab/use-task-page-gitlab-loading'
-import { useTaskPageCnbLoading } from './cnb/use-task-page-cnb-loading'
 import { useTaskPageCnbActions } from './cnb/use-task-page-cnb-actions'
-import { useTaskPageLinearListSelection } from './linear/issues/use-task-page-linear-list-selection'
-import { useTaskPageLinearListProjection } from './linear/issues/use-task-page-linear-list-projection'
-import { useTaskPageLinearBoard } from './linear/issues/use-task-page-linear-board'
-import { useTaskPageJiraListProjection } from './jira/listing/use-task-page-jira-list-projection'
-import { useTaskPageLinearCreationState } from './linear/creation/use-task-page-linear-creation-state'
 import { useTaskPageGitHubMutationState } from './github/mutations/use-task-page-github-mutation-state'
-import { useTaskPageJiraCreationState } from './jira/creation/use-task-page-jira-creation-state'
-import { useTaskPageJiraCreationMetadata } from './jira/creation/use-task-page-jira-creation-metadata'
 import { useTaskPageGitHubListProjection } from './github/listing/use-task-page-github-list-projection'
 import { useTaskPageGitHubSearchPagination } from './github/listing/use-task-page-github-search-pagination'
 import { useTaskPageGitHubLandingRefresh } from './github/refresh/use-task-page-github-landing-refresh'
@@ -31,15 +20,7 @@ import { useTaskPageGitHubQuietRefresh } from './github/refresh/use-task-page-gi
 import { useTaskPageSearchActions } from './use-task-page-search-actions'
 import { useTaskPageWorkspaceActions } from './use-task-page-workspace-actions'
 import { useTaskPageGitHubIssueCreation } from './github/issue-creation/use-task-page-github-issue-creation'
-import { useTaskPageLinearProjectCreation } from './linear/creation/use-task-page-linear-project-creation'
-import { useTaskPageLinearIssueCreation } from './linear/creation/use-task-page-linear-issue-creation'
-import { useTaskPageJiraIssueCreation } from './jira/creation/use-task-page-jira-issue-creation'
-import { useTaskPageJiraSummaryGeneration } from './jira/creation/use-task-page-jira-summary-generation'
 import { useTaskPageGlobalEffects } from './use-task-page-global-effects'
-import { useTaskPageLinearListEffects } from './linear/issues/use-task-page-linear-list-effects'
-import { useTaskPageLinearInOrcaEffects } from './linear/issues/use-task-page-linear-in-orca-effects'
-import { useTaskPageLinearCollectionEffects } from './linear/projects/use-task-page-linear-collection-effects'
-import { useTaskPageJiraListEffects } from './jira/listing/use-task-page-jira-list-effects'
 import { useTaskPageComposerActions } from './use-task-page-composer-actions'
 import { TaskPageSurface } from './Surface'
 
@@ -54,37 +35,18 @@ export default function TaskPage(): React.JSX.Element {
   const stage8 = useTaskPageGitHubCacheReconciliation(stage7)
   const stage9 = useTaskPageGitHubIssueDraft(stage8)
   const stage10 = useTaskPageDetailRouting(stage9)
-  const stage11 = useTaskPageLinearViewState(stage10)
-  const stage12 = useTaskPageJiraListState(stage11)
-  const stage13 = useTaskPageResumeRestoration(stage12)
-  const stage14 = useTaskPageProviderMetadata(stage13)
-  const stage15 = useTaskPageGitLabLoading(stage14)
-  const stage15a = useTaskPageCnbLoading(stage15)
-  const stage16 = useTaskPageLinearListSelection(stage15a)
-  const stage17 = useTaskPageLinearListProjection(stage16)
-  const stage18 = useTaskPageLinearBoard(stage17)
-  const stage19 = useTaskPageJiraListProjection(stage18)
-  const stage20 = useTaskPageLinearCreationState(stage19)
-  const stage21 = useTaskPageGitHubMutationState(stage20)
-  const stage22 = useTaskPageJiraCreationState(stage21)
-  const stage23 = useTaskPageJiraCreationMetadata(stage22)
-  const stage24 = useTaskPageGitHubListProjection(stage23)
-  const stage25 = useTaskPageGitHubSearchPagination(stage24)
-  const stage26 = useTaskPageGitHubLandingRefresh(stage25)
-  const stage27 = useTaskPageGitHubQuietRefresh(stage26)
-  const stage28 = useTaskPageSearchActions(stage27)
-  const stage29 = useTaskPageWorkspaceActions(stage28)
-  const stage30 = useTaskPageGitHubIssueCreation(stage29)
-  const stage31 = useTaskPageLinearProjectCreation(stage30)
-  const stage32 = useTaskPageLinearIssueCreation(stage31)
-  const stage33 = useTaskPageJiraIssueCreation(stage32)
-  const stage34 = useTaskPageJiraSummaryGeneration(stage33)
-  const stage35 = useTaskPageGlobalEffects(stage34)
-  const stage36 = useTaskPageLinearListEffects(stage35)
-  const stage37 = useTaskPageLinearInOrcaEffects(stage36)
-  const stage38 = useTaskPageLinearCollectionEffects(stage37)
-  const stage39 = useTaskPageJiraListEffects(stage38)
-  const stage40 = useTaskPageComposerActions(stage39)
-  const model = useTaskPageCnbActions(stage40)
+  const stage11 = useTaskPageResumeRestoration(stage10)
+  const stage12 = useTaskPageProviderMetadata(stage11)
+  const stage13 = useTaskPageGitHubMutationState(stage12)
+  const stage14 = useTaskPageGitHubListProjection(stage13)
+  const stage15 = useTaskPageGitHubSearchPagination(stage14)
+  const stage16 = useTaskPageGitHubLandingRefresh(stage15)
+  const stage17 = useTaskPageGitHubQuietRefresh(stage16)
+  const stage18 = useTaskPageSearchActions(stage17)
+  const stage19 = useTaskPageWorkspaceActions(stage18)
+  const stage20 = useTaskPageGitHubIssueCreation(stage19)
+  const stage21 = useTaskPageGlobalEffects(stage20)
+  const stage22 = useTaskPageComposerActions(stage21)
+  const model = useTaskPageCnbActions(stage22)
   return <TaskPageSurface model={model} />
 }

@@ -51,7 +51,6 @@ async function addWorktree(name: string, from: string): Promise<{ id: string; pa
     comment: '',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: false,
     isPinned: false,

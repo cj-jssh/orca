@@ -4,11 +4,7 @@ import type { WorktreeCardMode, WorktreeCardProperty } from '../../ui-chrome/ui-
 
 const FIXED_WORKTREE_CARD_PROPERTIES: WorktreeCardProperty[] = ['status', 'unread']
 
-export const TASK_WORKTREE_CARD_PROPERTIES: WorktreeCardProperty[] = [
-  'issue',
-  'linear-issue',
-  'jira-issue'
-]
+export const TASK_WORKTREE_CARD_PROPERTIES: WorktreeCardProperty[] = ['issue']
 
 export const DEFAULT_WORKTREE_CARD_PROPERTIES: WorktreeCardProperty[] = [
   ...FIXED_WORKTREE_CARD_PROPERTIES,
@@ -45,8 +41,6 @@ export const WORKTREE_CARD_PROPERTIES = [
   'ci',
   'branch',
   'issue',
-  'linear-issue',
-  'jira-issue',
   'pr',
   'automation',
   'cli',
@@ -136,8 +130,6 @@ export type WorktreeCardDetails = {
   /** The branch or folder path in the meta row; the new card style makes it the opt-in Branch property. */
   identity: boolean
   issue: boolean
-  linearIssue: boolean
-  jiraIssue: boolean
   pr: boolean
   automation: boolean
   cli: boolean
@@ -163,8 +155,6 @@ export function getWorktreeCardDetails(
     metaRow,
     identity: metaRow && (!settings.newCardStyle || shows('branch')),
     issue: shows('issue'),
-    linearIssue: shows('linear-issue'),
-    jiraIssue: shows('jira-issue'),
     pr: shows('pr'),
     automation: shows('automation'),
     cli: shows('cli'),

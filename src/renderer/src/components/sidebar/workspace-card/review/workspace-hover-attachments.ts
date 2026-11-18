@@ -3,11 +3,7 @@ import { getWorkspaceAttachments } from '../../../../../../shared/workspace-atta
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { getActiveWorkspaceReviewKey } from '../metadata/worktree-attachment-editing'
-import type {
-  WorktreeCardIssueDisplay,
-  WorktreeCardLinearIssueDisplay,
-  WorktreeCardJiraIssueDisplay
-} from '../metadata/worktree-card-meta-types'
+import type { WorktreeCardIssueDisplay } from '../metadata/worktree-card-meta-types'
 import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
 import type {
   WorkspaceReferenceDetails,
@@ -16,8 +12,6 @@ import type {
 
 type LiveDetails = {
   issue?: WorktreeCardIssueDisplay | null
-  linearIssue?: WorktreeCardLinearIssueDisplay | null
-  jiraIssue?: WorktreeCardJiraIssueDisplay | null
   review: WorktreeCardPrDisplay | null
 }
 
@@ -37,12 +31,6 @@ export function getWorkspaceHoverAttachments(
     if (item.provider === 'github' && item.type === 'issue') {
       return item.number === details.issue?.number
     }
-    if (item.provider === 'linear') {
-      return (item.identifier ?? item.linearIdentifier) === details.linearIssue?.identifier
-    }
-    if (item.provider === 'jira') {
-      return (item.identifier ?? item.jiraIdentifier) === details.jiraIssue?.identifier
-    }
     return (
       item.type !== 'issue' &&
       item.provider === details.review?.provider &&
@@ -51,13 +39,7 @@ export function getWorkspaceHoverAttachments(
   }
   const enriched = items.map((item) => {
     const live =
-      item.provider === 'github' && item.type === 'issue'
-        ? details.issue
-        : item.provider === 'linear'
-          ? details.linearIssue
-          : item.provider === 'jira'
-            ? details.jiraIssue
-            : details.review
+      item.provider === 'github' && item.type === 'issue' ? details.issue : details.review
     const sameReference =
       matches(item) &&
       live &&
@@ -112,7 +94,7 @@ export type WorkspaceLinkedItemRow = {
   /** The review whose live state and checks this row shows, when one applies to it. */
   live: WorktreeCardPrDisplay | null
   /** The card's own issue or task this row is, with the state the card already loaded. */
-  liveTask: WorktreeCardIssueDisplay | WorktreeCardLinearIssueDisplay | null
+  liveTask: WorktreeCardIssueDisplay | null
 }
 
 export function getWorkspaceLinkedItemRows(
@@ -142,9 +124,7 @@ export function getWorkspaceLinkedItemRows(
         ? null
         : item.provider === 'github' && item.type === 'issue'
           ? (details.issue ?? null)
-          : item.provider === 'linear'
-            ? (details.linearIssue ?? null)
-            : null
+          : null
       return { item, key, url: item.url || detail?.url, detail, live, liveTask }
     })
     .toReversed()

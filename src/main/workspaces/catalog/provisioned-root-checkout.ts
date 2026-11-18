@@ -30,9 +30,6 @@ export type ProvisionedRootRequest = Pick<
   | 'sparseCheckout'
   | 'linkedIssue'
   | 'linkedPR'
-  | 'linkedLinearIssue'
-  | 'linkedLinearIssueWorkspaceId'
-  | 'linkedLinearIssueOrganizationUrlKey'
   | 'linkedGitLabIssue'
   | 'linkedGitLabMR'
   | 'linkedBitbucketPR'
@@ -157,13 +154,6 @@ export function buildProvisionedRootMeta(
       : {}),
     ...(args.linkedIssue !== undefined ? { linkedIssue: args.linkedIssue } : {}),
     ...(args.linkedPR !== undefined ? { linkedPR: args.linkedPR } : {}),
-    ...(args.linkedLinearIssue !== undefined ? { linkedLinearIssue: args.linkedLinearIssue } : {}),
-    ...(args.linkedLinearIssueWorkspaceId !== undefined
-      ? { linkedLinearIssueWorkspaceId: args.linkedLinearIssueWorkspaceId }
-      : {}),
-    ...(args.linkedLinearIssueOrganizationUrlKey !== undefined
-      ? { linkedLinearIssueOrganizationUrlKey: args.linkedLinearIssueOrganizationUrlKey }
-      : {}),
     ...(args.manualOrder !== undefined ? { manualOrder: args.manualOrder } : {}),
     ...(args.workspaceStatus !== undefined ? { workspaceStatus: args.workspaceStatus } : {}),
     ...(args.linkedGitLabIssue !== undefined ? { linkedGitLabIssue: args.linkedGitLabIssue } : {}),

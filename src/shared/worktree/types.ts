@@ -21,29 +21,23 @@ export type WorkspaceAttachmentOrigin = {
 }
 
 export type WorkspaceAttachment = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'bitbucket' | 'azure-devops' | 'gitea' | 'cnb'
+  provider: 'github' | 'gitlab' | 'bitbucket' | 'azure-devops' | 'gitea' | 'cnb'
   type: 'issue' | 'pr' | 'mr'
   number: number
   identifier?: string
   title?: string
   url?: string
   repoId?: string
-  linearIdentifier?: string
-  jiraIdentifier?: string
-  linearWorkspaceId?: string
-  linearOrganizationUrlKey?: string
   taskSourceContext?: TaskSourceContext
   origins?: WorkspaceAttachmentOrigin[]
 }
 
 export type WorkspaceLinkedItem = {
-  provider: 'github' | 'gitlab' | 'cnb' | 'linear' | 'jira'
+  provider: 'github' | 'gitlab' | 'cnb'
   type: 'issue' | 'pr' | 'mr'
   number: number
   title: string
   url: string
-  linearIdentifier?: string
-  jiraIdentifier?: string
   repoId?: string
 }
 
@@ -117,9 +111,6 @@ export type Worktree = {
   linkedPR: number | null
   /** GitHub PR hidden from branch discovery after an explicit unlink. */
   suppressedGitHubPR?: number | null
-  linkedLinearIssue: string | null
-  linkedLinearIssueWorkspaceId?: string | null
-  linkedLinearIssueOrganizationUrlKey?: string | null
   // Separate provider slots preserve simultaneous multi-provider links and existing GitHub readers. Optional fields keep legacy records/fixtures compatible.
   linkedGitLabMR?: number | null
   linkedGitLabIssue?: number | null

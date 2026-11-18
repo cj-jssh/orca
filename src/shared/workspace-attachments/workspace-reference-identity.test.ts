@@ -74,20 +74,6 @@ describe('reference URLs', () => {
       'pr',
       42,
       'https://dev.azure.com/acme/project/_git/api/pullrequest/42'
-    ],
-    [
-      'https://linear.app/acme/issue/sta-1234/fix-it',
-      'linear',
-      'issue',
-      0,
-      'https://linear.app/acme/issue/STA-1234'
-    ],
-    [
-      'https://jira.example:8443/jira/browse/sta-1234?selectedItem=x',
-      'jira',
-      'issue',
-      0,
-      'https://jira.example:8443/jira/browse/STA-1234'
     ]
   ])('parses %s without provider calls', (input, provider, type, number, url) => {
     expect(parseWorkspaceReferenceUrl(input)).toMatchObject({ provider, type, number, url })
@@ -106,8 +92,7 @@ describe('reference URLs', () => {
     'https://codeberg.org/acme/api/pull/42',
     'https://github.com/acme/api/-/merge_requests/42',
     'https://github.com/browse/STA-1234',
-    'https://unknown.example/acme/api/issues/42',
-    'https://linear.app/acme/issue/invalid'
+    'https://unknown.example/acme/api/issues/42'
   ])('rejects ambiguous or invalid input %s', (input) => {
     expect(() => parseWorkspaceReferenceUrl(input)).toThrow()
   })
@@ -120,29 +105,10 @@ describe('reference identity', () => {
     )
   })
 
-  it('does not read git-host /browse/ paths as Jira issues', () => {
-    expect(
-      parseWorkspaceReferenceUrl('https://git.example/acme/api/issues/42', 'github').provider
-    ).toBe('github')
-    expect(() =>
-      parseWorkspaceReferenceUrl('https://git.example/acme/api/browse/STA-1', 'github')
-    ).toThrow()
-    expect(() => parseWorkspaceReferenceUrl('https://github.com/acme/browse/STA-1')).toThrow()
-    expect(() =>
-      parseWorkspaceReferenceUrl('https://git.example/projects/P/repos/api/browse/STA-1')
-    ).toThrow()
-  })
-
   it.each([
     ['https://github.com/acme/api/pull/42', 'https://github.com/acme/other/pull/42'],
     ['https://github.com/acme/api/pull/42', 'https://github.com/acme/api/issues/42'],
     ['https://git.example:8443/acme/api/pull/42', 'https://git.example:9443/acme/api/pull/42'],
-    ['https://linear.app/acme/issue/STA-1234', 'https://linear.app/other/issue/STA-1234'],
-    ['https://jira.example/jira/browse/STA-1234', 'https://jira.example/other/browse/STA-1234'],
-    [
-      'https://jira.example:8443/jira/browse/STA-1234',
-      'https://jira.example:9443/jira/browse/STA-1234'
-    ],
     ['https://git.example/a/api/-/issues/42', 'https://other.example/a/api/-/issues/42']
   ])('keeps distinct sources separate: %s vs %s', (a, b) => {
     expect(identity(a)).not.toBe(identity(b))
@@ -181,39 +147,6 @@ describe('reference identity', () => {
 })
 
 describe('reference queries', () => {
-  it('finds a native issue key across every source', () => {
-    const query = parseWorkspaceReferenceQuery('sta-1234')
-    for (const url of [
-      'https://linear.app/acme/issue/STA-1234',
-      'https://linear.app/other/issue/STA-1234',
-      'https://jira.example/browse/STA-1234'
-    ]) {
-      expect(matchesWorkspaceReferenceQuery(parseWorkspaceReferenceUrl(url), query)).toBe(true)
-    }
-    expect(
-      matchesWorkspaceReferenceQuery(
-        parseWorkspaceReferenceUrl('https://linear.app/acme/issue/STA-2'),
-        query
-      )
-    ).toBe(false)
-  })
-
-  it('uses exact source identity for a URL query', () => {
-    const query = parseWorkspaceReferenceQuery('https://linear.app/acme/issue/STA-1234')
-    expect(
-      matchesWorkspaceReferenceQuery(
-        parseWorkspaceReferenceUrl('https://linear.app/acme/issue/STA-1234/title'),
-        query
-      )
-    ).toBe(true)
-    expect(
-      matchesWorkspaceReferenceQuery(
-        parseWorkspaceReferenceUrl('https://linear.app/other/issue/STA-1234'),
-        query
-      )
-    ).toBe(false)
-  })
-
   it('finds a self-hosted issue URL whose provider the URL alone cannot prove', () => {
     const url = 'https://git.example/Acme/Api/issues/42'
     expect(() => parseWorkspaceReferenceUrl(url)).toThrow()

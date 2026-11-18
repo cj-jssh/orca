@@ -41,7 +41,6 @@ function worktree(overrides: Partial<Worktree> & Pick<Worktree, 'id' | 'repoId'>
     comment: '',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: false,
     isPinned: false,
@@ -93,12 +92,11 @@ export const CMD_J_FIXTURE_WORKTREES: Worktree[] = [
     branch: 'refs/heads/fix/relay-reconnect',
     comment: 'Waiting on infra to restart the staging relay',
     linkedWorkItem: {
-      provider: 'jira',
+      provider: 'gitlab',
       type: 'issue',
       number: 4052,
       title: 'Reconnect drops after host sleep',
-      url: 'https://acme.atlassian.net/browse/STA-4052',
-      jiraIdentifier: 'STA-4052'
+      url: 'https://gitlab.com/acme/rocket/-/issues/4052'
     }
   }),
   worktree({
@@ -139,14 +137,12 @@ export const CMD_J_FIXTURE_WORKTREES: Worktree[] = [
     repoId: 'repo-orca',
     displayName: 'Palette ranking',
     branch: 'refs/heads/feature/palette-ranking',
-    linkedLinearIssue: 'ORC-912',
     linkedWorkItem: {
-      provider: 'linear',
+      provider: 'cnb',
       type: 'issue',
       number: 912,
       title: 'Rank palette results by evidence',
-      url: 'https://linear.app/acme/issue/ORC-912',
-      linearIdentifier: 'ORC-912'
+      url: 'https://cnb.cool/acme/rocket/-/issues/912'
     }
   })
 ]

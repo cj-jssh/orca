@@ -59,7 +59,6 @@ const worktree = (id: string, repoId: string, isMainWorktree = false): Worktree 
   isMainWorktree,
   linkedIssue: null,
   linkedPR: null,
-  linkedLinearIssue: null,
   isArchived: false,
   comment: '',
   isUnread: false,

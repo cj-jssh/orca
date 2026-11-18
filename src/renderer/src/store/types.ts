@@ -8,9 +8,7 @@ import type { SettingsSlice } from './slices/settings/create-settings-slice'
 import type { KeybindingsSlice } from './slices/keybindings/keybindings'
 import type { GitHubSlice } from './github/github-slice-contract'
 import type { HostedReviewSlice } from './slices/hosted-review/hosted-review'
-import type { LinearSlice } from './slices/linear/linear-slice-contract'
 import type { PreflightSlice } from './slices/preflight/preflight'
-import type { JiraSlice } from './slices/jira/jira-slice-contract'
 import type { EditorSlice } from './slices/editor/types/editor-slice'
 import type { StatsSlice } from './slices/process-stats/stats'
 import type { MemorySlice } from './slices/process-stats/memory'
@@ -63,9 +61,7 @@ export type AppState = RepoSlice &
   KeybindingsSlice &
   GitHubSlice &
   HostedReviewSlice &
-  LinearSlice &
   PreflightSlice &
-  JiraSlice &
   EditorSlice &
   StatsSlice &
   MemorySlice &

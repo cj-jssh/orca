@@ -5,7 +5,7 @@ describe('contained linked context block', () => {
   it('escapes terminal and unicode format controls from linked context source data', () => {
     const tagLatinSmallLetterA = String.fromCodePoint(0xe0061)
     const block = buildContainedLinkedContextBlock({
-      provider: 'linear',
+      provider: 'github',
       version: 1,
       renderedText: `before\u001b[201~after\u0007\tindent\u202Ehidden\u200Btag${tagLatinSmallLetterA}\u00AD\u180E\uFFF9`
     })

@@ -27,7 +27,6 @@ export type WorkspaceCleanupWorktreeFacts = Pick<Worktree, 'id'> &
       | 'branch'
       | 'createdAt'
       | 'linkedWorkItem'
-      | 'linkedLinearIssue'
       | 'linkedIssue'
       | 'locked'
       | 'prunable'

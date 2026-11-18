@@ -122,8 +122,6 @@ function ActivityThreadHoverCardContent({
     deleteState: foundation.deleteState,
     branch: review.branch,
     issueEntry: review.issueEntry,
-    linearIssueEntry: review.linearIssueEntry,
-    linearIssueFallbackEntry: review.linearIssueFallbackEntry,
     prDisplay: review.prDisplay
   })
 
@@ -145,11 +143,7 @@ function ActivityThreadHoverCardContent({
     hoverDetailsOpen: detailsHoverControl.hoverOpen,
     showIssue: true,
     issueCacheKey: review.issueCacheKey,
-    fetchIssue: foundation.fetchIssue,
-    showLinearIssue: true,
-    fetchLinearIssue: foundation.fetchLinearIssue,
-    linearSourceContext: review.linearSourceContext,
-    linearWorkspaceId: review.linearWorkspaceId
+    fetchIssue: foundation.fetchIssue
   })
 
   const secondary = useWorktreeCardSecondaryDetails({
@@ -158,17 +152,12 @@ function ActivityThreadHoverCardContent({
     statusPrDisplay: null,
     showStatus: true,
     showIssue: true,
-    showLinearIssue: true,
-    showJiraIssue: true,
     showPR: true,
     showAutomation: true,
     showCli: true,
     showComment: true,
     showPorts: true,
     issueDisplay: linked.issueDisplay,
-    linearIssue: linked.linearIssue,
-    linearIssueDisplay: linked.linearIssueDisplay,
-    jiraIssueDisplay: linked.jiraIssueDisplay,
     prDisplay: review.prDisplay,
     linkedGitLabMR: review.linkedGitLabMR,
     linkedBitbucketPR: review.linkedBitbucketPR,
@@ -188,8 +177,7 @@ function ActivityThreadHoverCardContent({
   const taskActions = getWorktreeCardTaskActions(detailsHoverControl.closeHover, {
     onEditIssue: foundation.handleEditIssue,
     onOpenGitHubIssueInOrca: secondary.handleOpenGitHubIssueInOrca,
-    onOpenIssueInBrowser: secondary.handleOpenIssueInBrowser,
-    onOpenLinearIssueInOrca: secondary.handleOpenLinearIssueInOrca
+    onOpenIssueInBrowser: secondary.handleOpenIssueInBrowser
   })
 
   const dismissAndRun = useCallback(
@@ -234,8 +222,6 @@ function ActivityThreadHoverCardContent({
 
         <WorktreeCardTaskDetailSection
           issue={secondary.hoverIssue}
-          linearIssue={secondary.hoverLinearIssue}
-          jiraIssue={secondary.hoverJiraIssue}
           actions={taskActions}
           onMenuOpenChange={detailsHoverControl.handleIssueMenuOpenChange}
           onOpenLink={onOpenLink}

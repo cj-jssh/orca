@@ -46,8 +46,6 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
     '--gitlab-issue <number|url|null> Linked GitLab issue number or URL; null clears on set',
   'gitlab-mr':
     '--gitlab-mr <number|url|null> Linked GitLab merge request number or URL; null clears on set',
-  'linear-issue':
-    '--linear-issue <id|url|null> Linked Linear issue identifier or URL; null clears on set',
   json: '--json                 Emit machine-readable JSON',
   key: '--key <key>            Key argument for this command',
   limit: '--limit <n>            Maximum number of rows to return',
@@ -113,14 +111,8 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   timezone: '--timezone <tz>       IANA timezone for the automation',
   enabled: '--enabled              Enable the automation',
   disabled: '--disabled             Disable the automation',
-  current: '--current              Use the current Orca worktree linked Linear issue',
-  comments: '--comments             Include threaded Linear comments',
-  children: '--children             Include recursive child issues',
-  depth: '--depth <n>            Child issue depth for --children/--full',
-  attachments: '--attachments          Include attachment metadata and URLs',
-  relations: '--relations            Include blocking, related, and duplicate links',
-  activity: '--activity             Include issue field-change history',
-  full: '--full                 Include all supported V1 issue context within caps',
+  activity:
+    '--activity <name>      Android activity to launch, defaulting to the launcher activity',
   'full-tree':
     '--full-tree           Return the whole accessibility tree instead of changes since the last snapshot',
   'reuse-session':

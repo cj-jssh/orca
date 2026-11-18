@@ -11,14 +11,12 @@ import type {
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { CnbIssueSummary } from '../../../../shared/cnb/cnb-issues'
-import type { JiraIssue } from '../../../../shared/jira/jira-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { TaskPageRepoCacheRowInput } from './task-page-cache-selectors'
 import {
   getLinkedWorkItemWorkspaceName,
   getLinkedWorkItemSuggestedName
 } from '../../../../shared/workspace/naming/workspace-name'
-import { getJiraIssueKeyCasingSeedOptions } from '@/lib/work-items/jira/jira-issue-key-casing'
 import {
   type TaskSourceContext,
   getTaskSourceCacheScope
@@ -44,8 +42,6 @@ export function isGitLabIssueFilter(
   return value === 'opened' || value === 'assigned-to-me'
 }
 export const TASK_SEARCH_DEBOUNCE_MS = 300
-export const LINEAR_ITEM_LIMIT = 36
-export const JIRA_ITEM_LIMIT = 50
 export const PR_CHECKS_EAGER_PREFETCH_LIMIT = 20
 export const GITHUB_TASK_GRID_CLASS =
   'min-w-[790px] grid-cols-[72px_minmax(320px,1fr)_84px_100px_92px_122px]'
@@ -77,20 +73,6 @@ export function getCnbIssueWorkspaceSeed(issue: CnbIssueSummary): string {
       number: issue.number,
       title: issue.title
     })?.seedName ?? getLinkedWorkItemSuggestedName(issue)
-  )
-}
-export function getJiraIssueWorkspaceSeed(issue: JiraIssue): string {
-  return (
-    getLinkedWorkItemWorkspaceName(
-      {
-        type: 'issue',
-        provider: 'jira',
-        number: 0,
-        title: `${issue.key} ${issue.title}`,
-        jiraIdentifier: issue.key
-      },
-      getJiraIssueKeyCasingSeedOptions()
-    )?.seedName ?? getLinkedWorkItemSuggestedName(issue)
   )
 }
 /** The GitHub fan-out's repo arguments; a repo on a host known unreachable is marked, not dialled. */

@@ -11,19 +11,17 @@ export const REFERENCE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['reference', 'add'],
     summary: 'Attach reviews or issues to a workspace',
-    usage:
-      'orca reference add <url-or-jira-key>... --worktree <selector> [--reference-site <id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'url', 'reference-site'],
+    usage: 'orca reference add <url>... --worktree <selector> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'url'],
     positionalArgs: ['url'],
     variadicPositional: true,
     repeatableFlags: ['url'],
     notes: [
-      'Bare keys resolve Jira issues on the selected execution-host Jira site; use --reference-site to choose one explicitly. Other providers require full URLs.',
-      'Existing links are unchanged; all inputs are validated and Jira keys resolved before writing. Full URLs do not require Jira lookup.'
+      'Every input must be a full issue or review URL from a supported provider.',
+      'Existing links are unchanged; all inputs are validated before writing.'
     ],
     examples: [
-      'orca reference add https://github.com/acme/api/pull/5123 https://linear.app/acme/issue/STA-1234 --worktree name:api',
-      'orca reference add ENG-123 --reference-site <id> --worktree name:api'
+      'orca reference add https://github.com/acme/api/pull/5123 https://gitlab.com/acme/api/-/merge_requests/42 --worktree name:api'
     ]
   },
   {
@@ -44,15 +42,15 @@ export const REFERENCE_COMMAND_SPECS: CommandSpec[] = [
     path: ['reference', 'find'],
     summary: 'Find workspaces and agents associated with a review or issue',
     usage:
-      'orca reference find <url-or-issue-key> [--worktree <selector>|--repo <selector>] [--include-archived] [--limit <n>] [--json]',
+      'orca reference find <url> [--worktree <selector>|--repo <selector>] [--include-archived] [--limit <n>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'query', 'worktree', 'repo', 'include-archived', 'limit'],
     positionalArgs: ['query'],
     notes: [
       'Reads stored references only. Use orca search to search agent conversations.',
-      'Issue keys search every matching source. Bare numbers and custom shorthand are unsupported.',
+      'Matches by reference identity, so a full URL and a shorthand that resolves to it match the same workspaces.',
       'Returns up to 50 workspaces by default; truncated is true when more match.',
       'linked means recorded evidence associates that agent with the reference; workspace membership alone does not establish ownership.'
     ],
-    examples: ['orca reference find STA-1234 --json']
+    examples: ['orca reference find https://github.com/acme/api/pull/5123 --json']
   }
 ]

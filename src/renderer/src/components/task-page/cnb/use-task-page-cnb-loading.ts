@@ -1,4 +1,4 @@
-import type { TaskPageProviderMetadataModel } from '../use-task-page-provider-metadata'
+import type { TaskPageResumeRestorationModel } from '../use-task-page-resume-restoration'
 import { useEffect, useMemo, useRef } from 'react'
 import { listCnbIssues } from '@/lib/work-items/cnb/cnb-issue-client'
 import type { Repo } from '../../../../../shared/repository/repo-types'
@@ -6,7 +6,7 @@ import { getRepoExecutionHostId } from '../../../../../shared/execution-host/exe
 import { getCnbRepoBySlug, type CnbTaskItem } from './task-page-cnb-issues'
 
 type CnbLoadingInput = Pick<
-  TaskPageProviderMetadataModel,
+  TaskPageResumeRestorationModel,
   | 'taskSource'
   | 'selectedReposKey'
   | 'cnbEligibleRepos'
@@ -105,5 +105,5 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
   return model
 }
 export type TaskPageCnbLoadingModel = ReturnType<
-  typeof useTaskPageCnbLoading<TaskPageProviderMetadataModel>
+  typeof useTaskPageCnbLoading<TaskPageResumeRestorationModel>
 >

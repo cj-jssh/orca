@@ -108,17 +108,6 @@ function sharedCreateFields(
     ...(request.pendingFirstAgentMessageRename === true && request.createdWithAgent
       ? { pendingFirstAgentMessageRename: true }
       : {}),
-    ...(request.linkedLinearIssue !== undefined
-      ? { linkedLinearIssue: request.linkedLinearIssue }
-      : {}),
-    ...(request.linkedLinearIssueWorkspaceId !== undefined
-      ? { linkedLinearIssueWorkspaceId: request.linkedLinearIssueWorkspaceId }
-      : {}),
-    ...(request.linkedLinearIssueOrganizationUrlKey !== undefined
-      ? {
-          linkedLinearIssueOrganizationUrlKey: request.linkedLinearIssueOrganizationUrlKey
-        }
-      : {}),
     ...(attempt.manualOrder !== undefined ? { manualOrder: attempt.manualOrder } : {}),
     ...(attempt.parentWorkspace ? { parentWorkspace: attempt.parentWorkspace } : {}),
     ...(attempt.crossStoreParent ? { crossStoreParent: attempt.crossStoreParent } : {}),

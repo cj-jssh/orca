@@ -1,5 +1,3 @@
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { getWorkspaceJiraIssueKey } from '../../../../../../shared/jira/jira-review-title'
 import { useCallback } from 'react'
 import type { PullRequestGenerationOutcome } from '../../hosted-review/creation/create-pull-request-dialog-field-model'
 import { settlePullRequestGenerationRequest } from '../../hosted-review/creation/pull-request-generation-request-outcome'
@@ -96,15 +94,6 @@ export function useChecksPanelGeneration(model: ChecksPanelGenerationInput) {
         worktreePath: activeWorktreePath,
         connectionId: copy ? copy.connectionId : (getConnectionId(activeWorktreeId) ?? undefined),
         ownerHostId: copy?.hostId ?? null,
-        jiraIssueKey:
-          (hostedReviewCreateProvider === 'github' || hostedReviewCreateProvider === 'gitlab') &&
-          activeWorktreeId
-            ? getWorkspaceJiraIssueKey(
-                useAppStore
-                  .getState()
-                  .getKnownWorktreeById(activeWorktreeId, getRepoExecutionHostId(repo))
-              )
-            : null,
         requestId,
         repoId: repo.id,
         branch,

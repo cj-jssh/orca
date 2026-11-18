@@ -94,7 +94,6 @@ export const WorkspaceRowSchema = z.object({
   linkedIssue: z.number().nullable(),
   /** Metadata link only; cached branch PR belongs to the review domain. */
   linkedPR: z.number().nullable(),
-  linkedLinearIssue: z.string().nullable(),
   linkedGitLabMR: z.number().nullable(),
   linkedGitLabIssue: z.number().nullable(),
   linkedItems: WorkspaceAttachmentsSchema,
@@ -163,7 +162,6 @@ function toWorkspaceRow(
     ...(worktree.creatorProvenance ? { creatorProvenance: worktree.creatorProvenance } : {}),
     linkedIssue: worktree.linkedIssue,
     linkedPR: worktree.linkedPR,
-    linkedLinearIssue: worktree.linkedLinearIssue,
     linkedGitLabMR: worktree.linkedGitLabMR ?? null,
     linkedGitLabIssue: worktree.linkedGitLabIssue ?? null,
     linkedItems: getWorkspaceAttachments(worktree),

@@ -33,7 +33,6 @@ function makeWorktree(path: string): Worktree {
     comment: '',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     linkedGitLabMR: null,
     linkedGitLabIssue: null,
     isArchived: false,

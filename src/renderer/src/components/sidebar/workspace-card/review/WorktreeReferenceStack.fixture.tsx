@@ -8,10 +8,9 @@ const cases: {
   type: WorkspaceAttachment['type']
   count: number
 }[] = [
-  { label: 'One linked task', provider: 'linear', type: 'issue', count: 1 },
-  { label: 'Two linked tasks', provider: 'linear', type: 'issue', count: 2 },
-  { label: 'Twelve linked tasks', provider: 'linear', type: 'issue', count: 12 },
-  { label: 'Two Jira tasks', provider: 'jira', type: 'issue', count: 2 },
+  { label: 'One linked task', provider: 'github', type: 'issue', count: 1 },
+  { label: 'Two linked tasks', provider: 'github', type: 'issue', count: 2 },
+  { label: 'Twelve linked tasks', provider: 'github', type: 'issue', count: 12 },
   { label: 'Two linked issues', provider: 'github', type: 'issue', count: 2 },
   { label: 'Two linked reviews', provider: 'github', type: 'pr', count: 2 }
 ]
@@ -24,7 +23,6 @@ export const linkedCounts = defineFixture({
           <span className="min-w-0 flex-1 truncate">{label}</span>
           <WorktreeCardMetaBadges
             issue={null}
-            linearIssue={null}
             review={null}
             comment={null}
             linkedItemCount={count}

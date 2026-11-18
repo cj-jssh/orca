@@ -7,8 +7,6 @@ import { ChevronRight, CircleDot, GitMerge, GitPullRequest } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { LinearIcon } from '@/components/icons/LinearIcon'
-import { JiraIcon } from '@/components/icons/JiraIcon'
 import { getReviewStateTone } from '@/components/github/review-state-presentation'
 import { workspaceAttachmentReferenceLabel } from '../../../../../shared/workspace-attachments/workspace-attachments'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -147,12 +145,6 @@ function LinkedItemIcon({ row }: { row: WorkspaceLinkedItemRow }): React.JSX.Ele
   if (live) {
     return <ReviewIcon review={live} className="size-5" />
   }
-  if (item.provider === 'linear') {
-    return <LinearIcon className="size-5 text-muted-foreground" />
-  }
-  if (item.provider === 'jira') {
-    return <JiraIcon className="size-5 text-muted-foreground" />
-  }
   if (item.type === 'mr') {
     return <GitMerge className="size-5 text-muted-foreground" />
   }
@@ -206,12 +198,6 @@ function linkedTaskState(
   row: WorkspaceLinkedItemRow,
   t: Translate = translate
 ): string | undefined {
-  const { detail, liveTask } = row
-  const stateName =
-    detail?.stateName ?? (liveTask && 'stateName' in liveTask ? liveTask.stateName : undefined)
-  if (stateName) {
-    return stateName
-  }
   const issueState = linkedIssueState(row)
   if (issueState === 'open') {
     return t('browser.newTab.state.open', 'Open')

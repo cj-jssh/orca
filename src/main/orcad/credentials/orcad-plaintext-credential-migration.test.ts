@@ -41,8 +41,8 @@ describe('migratePlaintextCredentials', () => {
   })
 
   it('seals a legacy plaintext token in place without losing it, and tightens its mode', () => {
-    const path = join(dir, 'linear-token.enc')
-    writeFileSync(path, 'lin_api_plaintext', 'utf8')
+    const path = join(dir, 'bitbucket-token.enc')
+    writeFileSync(path, 'bb_api_plaintext', 'utf8')
     chmodSync(path, 0o644)
 
     expect(migratePlaintextCredentials(store, [{ path, raw: true }], log)).toEqual({
@@ -50,12 +50,12 @@ describe('migratePlaintextCredentials', () => {
       failed: 0
     })
     const raw = readFileSync(path)
-    expect(raw.includes(Buffer.from('lin_api_plaintext'))).toBe(false)
-    expect(readStoredCredentialToken('Linear', raw)).toBe('lin_api_plaintext')
+    expect(raw.includes(Buffer.from('bb_api_plaintext'))).toBe(false)
+    expect(readStoredCredentialToken('Bitbucket', raw)).toBe('bb_api_plaintext')
     if (process.platform !== 'win32') {
       expect(statSync(path).mode & 0o777).toBe(0o600)
     }
-    expect(logs.join('\n')).not.toContain('lin_api_plaintext')
+    expect(logs.join('\n')).not.toContain('bb_api_plaintext')
   })
 
   it('rewrites a plaintext envelope as an encrypted one', () => {
@@ -95,8 +95,8 @@ describe('migratePlaintextCredentials', () => {
   })
 
   it('leaves the plaintext file intact when sealing fails', async () => {
-    const path = join(dir, 'jira.enc')
-    writeFileSync(path, 'jira-plaintext', 'utf8')
+    const path = join(dir, 'sealed-integration.enc')
+    writeFileSync(path, 'integration-plaintext', 'utf8')
     const otherMachine = 'fedcba9876543210fedcba9876543210'
     writeFileSync(join(dir, orcadSecretStateFileName(otherMachine)), '{', 'utf8')
     const locked = createOrcadSecretStore()
@@ -112,7 +112,7 @@ describe('migratePlaintextCredentials', () => {
       sealed: 0,
       failed: 1
     })
-    expect(readFileSync(path, 'utf8')).toBe('jira-plaintext')
-    expect(logs.join('\n')).not.toContain('jira-plaintext')
+    expect(readFileSync(path, 'utf8')).toBe('integration-plaintext')
+    expect(logs.join('\n')).not.toContain('integration-plaintext')
   })
 })

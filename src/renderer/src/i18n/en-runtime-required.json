@@ -103,14 +103,8 @@
       "TaskPage": {
         "changedFileCount_one": "{{count}} file",
         "changedFileCount_other": "{{count}} files",
-        "labelCount_one": "{{count}} label",
-        "labelCount_other": "{{count}} labels",
-        "memberCount_one": "{{count}} member",
-        "memberCount_other": "{{count}} members",
         "projectsFailedToLoad_one": "{{failed}} of {{count}} project failed to load",
-        "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load",
-        "shownCount_one": "{{count}} shown",
-        "shownCount_other": "{{count}} shown"
+        "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load"
       },
       "WorktreeJumpPalette": {
         "itemsAvailable_one": "{{count}} item available.",
@@ -345,22 +339,6 @@
       "hostPicker": {
         "moreHosts_one": "{{count}} more host. Search by name to find it.",
         "moreHosts_other": "{{count}} more hosts. Search by name to find one."
-      },
-      "linear": {
-        "project": {
-          "view": {
-            "surfaces": {
-              "scopedIssueCount_one": "{{count}} scoped issue",
-              "scopedIssueCount_other": "{{count}} scoped issues"
-            }
-          }
-        },
-        "scope": {
-          "selector": {
-            "teamCount_one": "{{count}} team",
-            "teamCount_other": "{{count}} teams"
-          }
-        }
       },
       "onboarding": {
         "AgentStep": {
@@ -837,18 +815,6 @@
           "olderTerminals": "{{count}} terminals started by an older version of Orca are still running on this host, and they don’t stop on their own. Close them in that version of Orca or end them on the host, then reconnect.",
           "olderTerminals_one": "{{count}} terminal started by an older version of Orca is still running on this host, and it doesn’t stop on its own. Close it in that version of Orca or end it on the host, then reconnect.",
           "olderTerminals_other": "{{count}} terminals started by an older version of Orca are still running on this host, and they don’t stop on their own. Close them in that version of Orca or end them on the host, then reconnect."
-        },
-        "task": {
-          "tracker": {
-            "integration": {
-              "cards": {
-                "connectedSitePlural": "{{count}} sites connected",
-                "connectedSiteSingular": "{{count}} site connected",
-                "connectedWorkspacePlural": "{{count}} workspaces connected",
-                "connectedWorkspaceSingular": "{{count}} workspace connected"
-              }
-            }
-          }
         },
         "token": {
           "source": {
@@ -2321,12 +2287,6 @@
       "suspendExitedWithoutCode": "Suspend exited with code unknown."
     }
   },
-  "jira": {
-    "workspace": {
-      "linkedCount_one": "{{count}} workspace linked to {{key}}",
-      "linkedCount_other": "{{count}} workspaces linked to {{key}}"
-    }
-  },
   "languages": {
     "pluginsDisabledCount_one": "{{count}} community translation needs plugins turned on.",
     "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
@@ -2778,22 +2738,6 @@
         "grokFailed": "Grok could not name this chat. Try generating the name again.",
         "noAgentAvailable": "No chat-name agent can run in this workspace.",
         "noName": "The chat-name agent returned no name."
-      }
-    }
-  },
-  "taskProviders": {
-    "linear": {
-      "truncated": {
-        "issues_one": "Showing the first {{count}} issue. Search or open Linear for the full set.",
-        "issues_other": "Showing the first {{count}} issues. Search or open Linear for the full set.",
-        "projectIssues_one": "Showing the first {{count}} project issue. Search or open Linear for the full set.",
-        "projectIssues_other": "Showing the first {{count}} project issues. Search or open Linear for the full set.",
-        "projects_one": "Showing the first {{count}} project. Search or open Linear for the full set.",
-        "projects_other": "Showing the first {{count}} projects. Search or open Linear for the full set.",
-        "viewIssues_one": "Showing the first {{count}} view issue. Search or open Linear for the full set.",
-        "viewIssues_other": "Showing the first {{count}} view issues. Search or open Linear for the full set.",
-        "views_one": "Showing the first {{count}} view. Search or open Linear for the full set.",
-        "views_other": "Showing the first {{count}} views. Search or open Linear for the full set."
       }
     }
   },

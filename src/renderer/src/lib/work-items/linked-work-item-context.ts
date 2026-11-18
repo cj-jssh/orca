@@ -51,50 +51,6 @@ export function buildContainedLinkedContextBlock(
   return [header, body, footer].join('\n')
 }
 
-function formatDraftContextBlock(value: string): string {
-  // End linked blocks with newline so Codex’s cursor leaves the pasted text visually separated for review.
-  return `${value.trimEnd()}\n`
-}
-
-export type LinearLaunchContextArgs = {
-  provider?: TaskProvider
-  identifier: string | undefined
-  title?: string
-  url?: string
-}
-
-function isLinearWorkItemReference(
-  args:
-    | {
-        provider?: TaskProvider
-        linearIdentifier?: string
-        linkedContext?: LinkedWorkItemContext
-      }
-    | null
-    | undefined
-): boolean {
-  return (
-    args?.provider === 'linear' ||
-    Boolean(args?.linearIdentifier?.trim()) ||
-    args?.linkedContext?.provider === 'linear'
-  )
-}
-
-// Linear prose is untrusted; terminal drafts carry only the selected issue’s stable identity/link fields.
-export function buildLinearLaunchContextBlock(args: LinearLaunchContextArgs): string | null {
-  const identifier = args.identifier?.trim()
-  const url = args.url?.trim()
-  if (!identifier && !url) {
-    return null
-  }
-
-  const lines = [identifier ? `Linked Linear issue: ${identifier}` : 'Linked Linear issue']
-  if (url) {
-    lines.push(url)
-  }
-  return lines.join('\n')
-}
-
 function escapeLinkedContextControlChars(value: string): string {
   return Array.from(value, (char) => {
     const code = char.codePointAt(0) ?? 0
@@ -151,59 +107,25 @@ export function getLaunchableWorkItemDraftContent(args: {
   pasteContent?: string
   url: string
   title?: string
-  linearIdentifier?: string
   linkedContext?: LinkedWorkItemContext
 }): string {
-  if (args.pasteContent?.trim()) {
-    return args.pasteContent
-  }
-  if (isLinearWorkItemReference(args)) {
-    const linearBlock = buildLinearLaunchContextBlock({
-      provider: args.provider,
-      identifier: args.linearIdentifier,
-      title: args.title,
-      url: args.url
-    })
-    return linearBlock ? formatDraftContextBlock(linearBlock) : ''
-  }
-  return args.url
+  return args.pasteContent?.trim() ? args.pasteContent : args.url
 }
 
 export function resolveQuickCreateLinkedWorkItemPrompt(
   linkedWorkItem:
     | (Pick<
-        {
-          provider?: TaskProvider
-          number: number
-          url: string
-          title?: string
-          linearIdentifier?: string
-        },
-        'provider' | 'number' | 'url' | 'title' | 'linearIdentifier'
+        { provider?: TaskProvider; number: number; url: string; title?: string },
+        'provider' | 'number' | 'url' | 'title'
       > & { linkedContext?: LinkedWorkItemContext })
     | null
     | undefined,
   note: string
 ): { prompt: string; draftPrompt: string | null } {
   const trimmedNote = note.trim()
-  const linearBlock = isLinearWorkItemReference(linkedWorkItem)
-    ? buildLinearLaunchContextBlock({
-        provider: linkedWorkItem?.provider,
-        identifier: linkedWorkItem?.linearIdentifier,
-        title: linkedWorkItem?.title,
-        url: linkedWorkItem?.url
-      })
-    : null
-  const linearDraft = linearBlock ? formatDraftContextBlock(linearBlock) : null
   const linkedUrl = linkedWorkItem?.url?.trim() || null
-  const draftPrompt = linearDraft
-    ? [trimmedNote, linearDraft].filter(Boolean).join('\n\n')
-    : linkedUrl
-      ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
-      : null
-  const isLinearTypedOnly = linkedWorkItem?.number === 0 && Boolean(trimmedNote) && !draftPrompt
   return {
-    prompt: isLinearTypedOnly ? trimmedNote : '',
-    draftPrompt
+    prompt: '',
+    draftPrompt: linkedUrl ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n') : null
   }
 }

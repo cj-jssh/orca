@@ -59,49 +59,12 @@ type RepoBackedTaskSourceSummaryArgs = {
 }
 
 export function getTaskSourceContextSummary(
-  args:
-    | ({
-        provider: Extract<TaskProvider, 'github' | 'gitlab' | 'cnb'>
-      } & RepoBackedTaskSourceSummaryArgs)
-    | {
-        provider: Extract<TaskProvider, 'linear' | 'jira'>
-        providerLabel: string
-        hostAvailability?: readonly TaskSourceHostAvailability[]
-        hostLabelById?: HostLabelLookup
-        accountHostId?: ExecutionHostScope | null
-        linearWorkspaceName?: string | null
-        jiraSiteName?: string | null
-      },
+  args: {
+    provider: Extract<TaskProvider, 'github' | 'gitlab' | 'cnb'>
+  } & RepoBackedTaskSourceSummaryArgs,
   t?: Translate
 ): TaskSourceContextSummary {
-  switch (args.provider) {
-    case 'github':
-    case 'gitlab':
-    case 'cnb':
-      return getRepoBackedTaskSourceSummary(args, t)
-    case 'linear':
-      return getAccountBackedTaskSourceSummary(
-        args.providerLabel,
-        {
-          accountLabel: args.linearWorkspaceName,
-          accountHostId: args.accountHostId,
-          hostLabelById: args.hostLabelById,
-          hostAvailability: args.hostAvailability
-        },
-        t
-      )
-    case 'jira':
-      return getAccountBackedTaskSourceSummary(
-        args.providerLabel,
-        {
-          accountLabel: args.jiraSiteName,
-          accountHostId: args.accountHostId,
-          hostLabelById: args.hostLabelById,
-          hostAvailability: args.hostAvailability
-        },
-        t
-      )
-  }
+  return getRepoBackedTaskSourceSummary(args, t)
 }
 
 export function getTaskSourceAvailabilityNotice(
@@ -240,11 +203,8 @@ function getProviderIdentityLabel(
         : (identity.projectId ?? null)
     case 'cnb':
       return identity.projectId ?? null
-    case 'linear':
-      return identity.workspaceName ?? identity.workspaceId ?? null
-    case 'jira':
-      return identity.siteUrl ?? identity.siteId ?? null
   }
+  return null
 }
 
 function uniqueLabels(labels: readonly (string | null | undefined)[]): string[] {

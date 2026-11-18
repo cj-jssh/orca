@@ -16,7 +16,6 @@ const BASE_WORKTREE: Omit<Worktree, 'id' | 'repoId' | 'path' | 'displayName'> = 
   isMainWorktree: false,
   linkedIssue: null,
   linkedPR: null,
-  linkedLinearIssue: null,
   isArchived: false,
   comment: '',
   isUnread: false,

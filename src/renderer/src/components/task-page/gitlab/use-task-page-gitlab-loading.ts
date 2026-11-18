@@ -1,4 +1,4 @@
-import type { TaskPageProviderMetadataModel } from '../use-task-page-provider-metadata'
+import type { TaskPageResumeRestorationModel } from '../use-task-page-resume-restoration'
 import { useEffect } from 'react'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -39,7 +39,7 @@ function gitLabTaskRepoSelector(repo: Repo): GitLabDialogRepoSelector {
 }
 
 type GitLabLoadingInput = Pick<
-  TaskPageProviderMetadataModel,
+  TaskPageResumeRestorationModel,
   | 'selectedRepos'
   | 'selectedReposKey'
   | 'primaryRepo'

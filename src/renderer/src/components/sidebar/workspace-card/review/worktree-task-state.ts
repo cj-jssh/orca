@@ -34,40 +34,6 @@ const ICONS: Record<TaskStateKind, LucideIcon> = {
   cancelled: CircleX
 }
 
-function stateLabel(value: string, t: Translate = translate): string {
-  return t(
-    'auto.components.sidebar.WorktreeCardMetadataStatusBadges.af2b07bda5',
-    'State: {{value0}}',
-    {
-      value0: value
-    }
-  )
-}
-
-function classifyLinearState(stateName: string, stateType?: string): TaskStateKind {
-  if (stateType) {
-    return stateType === 'completed'
-      ? 'done'
-      : stateType === 'canceled'
-        ? 'cancelled'
-        : stateType === 'started'
-          ? 'active'
-          : stateType === 'backlog' || stateType === 'triage'
-            ? 'backlog'
-            : 'open'
-  }
-  const name = stateName.toLowerCase()
-  return /done|closed|complete|merged|resolved/.test(name)
-    ? 'done'
-    : /cancel|duplicate|wontfix/.test(name)
-      ? 'cancelled'
-      : /progress|doing|started|active|review/.test(name)
-        ? 'active'
-        : /backlog|triage/.test(name)
-          ? 'backlog'
-          : 'open'
-}
-
 function present(kind: TaskStateKind, label: string): WorktreeTaskState {
   return { Icon: ICONS[kind], tone: TONES[kind], label }
 }
@@ -89,14 +55,4 @@ export function getIssueTaskState(
     )
   }
   return null
-}
-
-export function getLinearTaskState(
-  stateName: string | undefined,
-  stateType?: string,
-  t?: Translate
-): WorktreeTaskState | null {
-  return stateName
-    ? present(classifyLinearState(stateName, stateType), stateLabel(stateName, t))
-    : null
 }

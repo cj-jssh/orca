@@ -7,7 +7,6 @@ export type WorktreeMetaGlyphPresence = {
   cli: boolean
   issue: boolean
   jira: boolean
-  linear: boolean
   gitLabMR: boolean
 }
 
@@ -37,7 +36,6 @@ export function getWorktreeMetaGlyphPresence(
     cli: details.cli && item.cliCreated === true,
     issue: details.issue && (item.linkedIssue != null || item.linkedGitLabIssue != null),
     jira: details.jiraIssue && hasLinkedJiraIssue(item.linkedItems),
-    linear: details.linearIssue && Boolean(item.linkedLinearIssue),
     gitLabMR: details.pr && item.linkedGitLabMR != null
   }
 }

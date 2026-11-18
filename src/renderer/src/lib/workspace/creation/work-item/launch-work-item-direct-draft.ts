@@ -1,8 +1,5 @@
 import { resolveGitHubWorkItemIdentity } from '../../../../../../shared/new-workspace/github-work-item-identity'
-import {
-  getWorkspaceIntentName,
-  getLinearIssueWorkspaceName
-} from '../../../../../../shared/workspace/naming/workspace-name'
+import { getWorkspaceIntentName } from '../../../../../../shared/workspace/naming/workspace-name'
 import { getWorkspaceSeedName } from '@/lib/workspace/creation/new-workspace'
 import type { LaunchableWorkItem } from '@/lib/workspace/creation/work-item/launch-work-item-direct-types'
 
@@ -19,9 +16,7 @@ export function getDirectWorkItemWorkspaceNames(
         })
       : null
   const workspaceName = getWorkspaceSeedName({
-    explicitName: item.linearIdentifier
-      ? getLinearIssueWorkspaceName({ identifier: item.linearIdentifier, title: item.title })
-      : (workspaceIntentName?.seedName ?? ''),
+    explicitName: workspaceIntentName?.seedName ?? '',
     prompt: '',
     linkedIssueNumber: itemType === 'issue' ? (itemNumber ?? null) : null,
     linkedPR: itemType === 'pr' ? (itemNumber ?? null) : null

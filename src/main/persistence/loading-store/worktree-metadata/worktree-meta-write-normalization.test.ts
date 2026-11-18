@@ -10,7 +10,6 @@ const existingMeta: WorktreeMeta = {
   linkedIssue: null,
   linkedPR: null,
   suppressedGitHubPR: 42,
-  linkedLinearIssue: null,
   isArchived: false,
   isUnread: false,
   isPinned: false,

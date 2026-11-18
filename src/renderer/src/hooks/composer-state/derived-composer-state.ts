@@ -183,7 +183,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     [agentPrompt, fallbackCreatureName, linkedPR, name, parsedLinkedIssueNumber]
   )
 
-  // Why: Jira/Linear use sentinel numbers that are invalid in legacy {{issue}} templates.
   const shouldApplyLinkedOnlyTemplate =
     enableIssueAutomation &&
     !agentPrompt.trim() &&

@@ -57,8 +57,7 @@ export function buildWorkspaceDetailLinks(row: Worktree): WorkspaceDetailLink[] 
     linkedPR: pr?.number ?? null,
     linkedIssue: row.linkedIssue ?? null,
     linkedGitLabMR: row.linkedGitLabMR ?? null,
-    linkedGitLabIssue: row.linkedGitLabIssue ?? null,
-    linkedLinearIssue: optionalText(row.linkedLinearIssue) ?? null
+    linkedGitLabIssue: row.linkedGitLabIssue ?? null
   })
   const links = items.map(toDetailLink)
   if (pr) {

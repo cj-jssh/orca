@@ -16,8 +16,6 @@ export type FeatureInteractionId =
   | 'github-tasks'
   | 'gitlab-tasks'
   | 'cnb-tasks'
-  | 'linear-tasks'
-  | 'jira-tasks'
   | 'automations'
   | 'automation-created'
   | 'automation-run'
@@ -88,8 +86,6 @@ export const FEATURE_INTERACTIONS = [
   { id: 'github-tasks', interaction: 'GitHub task item workflow used' },
   { id: 'gitlab-tasks', interaction: 'GitLab task item workflow used' },
   { id: 'cnb-tasks', interaction: 'CNB task item workflow used' },
-  { id: 'linear-tasks', interaction: 'Linear task item workflow used' },
-  { id: 'jira-tasks', interaction: 'Jira task item workflow used' },
   { id: 'automations', interaction: 'Automations page opened' },
   { id: 'automation-created', interaction: 'automation created' },
   { id: 'automation-run', interaction: 'automation run queued' },

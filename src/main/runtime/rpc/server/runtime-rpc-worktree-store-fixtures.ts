@@ -29,7 +29,6 @@ export const makeStore = (overrides?: { isUnread?: boolean }) => ({
       comment: '',
       linkedIssue: 123,
       linkedPR: null,
-      linkedLinearIssue: null,
       isArchived: false,
       isUnread: overrides?.isUnread ?? false,
       isPinned: false,

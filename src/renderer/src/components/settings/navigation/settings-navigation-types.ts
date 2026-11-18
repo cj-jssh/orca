@@ -49,7 +49,6 @@ const SETTINGS_NAV_TARGETS = [
   'share-skills',
   'automations',
   'orca-account',
-  'linear',
   'setup-guide',
   'servers',
   'mobile',

@@ -178,9 +178,6 @@ export function updateSettings(
     })
     sanitizedUpdates.defaultTaskSource = taskProviderSettings.defaultTaskSource
     sanitizedUpdates.visibleTaskProviders = taskProviderSettings.visibleTaskProviders
-    if ('visibleTaskProviders' in updates) {
-      sanitizedUpdates.visibleTaskProvidersDefaultedForJira = true
-    }
   }
   stampDefaultOnMigrationGuards(updates, sanitizedUpdates)
   if ('openInApplications' in updates) {

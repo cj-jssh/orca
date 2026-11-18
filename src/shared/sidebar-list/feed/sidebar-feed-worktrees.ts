@@ -80,7 +80,6 @@ function readFeedRow(
       | 'comment'
       | 'linkedIssue'
       | 'linkedPR'
-      | 'linkedLinearIssue'
       | 'linkedGitLabMR'
       | 'linkedGitLabIssue'
       | 'linkedItems'
@@ -106,7 +105,6 @@ function readFeedRow(
     comment: '',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     isMainWorktree: row.isMainWorktree ?? false,
     isArchived: row.isArchived,
     ...(row.removing ? { removing: true } : {}),
@@ -190,7 +188,6 @@ export function readFeedWorkspaceRow(
         comment: row.comment,
         linkedIssue: row.linkedIssue,
         linkedPR: row.linkedPR,
-        linkedLinearIssue: row.linkedLinearIssue,
         linkedGitLabMR: row.linkedGitLabMR,
         linkedGitLabIssue: row.linkedGitLabIssue,
         linkedItems: row.linkedItems

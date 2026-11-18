@@ -36,9 +36,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const lastPageTaskSourceRef = useRef(pageData.taskSource)
   const taskResumeAppliedRef = useRef(false)
   const githubSearchPersistReadyRef = useRef(false)
-  const linearSearchPersistReadyRef = useRef(false)
-  const linearViewPersistReadyRef = useRef(false)
-  const jiraSearchPersistReadyRef = useRef(false)
   const [taskResumeApplied, setTaskResumeApplied] = useState(false)
 
   // Sidebar source clicks change pageData after mount; synchronize beyond useState’s initial value.
@@ -58,7 +55,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     if (taskSourceManuallyChangedRef.current) {
       return
     }
-    // Why: GitLab/Linear availability hydrates after mount; restore the saved default once its provider check proves it can be shown.
+    // Why: GitLab/CNB availability hydrates after mount; restore the saved default once its provider check proves it can be shown.
     if (visibleTaskProviders.includes(preferredTaskSource) && taskSource !== preferredTaskSource) {
       setTaskSource(preferredTaskSource)
     }
@@ -72,7 +69,7 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const projectModeVisible = taskSource === 'github'
   const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
 
-  // Like Linear, fetch GitLab directly for the primary repo without GitHub’s workItemsCache/aggregation path.
+  // GitLab fetches its list directly for the primary repo without GitHub’s workItemsCache/aggregation path.
   const [gitlabFilter, setGitlabFilter] = useState<GitLabTaskFilter | GitLabIssueFilter>('opened')
   const [gitlabMRInvolvement, setGitlabMRInvolvement] = useState<GitLabMRInvolvement | null>(null)
   const [gitlabItems, setGitlabItems] = useState<GitLabWorkItem[]>([])
@@ -149,9 +146,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     lastPageTaskSourceRef: typeof lastPageTaskSourceRef
     taskResumeAppliedRef: typeof taskResumeAppliedRef
     githubSearchPersistReadyRef: typeof githubSearchPersistReadyRef
-    linearSearchPersistReadyRef: typeof linearSearchPersistReadyRef
-    linearViewPersistReadyRef: typeof linearViewPersistReadyRef
-    jiraSearchPersistReadyRef: typeof jiraSearchPersistReadyRef
     taskResumeApplied: typeof taskResumeApplied
     setTaskResumeApplied: typeof setTaskResumeApplied
     projectModeVisible: typeof projectModeVisible
@@ -209,9 +203,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.lastPageTaskSourceRef = lastPageTaskSourceRef
   nextModel.taskResumeAppliedRef = taskResumeAppliedRef
   nextModel.githubSearchPersistReadyRef = githubSearchPersistReadyRef
-  nextModel.linearSearchPersistReadyRef = linearSearchPersistReadyRef
-  nextModel.linearViewPersistReadyRef = linearViewPersistReadyRef
-  nextModel.jiraSearchPersistReadyRef = jiraSearchPersistReadyRef
   nextModel.taskResumeApplied = taskResumeApplied
   nextModel.setTaskResumeApplied = setTaskResumeApplied
   nextModel.projectModeVisible = projectModeVisible

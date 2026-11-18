@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resolveInitialWorkspaceRunSeed } from './composer-decisions'
 
 describe('useComposerState host-context boundaries', () => {
-  it('uses an explicit creation target without borrowing the linked Jira account host', () => {
+  it('uses an explicit creation target without borrowing the linked account host', () => {
     expect(
       resolveInitialWorkspaceRunSeed({
         initialTaskSourceContext: {

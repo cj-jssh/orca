@@ -7,20 +7,6 @@ export const TaskResumeState = z
     githubMode: z.enum(['items', 'project']).optional(),
     githubItemsPreset: z.string().nullable().optional(),
     githubItemsQuery: z.string().optional(),
-    githubProjectHiddenFieldIdsByView: z.record(z.string(), z.array(z.string())).optional(),
-    linearMode: z.enum(['issues', 'projects', 'views', 'in-orca']).optional(),
-    linearPreset: z.enum(['assigned', 'created', 'all', 'completed']).optional(),
-    linearQuery: z.string().optional(),
-    linearContext: z
-      .object({
-        kind: z.enum(['project', 'view']),
-        id: z.string(),
-        workspaceId: z.string(),
-        model: z.enum(['issue', 'project']).optional()
-      })
-      .strict()
-      .optional(),
-    jiraPreset: z.enum(['assigned', 'reported', 'all', 'done']).optional(),
-    jiraQuery: z.string().optional()
+    githubProjectHiddenFieldIdsByView: z.record(z.string(), z.array(z.string())).optional()
   })
   .strict()

@@ -14,7 +14,6 @@ const ERASURE_PROTECTED_KEYS: Record<Extract<RequiredKey<Worktree>, keyof Worktr
   comment: true,
   linkedIssue: true,
   linkedPR: true,
-  linkedLinearIssue: true,
   isArchived: true,
   isUnread: true,
   isPinned: true,

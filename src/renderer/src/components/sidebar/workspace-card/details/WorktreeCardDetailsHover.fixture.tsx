@@ -25,7 +25,6 @@ function PendingRenameHover(): React.JSX.Element {
           <div>
             <WorktreeCardDetailsHover
               issue={null}
-              linearIssue={null}
               review={null}
               comment={null}
               workspaceTitle={title}
@@ -78,21 +77,6 @@ const review = {
   url: 'https://github.com/stablyai/orca/pull/37162'
 }
 
-const linearIssue = {
-  identifier: 'ORC-412',
-  title: 'Sidebar hovercard should summarize linked tasks without crowding the PR row',
-  url: 'https://linear.app/orca/issue/ORC-412',
-  stateName: 'In Progress',
-  stateType: 'started',
-  labels: ['design', 'sidebar']
-}
-
-const jiraIssue = {
-  identifier: 'PLAT-2087',
-  title: 'Rotate staging webhook signing secrets',
-  url: 'https://orca.atlassian.net/browse/PLAT-2087'
-}
-
 function workspaceWith(linkedItems: WorkspaceAttachment[]): Worktree {
   return makeWorktree('repo-1::/tmp/fixture', 'Fixture', { linkedItems })
 }
@@ -122,7 +106,6 @@ export const githubIssueWithReview = defineFixture({
   render: () => (
     <OpenHover
       issue={issue}
-      linearIssue={null}
       review={review}
       onManageLinks={noop}
       onEditIssue={noop}
@@ -130,33 +113,6 @@ export const githubIssueWithReview = defineFixture({
       onOpenIssueInBrowser={noop}
       onOpenReviewInOrca={noop}
       onUnlinkReview={noop}
-    />
-  )
-})
-
-export const linearIssueWithReview = defineFixture({
-  width: 400,
-  render: () => (
-    <OpenHover
-      issue={null}
-      linearIssue={linearIssue}
-      review={{ ...review, state: 'open', status: 'pending' }}
-      onManageLinks={noop}
-      onOpenLinearIssueInOrca={noop}
-      onOpenReviewInOrca={noop}
-    />
-  )
-})
-
-export const jiraIssueOnly = defineFixture({
-  width: 400,
-  render: () => (
-    <OpenHover
-      issue={null}
-      linearIssue={null}
-      jiraIssue={jiraIssue}
-      review={null}
-      onManageLinks={noop}
     />
   )
 })
@@ -172,7 +128,6 @@ export const closedIssueManyLabels = defineFixture({
         title: 'Terminal paste drops trailing newline',
         labels: ['bug', 'terminal', 'good first issue', 'needs-repro', 'os:Linux', 'priority:high']
       }}
-      linearIssue={null}
       review={null}
       onManageLinks={noop}
       onEditIssue={noop}
@@ -188,17 +143,9 @@ export const linkedCollection = defineFixture({
     <OpenHover
       workspace={workspaceWith([
         { provider: 'github', type: 'issue', number: issue.number, url: issue.url },
-        {
-          provider: 'linear',
-          type: 'issue',
-          number: 0,
-          identifier: linearIssue.identifier,
-          url: linearIssue.url
-        },
         { provider: 'github', type: 'pr', number: review.number, url: review.url }
       ])}
       issue={issue}
-      linearIssue={linearIssue}
       review={review}
       onManageLinks={noop}
       onOpenReviewInOrca={noop}
@@ -218,8 +165,6 @@ export const narrowLongMetadata = defineFixture({
           url: 'https://github.com/some-very-long-organization-name/an-equally-long-repository/issues/14882',
           labels: ['needs-investigation-from-platform', 'regression', 'p1']
         }}
-        linearIssue={{ ...linearIssue, stateName: 'Backlog', stateType: 'backlog' }}
-        jiraIssue={jiraIssue}
         review={review}
         onManageLinks={noop}
         onEditIssue={noop}
@@ -239,7 +184,6 @@ export const longLabels = defineFixture({
         url: 'https://github.com/some-very-long-organization-name/an-equally-long-repository/issues/14882',
         labels: ['needs-investigation-from-platform', 'regression', 'p1']
       }}
-      linearIssue={null}
       review={null}
       onManageLinks={noop}
       onEditIssue={noop}

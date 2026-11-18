@@ -110,7 +110,7 @@ export function buildWorkflowSettingsSections(
       title: t('auto.hooks.useSettingsNavigationMetadata.85f4fd7710', 'Task Sources'),
       description: t(
         'auto.hooks.useSettingsNavigationMetadata.tasksDescription',
-        'Connect providers, install the Linear skill, and choose what appears in Tasks.'
+        'Connect providers and choose what appears in Tasks.'
       ),
       icon: ListChecks,
       searchEntries: getTasksPaneSearchEntries(),

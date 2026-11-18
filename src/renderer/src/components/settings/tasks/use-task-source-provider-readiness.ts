@@ -1,14 +1,6 @@
 import { useMemo } from 'react'
-import {
-  GLOBAL_AGENT_SKILL_SOURCE_KINDS,
-  useInstalledAgentSkillNames
-} from '@/hooks/skills/discovery/useInstalledAgentSkills'
-import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
-import { useLinearProviderConnected } from '@/lib/work-items/linear/useLinearProviderConnected'
-import { LINEAR_AGENT_SKILL_NAMES } from '@/lib/skills/installation/agent-feature-skill-names'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
-import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
 import { useAppStore } from '@/store/index'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
@@ -16,7 +8,6 @@ import type { TaskProviderReadiness } from './task-source-setup-state'
 export function useTaskSourceProviderReadiness(
   visibleProviders: readonly TaskProvider[]
 ): Record<TaskProvider, TaskProviderReadiness> {
-  const settings = useAppStore((s) => s.settings)
   const preflightStatus = useAppStore((s) => s.preflightStatus)
   const preflightStatusChecked = useAppStore((s) => s.preflightStatusChecked)
   const preflightStatusContextKey = useAppStore((s) => s.preflightStatusContextKey)
@@ -25,24 +16,6 @@ export function useTaskSourceProviderReadiness(
   const expectedPreflightContextKey = useAppStore((s) =>
     localPreflightContextKey(getLocalPreflightContext(s))
   )
-  const jiraStatus = useAppStore((s) => s.jiraStatus)
-  const jiraStatusChecked = useAppStore((s) => s.jiraStatusChecked)
-  const jiraStatusContextKey = useAppStore((s) => s.jiraStatusContextKey)
-  const linearConnected = useLinearProviderConnected()
-  const linearStatusChecked = useAppStore((s) => s.linearStatusChecked)
-  const linearStatusContextKey = useAppStore((s) => s.linearStatusContextKey)
-  const providerRuntimeContextKey = getProviderRuntimeContextKey(settings)
-  const activeSkillRuntime = useActiveProjectSkillRuntime()
-
-  const {
-    installed: linearSkillInstalled,
-    loading: linearSkillLoading,
-    settled: linearSkillSettled,
-    installedUnverifiable: linearSkillUnverifiable
-  } = useInstalledAgentSkillNames(LINEAR_AGENT_SKILL_NAMES, {
-    discoveryTarget: activeSkillRuntime.discoveryTarget,
-    sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
-  })
 
   const preflightCurrent = preflightStatusContextKey === expectedPreflightContextKey
   const reviewChecking = preflightStatusLoading || !preflightStatusChecked || !preflightCurrent
@@ -59,10 +32,6 @@ export function useTaskSourceProviderReadiness(
     preflightStatus.glab.authenticated === true
   // CNB needs only its token; older servers omit cnb, which reads as not connected.
   const cnbConnected = reviewReadyForConnection && preflightStatus?.cnb?.authenticated === true
-  const jiraChecking = jiraStatusContextKey !== providerRuntimeContextKey || !jiraStatusChecked
-  const jiraConnected = !jiraChecking && jiraStatus.connected === true
-  const linearChecking =
-    linearStatusContextKey !== providerRuntimeContextKey || !linearStatusChecked
   // Normalization returns a new array, so memoize by provider contents.
   const visibleProvidersKey = visibleProviders.join(',')
 
@@ -86,33 +55,12 @@ export function useTaskSourceProviderReadiness(
         checking: reviewChecking,
         unavailable: reviewUnavailable,
         visible: visible.has('cnb')
-      },
-      linear: {
-        connected: linearConnected,
-        checking: linearChecking,
-        skillInstalled: linearSkillInstalled,
-        skillChecking: linearSkillLoading && !linearSkillSettled,
-        skillUnverifiable: linearSkillUnverifiable,
-        visible: visible.has('linear')
-      },
-      jira: {
-        connected: jiraConnected,
-        checking: jiraChecking,
-        visible: visible.has('jira')
       }
     }
   }, [
     cnbConnected,
     githubConnected,
     gitlabConnected,
-    jiraChecking,
-    jiraConnected,
-    linearChecking,
-    linearConnected,
-    linearSkillInstalled,
-    linearSkillLoading,
-    linearSkillSettled,
-    linearSkillUnverifiable,
     reviewChecking,
     reviewUnavailable,
     visibleProvidersKey

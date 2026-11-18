@@ -85,7 +85,6 @@ export function buildRuntimeSessionPlaceholders({
       comment: '',
       linkedIssue: null,
       linkedPR: null,
-      linkedLinearIssue: null,
       linkedGitLabMR: null,
       linkedGitLabIssue: null,
       isArchived: false,

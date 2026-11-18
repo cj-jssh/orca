@@ -21,7 +21,6 @@ import { useCallback } from 'react'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import '@/lib/workspace/creation/new-workspace'
 import { getLinkedWorkItemWorkspaceName } from '../../../../../shared/workspace/naming/workspace-name'
-import { getJiraIssueKeyCasingSeedOptions } from '@/lib/work-items/jira/jira-issue-key-casing'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
 
@@ -67,9 +66,9 @@ export function useQuickSubmitSourcePreparation(input: QuickSubmitSourcePreparat
       const submitLinkedPR =
         smartGitHubResolution.kind === 'none' ? effectiveLinkedPR : smartGitHubResolution.linkedPR
 
-      // Why: must match the seed shown in the name field, or an auto-managed Jira name reverts to lowercase on submit.
+      // Why: must match the seed shown in the name field, or an auto-managed name reverts to lowercase on submit.
       const submitTitleName = submitLinkedWorkItem
-        ? getLinkedWorkItemWorkspaceName(submitLinkedWorkItem, getJiraIssueKeyCasingSeedOptions())
+        ? getLinkedWorkItemWorkspaceName(submitLinkedWorkItem)
         : null
 
       const nameIsAutoManaged = !isExplicitWorkspaceNameInput({

@@ -972,13 +972,6 @@
       "scopedTo": "スコープ:",
       "ariaActiveCount_other": "フィルター：{{count}} 個が有効。"
     },
-    "linearIssue": {
-      "createLabel": "Linear 課題 {{value0}}: {{value1}} からワークツリーを作成",
-      "pendingLabel": "Linear 課題 {{value0}} からワークツリーを作成",
-      "loadingLabel": "Linear Issue {{value0}} を読み込み中",
-      "createHint": "Linear Issue からワークツリーを作成",
-      "loadingHint": "Linear Issue を読み込み中…"
-    },
     "renderCapOverflow": "{{value0}} 詳細",
     "seeMore": "もっと見る",
     "taskUrl": {
@@ -1178,7 +1171,6 @@
               "meta": {
                 "persist": {
                   "877e3638d8": "このワークスペースにリンクされた Issue を変更するには、リモートランタイムを更新してください",
-                  "4367540861": "リモートランタイムを更新して Linear Issue をリンクする",
                   "dismissRenameError": "自動命名のエラーを閉じるには、リモートランタイムを更新してください",
                   "github": {
                     "pr": {
@@ -1231,9 +1223,6 @@
         "ui": {
           "66e3bd7ce6": "{{value0}} に送信されました",
           "53883b7bc3": "{{value0}} に送信できませんでした"
-        },
-        "jira": {
-          "856083302c": "Jira 接続は新規リクエストに置き換えられました。"
         },
         "orca": {
           "profiles": {
@@ -1619,34 +1608,6 @@
         "notification": {
           "fallback": {
             "de50bef680": "macOS が Orca の通知をブロックしています"
-          }
-        }
-      },
-      "linear": {
-        "usage": {
-          "examples": {
-            "readTicket": "関連付けたチケットを読む",
-            "postUpdate": "進捗を報告する",
-            "moveState": "チケットを次の状態に進める",
-            "attachPr": "レビューリンクを添付",
-            "triageFollowups": "トリアージしてフォローアップを作成する",
-            "readTicketSummary": "作業を始める前に、関連付けた Linear Issue の全体像を取得します。",
-            "readTicketPrompt": "{{value0}} でこのワークツリーに関連付けた Linear Issue を読み、作業を始める前に目的と受け入れ条件をまとめます。",
-            "postUpdateSummary": "進捗や完了報告を Linear Issue にコメントします。",
-            "postUpdatePrompt": "{{value0}} で、変更内容と検証方法を添えた完了報告を Linear Issue に投稿します。",
-            "moveStateSummary": "作業の進行に合わせて、Linear のワークフロー状態を進めます。",
-            "moveStatePrompt": "変更の準備ができたので、{{value0}} で Linear Issue を In Review に移動します。",
-            "attachPrSummary": "プルリクエストまたは MR を作成したら Linear の Issue にリンクします。",
-            "attachPrPrompt": "{{value0}} を使って、このプルリクエストまたは MR をリンク済みの Linear Issue に添付してください。",
-            "triageFollowupsSummary": "担当者・優先度・見積もりを設定し、親子関係を持つフォローアップチケットを登録します。",
-            "triageFollowupsPrompt": "{{value0}} で Linear Issue をトリアージし（優先度と見積もりを設定）、先送りしたクリーンアップ用に親子関係を持つフォローアップチケットを作成します。"
-          }
-        },
-        "issue": {
-          "workspace": {
-            "open": {
-              "4f2c1d8a3b": "この Issue にリンクされたワークスペースを開けませんでした。"
-            }
           }
         }
       },
@@ -2096,8 +2057,6 @@
         "devSearchKeywordError": "エラー",
         "devSearchKeywordNotification": "通知",
         "projectHostsSummary": "{{value0}} 台のホスト",
-        "linearTitle": "Linear",
-        "linearDescription": "Orca での Linear の仕組み、セットアップチェックリスト、Agent スキル、プロンプト例。",
         "pluginsTitle": "プラグイン",
         "pluginsDescription": "Orca プラグインをインストール・管理します（アルファ版）。",
         "tasksDescription": "プロバイダーを接続し、Linear スキルをインストールして、タスクに表示する項目を選択します。",
@@ -2431,33 +2390,6 @@
         "approvalsRemainingOfRequired_other": "必要な承認 {{required}} 件のうち残り {{count}} 件",
         "approvalsRemaining_other": "残り {{count}} 件の承認"
       },
-      "JiraIssueWorkspace": {
-        "b0b92666c9": "コメント",
-        "a585fd204e": "Jira コメントを追加…",
-        "2441be6f9f": "ワークスペースを開始",
-        "9178090e26": "コメントはまだありません。",
-        "5cd09beaf9": "再試行",
-        "9a980b06b9": "コメント",
-        "c4889a47e4": "説明はありません。",
-        "0f3c07a901": "バックエンド、バグ",
-        "aee97b6913": "ラベル",
-        "444865b4a8": "タイトル",
-        "0b6b5646ed": "未割り当て",
-        "51bed73f88": "優先順位なし",
-        "7a96985ca0": "閉じる",
-        "76513c7898": "Jira Issue のプレビューを閉じる",
-        "857bd2f88f": "選択した Issue をプレビュー・編集し、そこから作業を開始します。",
-        "0cc62bd690": "プロンプトをコピー",
-        "80efa101c5": "提案されたブランチ名をコピーします",
-        "38839801e8": "キーをコピーする",
-        "779bb91ee0": "URLをコピー",
-        "69da9a208c": "Jira で開く",
-        "fa132c8aed": "コメントの追加に失敗しました。",
-        "ea21952aa3": "Jira Issue を更新できませんでした。",
-        "666cfdd835": "不明",
-        "ef21405c6d": "Jira Issue",
-        "commentTooLarge": "コメントが大きすぎるため安全に送信できません。"
-      },
       "Landing": {
         "f9eaa9e12d": "プロジェクトを追加",
         "6ca6ff404e": "ORCA",
@@ -2480,112 +2412,6 @@
         "installGit": "Git をインストール",
         "installGitHubCli": "GitHub CLI をインストール",
         "learnMore": "詳しく見る"
-      },
-      "LinearIssueMarkdownDescriptionEditor": {
-        "d9c47069ef": "Markdown",
-        "a7301a11f3": "保存",
-        "632096eb1c": "リンク",
-        "340160f4e8": "リンクを削除する",
-        "9eaf02ac01": "引用",
-        "e2a0267c8c": "チェックリスト",
-        "d6b2f3d35b": "番号付きリスト",
-        "c82917e06e": "箇条書きリスト",
-        "ad1869bd54": "インラインコード",
-        "28fd951b83": "取り消し線",
-        "5666b4493d": "イタリック",
-        "caa88f50d0": "太字",
-        "dddaa7a0a6": "見出し2",
-        "e3f741d258": "見出し1",
-        "68a41d5665": "本文",
-        "7c52151156": "Issue の説明の形式",
-        "5c16ec8f14": "リンクURL",
-        "4f2fddc2b7": "説明はありません。"
-      },
-      "LinearIssueTextEditor": {
-        "947ba2d6f4": "保存する",
-        "04d73b72dc": "Issue のタイトル",
-        "1e08a1ec80": "タイトルは必須です"
-      },
-      "LinearIssueWorkspace": {
-        "ad5dec37b7": "選択した Issue をプレビュー・編集し、そこから作業を開始します。",
-        "c23e79e5c0": "操作",
-        "b0eac92d85": "再試行",
-        "543970c87a": "アクティビティ",
-        "df4c86ed12": "閉じる",
-        "7a4997d8bb": "Linear Issue のプレビューを閉じる",
-        "e1e0a9bca9": "ワークスペースを開始",
-        "30a7f56c0a": "Issue からワークスペースを開始",
-        "30c1242f3a": "識別子のコピー",
-        "9a9a884236": "URLをコピー",
-        "97c19a84f1": "Linear URL をコピー",
-        "f63ef94ea8": "Issue",
-        "f6c6381593": "プロンプトをコピー",
-        "5d670ec8dc": "提案されたブランチ名をコピーします",
-        "937ba6ad9a": "プロジェクトを読み込んでいます",
-        "db3f269d98": "プロジェクトを検索する",
-        "b51276c8d6": "プロジェクト",
-        "8b5b593053": "プロジェクトの更新に失敗しました",
-        "f9d4ef9807": "プロジェクトが更新されました",
-        "38b80780c2": "プロジェクトのロードに失敗しました",
-        "42589845bc": "作成",
-        "c182e02de5": "サブ Issue のタイトル",
-        "8c55d6696a": "サブ Issue を追加する",
-        "b25e453c9d": "サブ Issue の作成に失敗しました",
-        "aeed19d003": "{{value0}} を作成しました",
-        "9a1317cdd3": "サブ Issue のロードに失敗しました",
-        "61f424f8ca": "Linear Issue",
-        "ca8778c124": "不明",
-        "65239a714b": "Linear",
-        "76ffd3c937": "追加するプロジェクトを検索します。",
-        "c11b4e3cc2": "プロジェクトが見つかりませんでした。",
-        "519c3587f3": "プロジェクトに追加",
-        "openAttachedWorkspace": "Issue にリンクされたワークスペースを開く",
-        "openWorkspace": "ワークスペースを開く",
-        "openOnLinear": "Linear で開く",
-        "moreWorkspaceActions": "Issue ワークスペースのその他の操作",
-        "startNewWorkspace": "新規ワークスペースを開始",
-        "workspaceSection": "ワークスペース",
-        "noWorkspaceYet": "まだありません",
-        "issueDescriptionLabel": "Issue の説明",
-        "namedUserUpdatedIssue": "{{name}} が Issue を更新 · {{time}}",
-        "someoneUpdatedIssue": "誰かが Issue を更新 · {{time}}"
-      },
-      "LinearItemDrawer": {
-        "04008e6c46": "Issue からワークスペースを開始",
-        "a4fcc57522": "コメントはまだありません。",
-        "fde849b2b6": "コメント",
-        "9dc54172db": "閉じる・Esc",
-        "0190b760c1": "Linear で開く",
-        "04a442f796": "選択した Linear Issue をプレビューして編集します。",
-        "d369841269": "コメントを送信",
-        "2fcff829a8": "コメントを追加…",
-        "2820f0f0f0": "コメントを残してください…",
-        "6ab35eafd5": "コメントの追加に失敗しました",
-        "367f828482": "ラベルが見つかりません",
-        "cddd9b04a7": "ラベルを読み込んでいます",
-        "23886c7eec": "ラベルを追加",
-        "7f7b89b631": "ラベル: {{value0}}",
-        "b2376d0179": "メンバーを読み込み中",
-        "b5675b0694": "保存",
-        "ceeb8c6153": "クリア",
-        "fbb90300e2": "カスタム見積り",
-        "780ea6ed89": "ステータスが見つかりません",
-        "59b6cd3706": "ステータスを読み込み中",
-        "64bfffc4dd": "ラベル",
-        "dd304de85a": "プロパティ",
-        "0be31fef8e": "推定値は負でない整数でなければなりません",
-        "48e17e8cbd": "不明",
-        "858d0630da": "プレビューを閉じる",
-        "39883467f4": "Linear Issue",
-        "fda549766e": "コメントするには{{value0}}",
-        "d71cd3003e": "+ 担当者",
-        "commentTooLarge": "コメントが大きすぎるため安全に送信できません。",
-        "openAttachedWorkspace": "Issue にリンクされたワークスペースを開く",
-        "openWorkspace": "ワークスペースを開く",
-        "moreWorkspaceActions": "Issue ワークスペースのその他の操作",
-        "startNewWorkspace": "新規ワークスペースを開始",
-        "setEstimate": "見積もりを設定",
-        "estimateValue": "見積もり {{estimate}}"
       },
       "NewWorkspaceComposerCard": {
         "openExistingWorkspace": "既存のワークスペースを開く",
@@ -2865,92 +2691,22 @@
         "gitlabLoadFailed": "GitLab の作業項目を読み込めませんでした。更新してもう一度お試しください。",
         "ff69a30681": "キャンセル",
         "8ff6fdc368": "作成中…",
-        "919a20dd5b": "{{value0}}と入力",
-        "56cdb413a2": "カンマ区切りの値",
-        "1f0fce91e3": "{{value0}} を選択",
-        "cbcdcbe244": "必要な Jira フィールドを読み込み中…",
         "34d97ca682": "どうしたの？",
-        "f161bf9ede": "説明 (オプション)",
         "578f730c16": "短い要約",
         "16cba35bee": "タイトル",
-        "ae592fee62": "Issue の種類",
-        "7d63e2626e": "読み込み中…",
-        "93c57f15e5": "プロジェクトが見つかりませんでした。",
-        "cfb56a7868": "プロジェクトを検索…",
         "00022ec0ba": "プロジェクト",
-        "0c11ca0b6d": "新規 Jira Issue",
         "d0ca4aa1d0": "ラベル",
-        "1742eafc14": "プロジェクトがありません",
-        "69591944e7": "低",
-        "7fd59c18d8": "中",
-        "345b169f1f": "高",
-        "f373ab1a4f": "緊急",
-        "713179dfdc": "優先順位なし",
-        "c8d5bec5f7": "優先度",
         "42a9160321": "未割り当て",
-        "d2a876ca53": "担当者",
         "154b0fa623": "状態",
-        "9bc8aea407": "説明を追加…",
-        "d9151fd4e9": "Issue のタイトル",
-        "4f3cb99f41": "チームを切り替える",
-        "c11105dac5": "新規 Issue",
-        "1b59a07674": "作成中…",
-        "cf72580c04": "説明を書いたり、プロジェクトの概要を書いたり、アイデアを集めたり…",
-        "2ea1c701b6": "対象日",
-        "7da41c9225": "ターゲット",
-        "09623359b9": "開始日",
         "7d08e8be0f": "開始",
-        "af9e877f30": "ラベルなし",
-        "d6cda23ef1": "メンバー",
-        "cfaadb6b22": "リードなし",
-        "34da8ac06c": "リード",
-        "579f98afcd": "短い要約を追加…",
-        "ecbcc83140": "プロジェクト名",
-        "b6795e65fd": "閉じる",
-        "a98cbe7664": "チーム",
-        "02f67c0d09": "新規プロジェクト",
-        "bdebffcbfe": "選択したチームの Linear プロジェクトを作成します。",
-        "1361275ec3": "新規 Linear プロジェクト",
         "7f3f7b4c18": "説明 (オプション、markdown)",
         "d3d0998b7d": "GitHub の新規 Issue",
-        "6244a02f46": "Linear で開く",
         "606a85c774": "オープン",
-        "592a55611b": "さらにチームを選択するか更新してみてください。チームフィルターは、現在取得されている Issue セットに適用されます。",
-        "618107fab3": "選択したチームと一致する取得済み Issue はありません",
-        "903c7af49f": "Linear Issue が見つかりません",
-        "5ed38a49e5": "以下のワークスペースエラーを確認し、更新してください。",
-        "cc8795e07c": "Linear Issue を読み込めません",
         "f362667d55": "更新済み",
         "b1eaa18ace": "Issue",
-        "37e7ee311e": "キー",
-        "a26a48252e": "表示プロパティ",
-        "5d2d835467": "並べ替え",
-        "5659da12fc": "グループ化",
         "9c57663908": "表示",
-        "af377b13b1": "{{value0}} ビュー",
-        "d47248df4d": "Linear ビューモード",
-        "f397d513e3": "戻る",
-        "8675cd6188": "Linear",
-        "733b8f2421": "Linear / ビュー",
-        "bc06ed0fb0": "ビューに戻る",
-        "b4e10f096e": "オーナー",
-        "a04fe7ba73": "可視性",
-        "0aa8525950": "モデル",
         "dfc0c79bd8": "Issue",
-        "8a07f21e76": "健全性",
-        "851017590d": "Linear アクセスを追加",
-        "228b25028f": "ここから直接、割り当てられた Linear Issue を参照して作業を開始できます。",
-        "6d56559467": "Linear アカウントを接続する",
-        "linearLoginUnreadableTitle": "Linear を再接続",
-        "linearLoginUnreadableBody": "保存された Linear のログイン情報を読み取れません。設定で再接続してください。",
-        "eee68073b2": "Jira で開く",
         "9497f2787c": "ワークスペースを開始",
-        "eba87f2edb": "Jira Issue が見つかりません",
-        "63b2abd3aa": "Jira Issue",
-        "e7115334aa": "Jira を非表示",
-        "83bce6be5c": "Jira に接続",
-        "b518ae6307": "ここから直接、Jira Issue を参照、編集、作成し、作業を開始できます。",
-        "a150c59da7": "Jira サイトに接続する",
         "bcdc1330b2": "GitLab で開く",
         "00b7ffb952": "タイプ / 状態",
         "eb10c32872": "ID",
@@ -2971,38 +2727,17 @@
         "c679af7ad9": "Todo を更新する",
         "dfd72673e7": "プロジェクトの選択を保存できませんでした。",
         "b797bdd7c3": "検索をクリア",
-        "jiraTextMatchesNotice": "テキスト一致を表示しています。Jira はこの検索を JQL として実行できませんでした。",
-        "99c2755218": "Issue を検索するか JQL を入力、例: project = ABC",
-        "2ff9fd71fd": "Jira Issue を更新する",
-        "0b65d3fb2c": "Linear プロジェクトを検索…",
-        "eec0c5c079": "Linear Issue を検索…",
-        "8964184a8b": "Linear を更新",
-        "3feb524d42": "新規 Linear Issue",
-        "0cbf7e5cf3": "Linear タスクモード",
         "ff53631e6f": "GitHub の作業を更新する",
         "6ffa6be99f": "GitHub の作業を更新しています",
         "b15ceb409d": "GitHub Issue を検索…",
         "eee4df4c66": "GitHub PR を検索…",
-        "e592d99051": "すべての Jira サイト",
-        "d09b7631b7": "Jira サイトの切り替えに失敗しました。",
-        "8029e2bd4d": "Linear で開く Linear チームを 1 つ選択",
         "609532fae7": "デフォルトのタスクソースを保存できませんでした。",
         "4826fd1ad8": "閉じる・Esc",
         "1a06219d5c": "タスクを閉じる",
-        "3f594861a5": "チーム選択を保存できませんでした。",
-        "d0d570b306": "Linear ワークスペースの切り替えに失敗しました。",
-        "cb98f0350c": "{{value0}} を作成しました",
-        "1e1b2ad8f2": "この Issue を登録する前に、プロジェクトワークスペースからチームを選択してください。",
-        "3ca9b424a3": "プロジェクトの作成に失敗しました。",
         "3f9604efc7": "解決済みの Issue #{{value0}}",
         "585dba2989": "この Issue にリンクされたワークスペースを開けませんでした。",
         "534a9c6017": "この PR に添付されたワークスペースを開けません。",
         "fe380f306c": "デフォルトのタスクビューを保存できませんでした。",
-        "af2a8371de": "Jira Issue タイプをロードできませんでした。",
-        "6775c05483": "Linear の状態を更新できません",
-        "745ae567d4": "「{{value0}}」は {{value1}} では使用できません",
-        "669e419d65": "Linear ビューにワークスペースコンテキストがありません。",
-        "cba2a2b7fb": "Linear プロジェクトにワークスペースコンテキストがありません。",
         "f4374519ae": "優先する Issue ソース (アップストリーム) は {{value0}} 用に構成されなくなりました。原点を使用します。",
         "e9139db03f": "{{value0}} を非表示にできませんでした。",
         "b73717af92": "次へ",
@@ -3044,21 +2779,8 @@
         "5ebff3a0aa": "なし",
         "d09bf34db7": "クローズ",
         "1c893195ac": "状態の更新に失敗しました",
-        "afc68824ff": "ステータスが見つかりません",
-        "cc13109b5d": "ステータスを読み込み中",
-        "d45a910c4a": "Linear 状態を {{value0}} から変更します",
-        "d8a517ad89": "識別子",
-        "50387522d7": "グループ化なし",
-        "d747aed72f": "ボード",
-        "a6f7e93d7f": "リスト",
-        "e78ec261ed": "ビュー",
         "727069bee5": "プロジェクト",
         "137e2a8a01": "PR",
-        "18451e99df": "完了",
-        "4b6e40e42c": "すべてオープン",
-        "bd9965df51": "報告済み",
-        "1301d376f1": "割り当て済み",
-        "9cd11ba218": "Jira",
         "11a828abf8": "GitLab",
         "acef77f7ca": "GitHub",
         "7698af5263": "私の",
@@ -3066,16 +2788,6 @@
         "c2268a9982": "全て",
         "37a82eaaf8": "マージ済み",
         "e15ba2d2eb": "Issue の作成",
-        "e178c0a953": "Issue を作成する前に Jira プロジェクトを選択します。",
-        "0f7b0d964a": "{{value0}} で新規 Issue を作成します。",
-        "d7f16d0e32": "チームを選択",
-        "5301ca0f20": "プロジェクトの作成",
-        "5af6f0ae5b": "チームを選択",
-        "2bdefbcac3": "別の検索クエリを試す。",
-        "25ff84769a": "この Linear コンテキストに一致する Issue はありません。",
-        "60f68a2ef4": "Linear Issue",
-        "94d900518d": "選択したプリセットに一致する Issue はありません。",
-        "f51e254d35": "別の検索語句または JQL をお試しください。",
         "e224d76876": "MR",
         "03da966159": "GitLab に対して認証できるようにプロジェクトを選択します。",
         "d591aac6ae": "保留中の ToDo はありません。すべて完了しています！",
@@ -3091,15 +2803,9 @@
         "31f81cc334": "GitHub の作業を更新しています…",
         "bc46d8204e": "GitHub で開くプロジェクトを 1 つ選択",
         "d1132848f8": "GitHub で開く GitHub プロジェクトを 1 つ選択",
-        "2af3ab5c58": "Linear で開くチームを 1 つ選択",
-        "aec5feeb69": "Jira Issue の作成に失敗しました。",
         "7437e340b4": "Issue の作成に失敗しました。",
         "9e03c17847": "PR の詳細を開いて、現在のレビュアーを表示します。",
-        "246bd64aed": "{{value0}} を Linear で開く",
-        "ff90d0abc7": "{{value0}} からワークスペースを開始",
         "8d1e17a3ef": "{{value0}} を GitHub で開く",
-        "4ac8ff2275": "{{value0}} を Jira で開く",
-        "40eaf2c27c": "詳細",
         "closeAsCompleted": "完了として閉じる",
         "closeAsNotPlanned": "対応予定なしとして閉じる",
         "closeAsDuplicate": "重複として閉じる",
@@ -3113,35 +2819,12 @@
         "useIssueNumber": "Issue #{{value0}} を使用",
         "noMatchingIssuesLoaded": "一致する Issue がありません。",
         "editReviewersWithCurrent": "レビュアーを編集: {{value0}}",
-        "linearEmptyAttributeFilter": "選択したフィルターに一致する Issue がありません。フィルターを解除するか、異なる条件を試してください。",
-        "linearEmptyUnfilteredScope": "このワークスペーススコープに Issue がありません。検索するか、チームを調整してください。",
-        "linearFetchMore": "さらに読み込む",
-        "linearHasWorktreeLoadFailed": "Orca ワークスペースにリンクされた Linear Issue を読み込めませんでした。",
-        "linearHasWorktreePartialLoadFailed": "Orca ワークスペースにリンクされた一部の Linear Issue を読み込めませんでした。更新してもう一度お試しください。",
-        "linearHasWorktreeSearchPlaceholder": "Orca ワークスペースにリンクされた Issue を絞り込み…",
-        "linearModeHasWorktree": "ワークスペースあり",
-        "linearModeHasWorktreeTooltip": "Orca ワークスペースにリンクされた Linear チケット",
-        "linearEmptyHasWorktree": "Orca ワークスペースにリンクされた Linear チケットはまだありません。Linear の Issue から作業を開始すると、ここに表示されます。",
-        "linearOpenAttachedWorkspace": "{{value0}} にリンクされたワークスペースを開く",
-        "linearWorktreesColumn": "ワークスペース",
-        "jiraSortAscending": "昇順",
-        "jiraSortDescending": "降順",
-        "jiraSortBy": "並べ替え",
-        "jiraToggleSortDirection": "{{value0}}に並べ替え",
         "75a38d7df8": "GitHub のデータを一時的に取得できません。API の停止、レート制限、または到達不能が考えられます。しばらくしてから、もう一度お試しください。",
         "noGithubSourceDetected": "GitHub のソースが見つかりませんでした:",
         "noGithubSourceDetectedHint": "GitHub のリモートが設定されていないか、ソースを解決できなかった可能性があります。",
-        "jiraLinkSourceUnavailable": "この Jira Issue をリンクできませんでした。Jira に再接続するか該当するサイトを選択してから、もう一度お試しください。",
         "loadPageUnreachable": "ページ {{value0}} は GitHub 検索が返せる範囲を超えています。",
         "loadPageFailed": "GitHub からページ {{value0}} を読み込めませんでした。",
         "loadPageNoMoreResults": "ページ {{value0}} にはこれ以上結果がありません。",
-        "jiraColumnsPicker": "列",
-        "jiraColumnParent": "親",
-        "jiraColumnSprint": "スプリント",
-        "jiraColumnStoryPoints": "ポイント",
-        "jiraColumnOriginalEstimate": "見積もり",
-        "jiraColumnRemainingEstimate": "残り",
-        "jiraBoardEmptyColumn": "Issue はありません",
         "backToPullRequests": "PR",
         "backToGitHubList": "GitHub の一覧",
         "noGitHubRepositoryContext": "この Issue の GitHub リポジトリのコンテキストはありません。",
@@ -3160,20 +2843,7 @@
         "gitlabViewTodos": "自分の ToDo",
         "startWorkspaceFromMr": "MR {{number}} からワークスペースを開始",
         "startWorkspaceFromIssue": "Issue {{number}} からワークスペースを開始",
-        "shownCount_other": "{{count}} 件表示",
-        "linearProjectPlaceholder": "プロジェクト",
-        "labelCount_other": "{{count}} 個のラベル",
-        "memberCount_other": "{{count}} 人のメンバー",
-        "groupUnassigned": "未割り当て",
-        "linearProjectContext": "プロジェクト: {{name}}",
-        "linearViewContext": "ビュー: {{name}}",
-        "changedFileCount_other": "{{count}} ファイル",
-        "resumeRestoration": {
-          "linearProjectNotFound": "保存された Linear プロジェクトが見つかりませんでした。",
-          "linearProjectRestoreFailed": "保存された Linear プロジェクトを復元できませんでした。",
-          "linearViewNotFound": "保存された Linear ビューが見つかりませんでした。",
-          "linearViewRestoreFailed": "保存された Linear ビューを復元できませんでした。"
-        }
+        "changedFileCount_other": "{{count}} ファイル"
       },
       "Terminal": {
         "73768427cf": "閉じる",
@@ -3628,89 +3298,6 @@
         "IssueSourceIndicator": {
           "issueFromRepo": "<repo/> の Issue",
           "issuesFromRepo": "<repo/> の Issue"
-        }
-      },
-      "linear": {
-        "api": {
-          "key": {
-            "dialog": {
-              "834a52c084": "確認中…",
-              "f8f704a019": "キャンセル",
-              "e603ee9156": "ワークスペースAPIの設定",
-              "dc7ccb0f7c": "個人用 API キー",
-              "e3100b36b9": "メンバー API キーがブロックされている場合は、ワークスペース管理者にワークスペース API 設定から許可するよう依頼してください。",
-              "d56d3629f4": "Orca がそのワークスペース内でアカウントがアクセスできるすべてのチームを表示する必要がある場合は、フルアクセスを優先します。制限付きキーは許可されたチームのみを公開し、プライベートチームはキー所有者にアクセス権を必要とします。",
-              "af52a6227f": "[アカウント] > [セキュリティとアクセス] から個人 API キーを作成します。",
-              "edec49dfae": "lin_api_...",
-              "7d498f653c": "個人用APIキー",
-              "c9889a09f8": "キーを作成する前に、[Linear] を使用して目的のワークスペースを選択します。"
-            }
-          }
-        },
-        "project": {
-          "view": {
-            "surfaces": {
-              "8bbecb2510": "なし",
-              "e1fa97d21d": "プロジェクトを選択してその概要を表示します。",
-              "1748d3b9af": "ラベル",
-              "65bda65159": "メンバー",
-              "c5f79616c3": "チーム",
-              "25a2196732": "ターゲット",
-              "3fb6473111": "開始",
-              "111bef9aa8": "リード",
-              "3be47aed6f": "優先度",
-              "f5ef24cf46": "健全性",
-              "9ddb58edbd": "状態",
-              "0a6a5a7dd6": "最新のアップデート",
-              "c8db98b73b": "リソース",
-              "bb1405eff8": "マイルストーン",
-              "5d99315fb8": "企画",
-              "563501f191": "進捗",
-              "bb5664d456": "プロジェクトの説明はありません。",
-              "7b147907dc": "Linear",
-              "a9785c7158": "更新",
-              "ee3d2caabd": "Issue",
-              "5f79bc76b0": "プロジェクトに戻る",
-              "aac9a4afc6": "Linear で開く",
-              "7616c986c6": "{{value0}} Issue を開く",
-              "openInLinear": "Linear で {{value0}} を開く",
-              "93e1f6bfca": "読み込み中",
-              "linearLoginUnreadable": "保存された Linear のログイン情報を読み取れません。設定で再接続してください。",
-              "f2cc1e0ff6": "Linear / プロジェクト",
-              "906b5e4cb8": "Linear / プロジェクト / {{value0}}",
-              "85607ff793": "プロジェクト",
-              "20b9d09b7d": "不明",
-              "f059181bd9": "プライベート",
-              "27d91cb1a6": "共有",
-              "9f0f51fd9e": "Linear でビューを作成または保存し、更新します。",
-              "f4c79cff5f": "以下のワークスペースエラーを確認し、更新してください。",
-              "ef90b21366": "ビューが見つかりませんでした",
-              "c0a50f96a4": "ビューをロードできません",
-              "30402d2c6e": "検索または更新してみてください。",
-              "a2f31c4cd6": "Linear プロジェクトが見つかりません",
-              "c9b6e9f90d": "Linear プロジェクトをロードできません",
-              "scopedIssueCount_other": "対象範囲内の Issue {{count}} 件",
-              "backlog": "バックログ"
-            }
-          }
-        },
-        "scope": {
-          "selector": {
-            "91c8871dad": "チームアクセスを追加",
-            "7783361266": "全チーム",
-            "e1ae6bebb0": "チーム",
-            "a14ce4df2b": "すべてのワークスペース",
-            "05baa5ae90": "ワークスペース",
-            "89f6580dbf": "チームを検索…",
-            "b3488fad3c": "チームはフェッチされませんでした。アクセスは、キーのスコープ、プライベートチームのメンバーシップ、アーカイブされたチーム、権限、またはフェッチの失敗によって異なります。",
-            "405b33c378": "検索に一致する取得チームはありません。",
-            "teamCount_other": "{{count}} チーム"
-          }
-        },
-        "priority": {
-          "icon": {
-            "priorityValue": "優先度: {{label}}"
-          }
         }
       },
       "notification": {
@@ -6226,8 +5813,6 @@
           "c86d83b5c3": "新機能",
           "1b5c41caee": "Orca モバイル",
           "f323383e9a": "自動化",
-          "e7ad3c540d": "Jira タスクを開く",
-          "c39ab10000": "Linear タスクを開く",
           "196c1b5362": "GitLab タスクを開く",
           "0ccba862b8": "GitHub タスクを開く",
           "fee535205b": "タスク",
@@ -6308,12 +5893,8 @@
           "b64d8bcca0": "ポート",
           "26c71e536c": "ノート",
           "b8dcc6f321": "PR/MR リンク",
-          "ca4d3c522e": "Linear Issue",
-          "jiraIssue": "Jira Issue",
           "91dfc653e8": "GitHub チケット",
           "bdd23b4e07": "GitHub Issue",
-          "44713a5d04": "Linear Issue",
-          "jiraIssues": "Jira Issue",
           "host": "ホスト",
           "cc17bd443b": "詳細",
           "0f9b959b31": "PR",
@@ -6362,9 +5943,7 @@
           "8ce44af9a8": "{{value0}} の名前を変更",
           "395e541d5d": "ステータス",
           "34f03eb0de": "ボード設定",
-          "26cbc92150": "ワークスペースボードの設定",
-          "87d24a0c2f": "ボードと Issue のステータスを同期",
-          "4c2eaa78cc": "リンク済みワークスペースを移動すると、一致するワークフロー状態がある場合に Linear Issue のステータスが更新されます。"
+          "26cbc92150": "ワークスペースボードの設定"
         },
         "WorkspaceKanbanStatusLane": {
           "8ad104642b": "空の",
@@ -6416,7 +5995,6 @@
           "2c67730e07": "Orca で開く",
           "807b13b9ec": "Issue を編集する",
           "3ea2702e62": "リンク済み {{value0}} #{{value1}}",
-          "b105fd3057": "リンク Linear {{value0}}",
           "3f2649eeb8": "リンクされた Issue #{{value0}}",
           "fe075cb851": "ワークスペースのメモ",
           "automationHeader": "オートメーション",
@@ -6437,7 +6015,6 @@
           "cliCreatedFromShell": "`orca worktree create` で作成",
           "cliStartupAgent": "{{value0}} で開始",
           "cliCreated": "Orca CLI が作成",
-          "linkedJira": "リンク済み Jira {{value0}}",
           "openInOrcaBrowser": "Orca ブラウザで開く"
         },
         "WorktreeCardMetadataStatusBadges": {
@@ -6445,7 +6022,6 @@
           "2931b42b09": "状態: ドラフト {{value0}}",
           "e888362def": "状態: クローズ",
           "f394b3e86e": "状態: マージ済み",
-          "af2b07bda5": "状態: {{value0}}",
           "checksStatus": "チェック: {{status}}"
         },
         "WorktreeCardPorts": {
@@ -6858,31 +6434,6 @@
             }
           }
         },
-        "LinearAgentSkillSetupPrompt": {
-          "modalTitle": "Linear チケットアクセスを有効にする",
-          "modalPrompt": "Agent が添付された Linear チケットを読み書きできるようにします。",
-          "dontShowAgain": "今後表示しない",
-          "missingSkill": "Linear Agent スキルがありません。",
-          "title": "Linear Agent スキルを設定",
-          "remoteCopy": "これはホスト側の設定をインストールします。リモート Agent 環境では別途設定が必要な場合があります。",
-          "hostCopy": "リンクされた Linear 作業からのホスト Agent 引き継ぎ用にインストールします。",
-          "dismiss": "Linear Agent スキル設定を閉じる",
-          "setup": "セットアップ",
-          "recheck": "再確認",
-          "successTitle": "Linear チケットアクセスの準備ができました",
-          "successDescription": "Agent はこのワークスペースからリンクされた Linear チケットを読み取り、更新できるようになりました。",
-          "successDescriptionWsl": "WSL Agent はこのワークスペースからリンクされた Linear チケットを使用できるようになりました。",
-          "successDescriptionRemote": "ホスト Agent はリンクされた Linear チケットを使用できるようになりました。リモート Agent 環境ではまだ独自の設定が必要な場合があります。",
-          "successStatus": "Linear チケットアクセス準備完了",
-          "done": "完了",
-          "wslCopy": "リンクされた Linear 作業からの WSL Agent 引き継ぎ用にインストールします。",
-          "wslLabel": "WSL のデフォルト",
-          "toastMissingSkill": "Linear スキルがありません",
-          "toastInstallSkillDescription": "Linear スキルをインストールして、Agent が Orca CLI を通じて Linear タスクを読み書きできるようにします。",
-          "toastRemoteDescription": "{{value0}} リモート Agent 環境では独自の設定が必要な場合があります。",
-          "toastWslDescription": "{{value0}} この設定は選択した WSL Agent ランタイムで実行されます。",
-          "modalInstallDescription": "Agent 用に Linear スキルをインストールします。"
-        },
         "FolderWorkspaceComposerDialog": {
           "title": "フォルダーワークスペースを作成",
           "create": "ワークスペースを作成"
@@ -6945,20 +6496,6 @@
           "3c4d5e6f7a": "ホストを管理…",
           "6e7f8a9b0c": "ホストを削除…",
           "repair": "Re-pair…"
-        },
-        "WorkspaceKanbanDrawer": {
-          "1975a4e480": "タスクステータスの同期に失敗しました",
-          "e02b0d92ff": "タスクステータスの同期をスキップしました",
-          "c1d2e3f4a5": "Linear Issue {{value0}} を読み取れませんでした。",
-          "d2e3f4a5b6": "{{value0}} に一致する Linear ワークフロー状態がありません。",
-          "e3f4a5b6c7": "{{value0}} に一致する Linear ワークフロー状態が複数あります。",
-          "f4a5b6c7d8": "Linear Issue {{value0}} を更新できませんでした。",
-          "a5b6c7d8e9": "Linear Issue {{value0}} を同期できませんでした。",
-          "b6c7d8e9f0": "タスクステータスの同期を完了できませんでした。",
-          "f0a1b2c3d4": "Linear の課題 {{value0}} をスキップしました: このワークスペースは複数のホストにあります。",
-          "c7d8e9f0a1": "{{value0}} 件更新",
-          "d8e9f0a1b2": "{{value0}} 件スキップ",
-          "e9f0a1b2c3": "{{value0}} 件失敗"
         },
         "WorktreeParentPickerPopover": {
           "failedSetParent": "親ワークツリーを設定できませんでした",
@@ -7246,9 +6783,7 @@
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Issue の詳細を表示できません",
-          "linearIssueUnavailable": "Linear Issue の詳細を表示できません",
-          "loadingIssue": "Issue を読み込み中…",
-          "loadingLinearIssue": "Linear Issue を読み込み中…"
+          "loadingIssue": "Issue を読み込み中…"
         },
         "useWorktreeCardWorkspaceActions": {
           "markRead": "既読にする",
@@ -8188,14 +7723,10 @@
           "compareBaseRepositoryDefault": "リポジトリ既定",
           "compareBaseBranchUpstream": "ブランチの upstream",
           "refreshLocalBaseDescription": "ワークスペースを作成すると、Orca はリモートのベースを更新し、<mainBranch>main</mainBranch> や <masterBranch>master</masterBranch> など、対応するローカルブランチを安全に fast-forward します。これにより、<diffCommand>git diff main...HEAD</diffCommand> などのコマンドが古い履歴と比較されるのを防ぎます。対象のブランチにコミットしていない変更やローカルのみのコミットがある場合、Orca は更新をスキップします。",
-          "jiraIssueKeyCasingDescription": "Orca が新規の Jira 連携ワークスペースに提案するワークスペース名とブランチ名で、Jira Issue キーを大文字と小文字のどちらで表記するかを指定します。たとえば proj-123-fix-login ではなく PROJ-123-fix-login のようになります。既存のワークスペースと入力した名前は変更されません。",
-          "jiraIssueKeyCasingLowercase": "小文字",
-          "jiraIssueKeyCasingPreserve": "大文字のキー",
           "d12c81a103": "Git のユーザー名",
           "53a0daed73": "ソース管理のグループ順序",
           "7826f35f63": "ブランチプレフィックス",
           "f2765fbbf6": "GitLab API の予算",
-          "8cdbaf4b03": "Jira キーの大文字/小文字",
           "fdbcd676b0": "GitHub API の予算",
           "074f7aa0d6": "既定の比較ベース"
         },
@@ -8209,8 +7740,6 @@
           "dc26974909": "中クリックして「選択範囲から貼り付け」"
         },
         "IntegrationsPane": {
-          "3ba07f933b": "Orca がタスクの閲覧や、コンテキストを引き継いだワークスペースの作成に使える Issue トラッカーを接続します。",
-          "70e885705b": "タスクプロバイダー",
           "1683acbac4": "Orca が PR、MR、チェック、レビュー状況に使えるソースホストを接続します。",
           "298c65ecac": "レビュープロバイダー"
         },
@@ -8924,8 +8453,6 @@
           "23c6874fdf": "AI 機能",
           "65358016ea": "破棄",
           "devDescription": "UI の状態を確認するための開発者専用ツール。",
-          "linearTitle": "Linear",
-          "linearDescription": "Orca での Linear の仕組み、セットアップチェックリスト、Agent スキル、プロンプト例。",
           "tasksDescription": "プロバイダーを接続し、Linear スキルをインストールして、タスクに表示する項目を選択します。",
           "remoteServersDescription": "別のマシンで Orca を実行し、ここから作業します。",
           "noSettingsFoundForQuery": "検索条件に一致する設定が見つかりませんでした:「{{value0}}」",
@@ -9153,8 +8680,6 @@
           "92ea40234c": "変更を保存"
         },
         "TasksPane": {
-          "6b23a34f6d": "Jira",
-          "09ae2d7c51": "Linear",
           "7c5d7fdc20": "GitLab",
           "e14063e727": "GitHub",
           "connectProviderTitle": "{{provider}} に接続",
@@ -9163,14 +8688,8 @@
           "retryConnection": "再試行",
           "openIntegrations": "連携",
           "connectInIntegrations": "連携で設定",
-          "connectJiraTitle": "Jira に接続",
-          "connectJiraDescription": "API トークンまたは PAT を使って Jira Cloud サイトまたはセルフホスト環境を追加します。",
-          "manageJira": "キーを管理",
-          "addJira": "Jira アクセスを追加",
           "githubDescription": "GitHub の Issue を参照し、そこからワークスペースを開始します。",
           "gitlabDescription": "GitLab の Issue を参照し、そこからワークスペースを開始します。",
-          "linearDescription": "Linear に接続し、Agent スキルをインストールして、タスクに表示します。",
-          "jiraDescription": "Jira Cloud またはセルフホスト版 Jira に接続し、タスクに表示します。",
           "setupTitle": "タスク管理のセットアップ",
           "setupDescription": "各プロバイダーの接続と表示設定を 1 か所で完了できます。Linear では、Agent が課題を読み書きするためのスキルも必要です。少なくとも 1 つのプロバイダーを表示する必要があります。",
           "incompleteBannerTitle": "表示中の一部のプロバイダーは設定が必要です",
@@ -9178,8 +8697,6 @@
           "providersDescription": "各カードで接続、タスクへの表示、Linear の場合はスキル設定を進められます。",
           "integrationsHint": "すべてのプロバイダーの認証情報は次の場所でも管理できます：",
           "integrationsLink": "連携",
-          "skillHint": "。Linear の接続後、使用例は設定 → Linear で確認できます。",
-          "incompleteBannerBodyWithLinear": "使用しないプロバイダーを非表示にするか、カードを展開して手順を完了してください。Linear では API アクセス、Agent スキル、タスクへの表示が必要です。",
           "30255b39dc": "タスクプロバイダー"
         },
         "TerminalAppearanceSection": {
@@ -9689,7 +9206,6 @@
             "58f4e22fa2": "オートメーション",
             "b186f3cefb": "自動化",
             "ae13a0d340": "左側のサイドバーの上部に [オートメーション] ボタンを表示します。",
-            "6b846424cc": "Linear",
             "2ee4810f38": "GitHub",
             "0d5a74b606": "タスク",
             "9a248333c7": "左側のサイドバーの上部に「タスク」ボタンを表示します。",
@@ -10397,16 +9913,10 @@
             "repositoryDefault": "リポジトリ既定",
             "branchUpstream": "ブランチ upstream",
             "diffBase": "デフベース",
-            "jiraIssueKeyCasingDescription": "Orca が新規の Jira 連携ワークスペースに提案するワークスペース名とブランチ名で、Jira Issue キーを大文字と小文字のどちらで表記するかを指定します。たとえば proj-123-fix-login ではなく PROJ-123-fix-login のようになります。既存のワークスペースと入力した名前は変更されません。",
-            "jira": "Jira",
-            "issueKey": "Issue キー",
-            "uppercase": "大文字",
-            "lowercase": "小文字",
             "85983bb4f9": "ソース管理のグループ順序",
             "1ad8060ddc": "既定の比較ベース",
             "b7562365cd": "GitLab API の予算",
             "410e821889": "ローカル main を最新の状態に保つ",
-            "f760fc929e": "Jira キーの大文字/小文字",
             "52d52b099d": "GitHub API の予算",
             "25eac7e904": "ブランチプレフィックス"
           }
@@ -10432,15 +9942,9 @@
           "search": {
             "a626990bd2": "切断する",
             "3c3d3d8ffa": "接続",
-            "faa0b5a0d9": "APIキー",
             "c450244ad7": "連携",
-            "7319e3015b": "Linear",
-            "16a486a49d": "Linear に接続して Issue を参照し、リンクします。",
             "20540996ef": "認証情報",
             "2ec2bd328c": "API トークン",
-            "7345b7c3e6": "アトラシアン",
-            "e1263dd748": "Jira",
-            "76f6af7c57": "Jira Cloud に接続するか、Jira API トークンの認証情報を更新します。",
             "8c568d761c": "PR",
             "33180e8c10": "セルフホスト",
             "129fc59aa8": "Gitea",
@@ -10460,22 +9964,11 @@
             "7166b9090c": "gh CLI を介した GitHub 認証。",
             "760e2446e0": "保存された API トークンまたは環境変数を使用した Bitbucket クラウド認証。",
             "af5ae87847": "アクセストークン",
-            "d8906d60a9": "Jira 連携",
             "9e238582e8": "Bitbucket 連携",
             "a17a94d0b0": "GitHub 連携",
             "86a08aa60c": "Gitea 連携",
             "cd74b2f587": "GitLab 連携",
-            "d905b3ecee": "Linear 連携",
             "b3efe7ab71": "Azure DevOps 連携"
-          }
-        },
-        "jira": {
-          "integration": {
-            "card": {
-              "statusConnected": "接続済み",
-              "statusNotConnected": "接続されていません",
-              "jiraTokenName": "Jira API トークン"
-            }
           }
         },
         "machine": {
@@ -10949,9 +10442,6 @@
           "search": {
             "58cda6f9c0": "非表示",
             "44083ae418": "ディスプレイ",
-            "604d8e4089": "アトラシアン",
-            "5430396e11": "Jira",
-            "412ec3c702": "Linear",
             "11f001cdd4": "gitlab",
             "c10ac2125e": "GitHub",
             "3d81c26d78": "ソース",
@@ -10960,7 +10450,6 @@
             "providersDescription": "タスクプロバイダーを接続し、Linear Agent スキルをインストールして、タスクに表示する項目を選択します。",
             "setup": "セットアップ",
             "apiKey": "APIキー",
-            "skill": "スキル",
             "connect": "接続",
             "12d2fdff3c": "タスクプロバイダー"
           }
@@ -11416,42 +10905,6 @@
             }
           }
         },
-        "task": {
-          "tracker": {
-            "integration": {
-              "cards": {
-                "c90f2ef419": "再確認",
-                "dd3529015d": "{{value0}} の接続を解除",
-                "8b2408a8e5": "このランタイムで Jira に接続しています。接続済みサイトの一覧が古い場合は、再確認してください。",
-                "8c20e76308": "接続済みの Jira サイトごとに、アクティブなランタイムがトークンを 1 つ保存します。",
-                "c24e56c532": "テスト",
-                "3e7c10d286": "テスト中…",
-                "a2c0015fb8": "確認済み",
-                "e2ff968276": "Jira に接続",
-                "60996beda6": "Jira サイトを追加",
-                "7ca5ffffdb": "Jira Cloud の Issue を閲覧・作成し、そこから作業を開始します。",
-                "a1093a06c7": "セットアップ操作を表示する前に、Jira へのアクセスを確認しています。",
-                "cef18762a2": "Linear の設定で発行した個人用 API キーでアクセスを追加します。フルアクセスキーでは、キーの所有者が参照できるすべてのチームが見えます。",
-                "6224fe9d34": "接続された各 Linear ワークスペースには、アクティブなランタイムが保存したキーが 1 つあります。フルアクセスキーはキー所有者がアクセスできるすべてのチームを対象にできます。制限付きキーはいつでも置き換えられます。",
-                "1a12e33fe5": "Linear アクセスを追加",
-                "622c224082": "ワークスペースへのアクセスを追加",
-                "eae4a9f16b": "Linear アクセスを追加して、Issue を閲覧およびリンクします。",
-                "fe9231215b": "セットアップ操作を表示する前に Linear アクセスを確認中。",
-                "disconnect_all": "切断",
-                "account_scope_prefix": "アカウントスコープ",
-                "2d60ec7921": "APIトークンを使用して Jira Cloudサイトに接続するか、パーソナルアクセストークンまたはユーザー名とパスワードを使用してセルフホスト Jira に接続します。認証情報は選択されたリモートランタイムに送信され、ランタイムがサポートする暗号化で保存されます。",
-                "977e360b71": "APIトークンを使用して Jira Cloudサイトに接続するか、パーソナルアクセストークンまたはユーザー名とパスワードを使用してセルフホスト Jira に接続します。認証情報はローカルに保存され、ローカルランタイムストレージがサポートする場合は暗号化されます。",
-                "statusConnected": "接続済み",
-                "statusNotConnected": "接続されていません",
-                "linearTokenName": "Linear API トークン",
-                "connectedSiteSingular": "{{count}} 件のサイトに接続済み",
-                "connectedSitePlural": "{{count}} 件のサイトに接続済み",
-                "connectedWorkspaceSingular": "{{count}} 件のワークスペースに接続済み",
-                "connectedWorkspacePlural": "{{count}} 件のワークスペースに接続済み"
-              }
-            }
-          }
-        },
         "token": {
           "source": {
             "control": {
@@ -11788,35 +11241,6 @@
           "tooltipTitle": "リポジトリのオーバーライド",
           "surface": "チャットまたは CLI"
         },
-        "linear": {
-          "agent": {
-            "skill": {
-              "install": {
-                "cta": {
-                  "skillLabel": "Agent スキル：",
-                  "checking": "確認中…",
-                  "installed": "インストール済み",
-                  "notInstalled": "未インストール",
-                  "recheck": "再確認",
-                  "description": "Agent が Linear の課題を読み書きできるようにします。接続、スキル、表示設定を含むガイドは、設定 → タスクソースにあります。",
-                  "copyFailed": "コマンドのコピーに失敗しました。",
-                  "copyCommand": "コマンドをコピー",
-                  "installedDescription": "Agent スキルがインストールされました。更新するには以下を実行してください：",
-                  "copiedCommand": "コマンドをコピーしました。"
-                }
-              },
-              "search": {
-                "title": "Linear",
-                "description": "Linear スキルの状態、使用例、タスクソース設定へのリンク。",
-                "linear": "Linear",
-                "tickets": "チケット",
-                "issues": "Issue",
-                "skill": "スキル",
-                "orcaLinear": "orca-linear"
-              }
-            }
-          }
-        },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
           "f6e5d4c3b2": "Grok CLI サインインから週次クレジット使用量を表示します (セッションファイル ~/.grok/auth.json)。",
@@ -11886,15 +11310,6 @@
           "copyExampleAria": "{{value0}} プロンプトの例をコピーします",
           "done": "完了",
           "copyPrompt": "プロンプトをコピー"
-        },
-        "LinearAgentSkillPane": {
-          "title": "Linear",
-          "description": "Orca で Linear の Issue を参照し、リンク済みワークスペースを開始して、/orca-linear で Agent から更新できます。",
-          "skillTitle": "Linear スキル",
-          "howToUse": "プロンプト例",
-          "howToUseDescription": "カードをクリックするとプロンプトをコピーできます。スキルのインストール後、Linear にリンクしたワークツリーで使用してください。",
-          "manageConnectionHint": "接続済みの Linear ワークスペースと API キーは次の場所で確認できます：",
-          "manageConnectionLink": "連携"
         },
         "MobileRelayBetaNotice": {
           "notice": "Orca Relay はベータ版です。"
@@ -12225,56 +11640,14 @@
             "aliases": "プラグイン 拡張機能 MOD plugins mods extensions"
           }
         },
-        "LinearAgentSkillGuide": {
-          "setupConnectTitle": "1. Linear に接続",
-          "setupConnectBody": "Orca が Issue を一覧表示し、リンク済みワークスペースを開くための個人 API キー。",
-          "manageKeys": "キーを管理",
-          "addAccess": "アクセスを追加",
-          "setupSkillTitle": "2. Agent スキルをインストール",
-          "setupSkillBody": "Agent が /orca-linear で課題の参照、更新、トリアージ、プル／MR の添付を行えるようにします。",
-          "setupVisibleTitle": "3. タスクに Linear を表示",
-          "setupVisibleBody": "Linear をタスクのソース選択とサイドバーのショートカットに表示します。",
-          "setupTitle": "セットアップチェックリスト",
-          "setupBody": "タスクと Agent の一連の流れには 3 つの手順が必要です。初回設定はタスクソースでも行えます。",
-          "setupReady": "設定完了",
-          "setupProgress": "{{total}} 件中 {{done}} 件が完了",
-          "notesTitle": "知っておくと便利",
-          "notesIntro": "Linear の接続とスキルのインストール後に役立つポイントです。",
-          "noteLinkedTitle": "Linear の Issue から開始",
-          "noteLinkedBody": "チケット操作は、タスクから作成したワークツリーで最も効果的です。Issue がコンテキストとしてリンクされたままになります。",
-          "noteSlashTitle": "/orca-linear を指定",
-          "noteSlashBody": "チャットで /orca-linear を使うか自然言語で依頼すると、そのターンで Agent がスキルを読み込みます。",
-          "noteKeysTitle": "キーは実行環境ごとに保存",
-          "noteKeysBody": "API キーとワークスペースはアクティブな実行環境に保存されます。",
-          "noteVisibilityTitle": "非表示にしても接続は維持",
-          "noteVisibilityBody": "タスクソースで Linear を非表示にしても、選択肢から外れるだけで、キーやスキルは削除されません。",
-          "setupChecking": "確認中…",
-          "setupUnverified": "確認できません",
-          "c5cd02806b": "タスクソース"
-        },
-        "TaskSourceLinearSetup": {
-          "connectTitle": "Linear に接続",
-          "connectDescription": "Orca が Issue を参照し、そのコンテキストでワークスペースを開けるように個人 API キーを追加します。",
-          "manageAccess": "キーを管理",
-          "addAccess": "Linear アクセスを追加",
-          "connectedHint": "ワークスペースとキーはアクティブな実行環境に保存されます。アクセスはいつでも追加できます。",
-          "recheck": "接続を再確認",
-          "skillTitle": "Linear Agent スキルをインストール",
-          "skillDescription": "Agent が /orca-linear で課題の参照、更新の投稿、状態変更、プル／MR の添付を行えるようにします。",
-          "skillBlocked": "先に Linear に接続してから、Agent 用スキルをインストールしてください。",
-          "skillPanelTitle": "Linear スキル",
-          "showDescription": "Linear をタスクのソース選択とサイドバーのショートカットに表示します。"
-        },
         "TaskSourceProviderCard": {
           "statusChecking": "確認中…",
           "statusReady": "準備完了",
           "statusConnectRequired": "接続が必要",
-          "statusSkillRequired": "スキルが必要",
           "statusUnavailable": "ステータスを取得できません",
           "statusIncomplete": "設定が必要",
           "collapseSetup": "{{provider}} のセットアップ手順を折りたたむ",
           "expandSetup": "{{provider}} のセットアップ手順を表示",
-          "statusUnverified": "確認できません",
           "d2d9e9707b": "タスクで非表示"
         },
         "TaskSourceShowInTasksStep": {
@@ -15198,10 +14571,7 @@
           "277f30eb34": "Linear、GitLab、Bitbucket、Azure DevOps、Gitea、Jira は [設定] > [連携] にあります。",
           "3a3e360289": "その他のタスクソース",
           "80e3ce0bc9": "再確認",
-          "04ef416712": "Linear アクセスを追加",
-          "dd9c186a8b": "ワークスペースへのアクセスを追加",
           "c91a5782f1": "接続済み",
-          "27743304b1": "Linear",
           "af69f42372": "Enter を押して GitHub CLI 認証を実行します。ブラウザまたはデバイスのフローが完了したら、GitHub を再確認します。",
           "f9d2e12d17": "GitHub サインインコマンド",
           "6d469169f2": "GitHub のセットアップ",
@@ -15211,11 +14581,8 @@
           "8405043962": "サインインが必要です",
           "5c115cb713": "CLI がインストールされていません",
           "217beb0658": "GitHub",
-          "4983ae7433": "Personal API キーを使用して Linear アクセスを追加します。フルアクセスキーは、キーの所有者がアクセスできるすべてのチームを表示できます。",
           "d6e5dba05a": "サインイン",
-          "0b4a7d23ab": "サインインする",
-          "linearWorkspacesLinkedSingular": "{{count}} 個のワークスペースがリンクされました。いつでも別のワークスペースを追加したり、制限付きキーを置き換えたりできます。",
-          "linearWorkspacesLinkedPlural": "{{count}} 個のワークスペースがリンクされました。いつでも別のワークスペースを追加したり、制限付きキーを置き換えたりできます。"
+          "0b4a7d23ab": "サインインする"
         },
         "NotificationStep": {
           "3bede04483": "テスト通知を送信する",
@@ -15345,7 +14712,6 @@
             "6f07a18604": "名前",
             "2e4c7c95fe": "ブランチ",
             "2cfc6be192": "GitLab",
-            "7a47af0565": "Linear",
             "0a180280bd": "GitHub",
             "b3c60c2b7c": "スマート",
             "26824f60dd": "全て",
@@ -15353,37 +14719,17 @@
             "2319d87718": "マージ済み",
             "622864b52a": "オープン",
             "fda67f0b61": "現在のプロジェクト",
-            "3e8bb1176a": "設定で Linear を接続して Issue を検索します。",
             "switchTaskSourceTitle": "タスクソースを切り替えますか？",
             "currentTaskSource": "現在のタスクソース",
-            "placeholderNameOrLinearUrl": "名前、Linear URL、または Jira URL を入力",
             "placeholderWorkspaceName": "ワークスペース名を入力",
-            "placeholderSmartWithBranchGitLabLinear": "名前、#1234、ブランチ、GitHub/GitLab、Linear、または Jira URL を入力",
-            "placeholderSmartGitLabLinear": "名前、#1234、GitHub/GitLab、Linear、または Jira URL を入力",
             "placeholderSmartWithBranchGitLab": "名前、#1234、ブランチ、GitHub、GitLab、または Jira URL を入力",
             "placeholderSmartGitLab": "名前、#1234、GitHub、GitLab、または Jira URL を入力",
             "unavailable": "利用不可",
             "searchGitHub": "GitHub PR と Issue を検索",
             "searchGitLab": "GitLab MR と Issue を検索",
             "searchBranches": "ブランチを検索",
-            "searchLinear": "Linear Issue を検索",
             "workspaceName": "ワークスペース名",
-            "loadingJira": "Jira Issue を読み込み中…",
-            "jiraDisconnected": "この Issue をリンクするには、設定で Jira に接続してください",
-            "jiraSiteNotConnected": "この Jira サイトは接続されていません",
-            "jiraRuntimeUpdate": "Jira をリンクするには、リモートランタイムを更新してください",
-            "jiraReadFailed": "この Jira Issue を読み込めませんでした",
-            "chooseJiraAccount": "Jira アカウントを選択",
-            "jiraLoaded": "Jira Issue を読み込みました",
-            "openSettings": "設定",
-            "retryJira": "再試行",
-            "searchJira": "Jira Issue を検索するか、Issue URL を貼り付け",
-            "jiraMode": "Jira",
-            "jiraSelectBindFailed": "この Jira Issue をリンクできませんでした。該当するサイトを選択するか Jira に再接続してから、もう一度お試しください。",
             "emoji": "絵文字",
-            "loadingLinearIssue": "Linear Issue を読み込み中…",
-            "linearLoginUnreadableTitle": "Linear を再接続",
-            "linearLoginUnreadableBody": "保存された Linear のログイン情報を読み取れません。設定で再接続してください。",
             "keepRepo": "{{name}} を維持",
             "switchToRepo": "{{name}} に切り替え",
             "crossRepoDifferentTaskSource": "GitHub URL は、選択したタスクソースとは異なる {{repo}} を指しています。",
@@ -15426,9 +14772,7 @@
                   "42997fb707": "入力を始めると、名前を作成したりソースを検索したりできます。",
                   "b2bc38e7d7": "入力を始めると GitHub の PR と Issue を検索できます。",
                   "b1418294ea": "入力を始めると GitLab の MR と Issue を検索できます。",
-                  "80e7791c93": "一致するブランチはありません。",
-                  "b4e65d98a6": "入力を始めると Linear の Issue を検索できます。",
-                  "5ba5d3e516": "入力を始めると Jira の Issue を検索できます。Issue の URL を貼り付けることもできます。"
+                  "80e7791c93": "一致するブランチはありません。"
                 }
               }
             }
@@ -16023,13 +15367,11 @@
             "list_end": ", and ",
             "list_pair": " と ",
             "list_mid": ", ",
-            "code_host_tasks_caption": "コードホストの Issue も、タスクとして利用できます。",
             "review_step_title": "Agent の作業中に PR の状態を確認",
             "review_step_description": "レビュープロバイダーを接続すると、Orca が PR や MR の状態・チェック・レビューを表示できます。",
             "task_step_title": "Orca から離れずに、タスクから Agent を開始",
             "reviewConnectedSummary": "レビュー状況の確認用に <provider>{{provider}}</provider> と接続済み",
-            "tasksConnectedSummary": "タスク用に <sources/> と接続済み",
-            "codeHostTasksSummary": "<provider>{{provider}}</provider> の Issue をタスクとして利用可能 · チームが Linear や Jira で作業を計画している場合は追加してください"
+            "tasksConnectedSummary": "タスク用に <sources/> と接続済み"
           },
           "connect": {
             "integration": {
@@ -18356,41 +17698,6 @@
           }
         }
       },
-      "jira": {
-        "connect": {
-          "dialog": {
-            "63ce735809": "接続",
-            "4a2ab52781": "確認中…",
-            "79e7aaed39": "キャンセル",
-            "7b3967c12f": "Atlassian API トークン",
-            "3d81bf3ab3": "APIトークン",
-            "e91b9a4073": "you@example.com",
-            "2849ddb295": "Atlassian のメールアドレス",
-            "70fcd360c4": "https://example.atlassian.net",
-            "e176f9d0c5": "Jira Cloud のサイト URL",
-            "d785c42b8b": "Jira Cloud のサイト URL、Atlassian のメールアドレス、API トークンを使って Issue を閲覧します。",
-            "8388bdea2b": "Jira サイトに接続",
-            "2e2b69e48e": "セルフホストの Jira のベース URL と個人用アクセストークンを使って Issue を閲覧します。",
-            "b67e919bd5": "Jira のインスタンス種別",
-            "17787d6e4b": "Atlassian Cloud",
-            "bc7a831773": "セルフホスト",
-            "3489e186d6": "Jira サイトURL",
-            "cbc27fa599": "https://jira.example.com",
-            "730d973bae": "パーソナルアクセストークン",
-            "8b9c7b9e7b": "Jira パーソナルアクセストークン",
-            "ccfb086d3e": "Jira プロファイルのパーソナルアクセストークンでパーソナルアクセストークンを作成してください。",
-            "1d947a07ab": "セルフホストの Jira のベース URL、ユーザー名、パスワードを使って Issue を閲覧します。",
-            "f49708c369": "Jira の認証方式",
-            "84a810dd0e": "ユーザー名とパスワード",
-            "8d1223fa5c": "ユーザー名",
-            "be9eba0a1b": "username",
-            "70035652d7": "パスワード",
-            "c50abbf340": "Jira アカウントのパスワード",
-            "d8737db691": "Jira Server または Data Center のアカウントのユーザー名とパスワードを使用します。",
-            "createTokenInSettings": "<link>Atlassian アカウント設定</link>でトークンを作成してください。"
-          }
-        }
-      },
       "rightSidebar": {
         "FolderWorkspaceWorktreesPanel": {
           "unavailable": "ワークスペースは、フォルダーワークスペースの場合にのみ表示されます。",
@@ -18498,23 +17805,6 @@
               "hostCount": "{{value0}} 台のホスト"
             }
           }
-        },
-        "page": {
-          "hooks": {
-            "use": {
-              "task": {
-                "page": {
-                  "jira": {
-                    "create": {
-                      "dialog": {
-                        "jiraRequiredFieldsLoadFailed": "必要な Jira フィールドをロードできませんでした。"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
         }
       },
       "taskPageEmptyState": {
@@ -18596,30 +17886,6 @@
             }
           }
         }
-      },
-      "linear-issue-attribute-filter-dropdowns": {
-        "removeFilter": "{{value0}} フィルターを解除",
-        "teamRequired": "このワークスペースのステータス、担当者、ラベルを読み込むにはチームを選択してください。",
-        "filters": "フィルター",
-        "allWorkspacesTitle": "ワークスペースを選択",
-        "allWorkspacesBody": "ステータス、担当者、ラベルのフィルターは単一の Linear ワークスペースのIDを使用します。フィルタリングするワークスペースを選択してください。",
-        "clearAll": "すべてのフィルターをクリア",
-        "partialCoverage": "部分的",
-        "partialCoverageTitle": "一部のチームはこのフィルターから除外される可能性があります。詳細については、「フィルター」を開いてください。"
-      },
-      "linear-issue-attribute-filter-sections": {
-        "status": "状態",
-        "priority": "優先度",
-        "assignee": "担当者",
-        "labels": "ラベル",
-        "countSelected": "{{count}}件選択中",
-        "selected": "選択中",
-        "searchPriority": "優先度をフィルター…",
-        "searchStatus": "ステータスをフィルター…",
-        "searchLabels": "ラベルをフィルター…",
-        "searchAssignee": "担当者をフィルター…",
-        "back": "戻る",
-        "partialCoverageMarker": "・ 部分的"
       },
       "browser-pane": {
         "markup": {
@@ -18861,12 +18127,6 @@
         "activitySubagentCount_other": "{{count}} 個のサブ Agent が実行中",
         "activityMonitorCount_other": "{{count}} 件のバックグラウンドタスクを監視中"
       },
-      "linear-issue-attribute-filter-coverage-notice": {
-        "statusPartialTeamCoverage": "{{value0}}/{{value1}} チームステータスをフィルタリングしています。残りのチームからの問題は含まれません。",
-        "labelsPartialTeamCoverage": "{{value1}} チームラベルの {{value0}} をフィルタリングします。残りのチームからの問題は含まれません。",
-        "statusAtIdLimit": "これで保持できる最大のフィルタリング: {{value0}} チームステータス。過去に選択されて除外された行。",
-        "labelsAtIdLimit": "これで保持できる最大のフィルタリング: {{value0}} チームラベル。過去に選択された行のうち、除外された行。"
-      },
       "WorktreeBaseFallbackDialog": {
         "title": "ローカル拠点から作るワークスペース",
         "description": "リモート追跡参照「{{value0}}」が利用できないため、Orca は代わりにローカルの「{{value1}}」を使用しました。このワークスペースには、最新のリモート変更が含まれていない可能性があります。",
@@ -19050,23 +18310,6 @@
         "resumed": "再起動後に自動で再開しました。",
         "changeInSettings": "設定で変更"
       },
-      "TaskPageJiraSavedFilters": {
-        "6c381858a1": "Saved filters",
-        "d14121662d": "フィルターはまだ保存されていません。",
-        "af0dd8c528": "Edit {{value0}}",
-        "bae9bd87bf": "最大 {{value0}} 件のフィルターを保存できます。",
-        "85506127a5": "Save current filter",
-        "7aef259c28": "Edit Jira filter",
-        "4f0e55d2e5": "Save Jira filter",
-        "466c1b12ce": "すぐにアクセスできるよう、この JQL クエリに名前を付けてください。",
-        "e4c2f52972": "Name",
-        "0ab71bb840": "この名前で保存されたフィルターはすでに存在します。",
-        "42ce360813": "JQL",
-        "7b21c59a26": "Delete filter",
-        "a62f9db53d": "Cancel",
-        "c77189bc0c": "Update filter",
-        "19af906d12": "Save filter"
-      },
       "OrcaSignInProgress": {
         "waiting": "ブラウザでのサインインを待っています",
         "copyLink": "サインインリンクをコピー",
@@ -19103,9 +18346,6 @@
         "unconfirmed": "確認できませんでした",
         "permission": "対応が必要"
       },
-      "issueComments": {
-        "you": "あなた"
-      },
       "ZoomOverlay": {
         "uiZoom": "UI ズーム",
         "editorZoom": "エディターのズーム",
@@ -19131,27 +18371,6 @@
         "checksPending_other": "{{count}} 件のチェックが保留中",
         "allChecksPassing": "すべてのチェックに成功",
         "checksPassingOfTotal_other": "{{count}} 件中 {{passing}} 件のチェックに成功"
-      },
-      "taskPageJiraBoard": {
-        "changeStatusFailed": "ステータスを変更できませんでした。"
-      },
-      "jiraIssue": {
-        "loadStatusChangesFailed": "ステータスの変更を読み込めませんでした。",
-        "loadCommentsFailed": "コメントを読み込めませんでした。"
-      },
-      "taskPageJiraLinkedIssues": {
-        "someIssuesFailed": "ワークスペースにリンクされた一部の Jira Issue を読み込めませんでした。更新して再試行してください。"
-      },
-      "taskPageJiraLoadState": {
-        "failedToLoadIssues": "Jira Issue を読み込めませんでした。",
-        "authFailed": "Jira の認証に失敗しました。設定で Jira に再接続してから再試行してください。",
-        "accessDenied": "Jira がこの Issue 検索へのアクセスを拒否しました。プロジェクトの権限を確認するか、別の JQL クエリをお試しください。",
-        "rateLimited": "この Issue 検索は Jira のレート制限に達しました。しばらくしてから再試行してください。",
-        "serverError": "Issue の読み込み中に Jira のサーバーエラーが発生しました。しばらくしてから再試行してください。",
-        "jqlFailed": "Jira がこの JQL クエリを実行できませんでした。構文を確認して再試行してください。",
-        "unreachable": "Jira に接続できませんでした。接続を確認して再試行してください。",
-        "loadFailed": "Jira Issue を読み込めませんでした。しばらくしてから再試行してください。",
-        "errorWithCode": "エラー {{code}}: {{summary}}"
       },
       "cmdJ": {
         "quickActionUnavailable": {
@@ -19289,10 +18508,6 @@
         "streamClosed": "リモートターミナルのストリームが閉じられました。",
         "streamEnded": "リモートターミナルのストリームが終了しました。",
         "streamStopped": "リモートターミナルのストリームが応答しなくなりました。"
-      },
-      "jira": {
-        "currentSprintNeedsUpdate": "プリセットの Issue を現在のスプリントで絞り込むには、リモートの Orca サーバーを更新してください。",
-        "transitionFieldsNeedsUpdate": "ステータス変更に必要なフィールドを送信するには、リモートの Orca サーバーを更新するか、Jira でステータス変更を完了してください。"
       },
       "runtimeGitSyncClient": {
         "completeMergeNeedsNewerHost": "マージを完了するには、このホストに新しいバージョンの Orca が必要です。このホストの Orca を更新してください。"
@@ -20779,7 +19994,6 @@
           },
           "ticket": {
             "workItem": "作業項目",
-            "linear": "Linear",
             "issue": "Issue"
           },
           "triState": {
@@ -20985,12 +20199,6 @@
       "hostFile": {
         "updateHostForOutsideFiles": "ワークスペース外のファイルを開くには、{{value0}} の Orca を更新してください"
       }
-    },
-    "jiraUserPicker": {
-      "select": "{{value0}} を選択してください",
-      "search": "ユーザーを検索する",
-      "empty": "ユーザーが見つかりませんでした",
-      "useKnownId": "既知のユーザー ID「{{value0}}」を使用"
     },
     "status": {
       "bar": {
@@ -21330,11 +20538,6 @@
     "agentChildRow": {
       "ended": "終了"
     },
-    "jiraIssueAssigneeField": {
-      "label": "担当者",
-      "automatic": "自動",
-      "assignToMe": "自分に割り当てる（{{name}}）"
-    },
     "markdown-callout": {
       "note": "メモ",
       "tip": "ヒント",
@@ -21348,15 +20551,6 @@
       "terminal": "ターミナル",
       "runChatUnavailable": "実行チャットを利用できません。ワークスペースを表示しています。保存済みの出力は実行の詳細に残っています。",
       "runTerminalUnavailable": "実行ターミナルを利用できません。"
-    },
-    "jiraIssueTitleField": {
-      "generate": "説明からタイトルを生成",
-      "stop": "タイトルの生成を停止",
-      "canceled": "生成をキャンセルしました。",
-      "webUnavailable": "Web クライアントでは Jira のタイトル生成を利用できません。",
-      "hostUpdateRequired": "Jira のタイトルを生成するには、更新された Orca サーバーが必要です。Jira 接続のホストを更新して、再試行してください。",
-      "generating": "タイトルを生成しています。クリックして停止します。",
-      "failed": "説明から概要を生成できませんでした。"
     },
     "agentCombobox": {
       "clearSelection": "Agent の選択をクリア",
@@ -21382,26 +20576,6 @@
         "bothSources": "orca.yaml + ローカル",
         "localSource": "ローカル設定"
       }
-    },
-    "JiraIssueWorkspace": {
-      "pendingChange": "別の Issue の変更が進行中です。"
-    },
-    "jiraProjectPicker": {
-      "search": "Jira プロジェクトを検索",
-      "empty": "プロジェクトが見つかりませんでした。",
-      "label": "Jira プロジェクト",
-      "all": "すべての Jira プロジェクト"
-    },
-    "RepositoryJiraProjectSection": {
-      "saveFailed": "デフォルトの Jira プロジェクトを保存できませんでした。",
-      "runtimeUpdate": "デフォルトの Jira プロジェクトを保存するには、このランタイムを更新してください。",
-      "title": "デフォルトの Jira プロジェクト",
-      "description": "Jira の Issue ピッカーとタスクリストのデフォルトをこのプロジェクトに設定します。ワークツリーごとに変更できます。",
-      "none": "デフォルトプロジェクトなし",
-      "connect": "プロジェクトを選択するには、連携で Jira に接続してください。",
-      "keywordJira": "Jira",
-      "keywordDefaultProject": "デフォルトプロジェクト",
-      "keywordIssuePicker": "Issue ピッカー"
     },
     "managed-runtime": {
       "cancelled": "インストールをキャンセルしました。",
@@ -21489,13 +20663,6 @@
       "latest": "最新",
       "to": "宛先",
       "from": "送信元"
-    },
-    "linearWorkspacePicker": {
-      "search": "Linear ワークスペースを検索",
-      "empty": "ワークスペースが見つかりません。",
-      "label": "Linear ワークスペース",
-      "all": "すべての Linear ワークスペース",
-      "unavailable": "利用できない Linear ワークスペース"
     },
     "orchestration": {
       "workerAutoClose": {
@@ -23458,10 +22625,8 @@
       "kind": {
         "github_pr": "GitHub PR",
         "github_issue": "GitHub Issue",
-        "linear_task": "Linear タスク",
         "gitlab_mr": "GitLab MR",
         "gitlab_issue": "GitLab Issue",
-        "jira_task_url": "Jira タスク (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
         "gitea_pr": "Gitea PR"
@@ -23488,11 +22653,6 @@
       "seenIn": "{{label}} で確認済み",
       "unavailableTab": "タブを利用できません",
       "sessions": "セッションとターミナル",
-      "jiraModeRequired": "この Issue を読み込むには Smart または Jira を選択してください。",
-      "linearModeRequired": "この Issue を読み込むには Smart または Linear を選択してください。",
-      "loadingLinear": "Linear Issue を読み込んでいます…",
-      "linearConnectRequired": "この Issue をリンクするには、設定で Linear に接続してください。",
-      "linearReadFailed": "この Linear Issue を読み込めませんでした。URL と接続されているワークスペースを確認してください。",
       "retrySource": "再試行",
       "lastKnownStatus": "最後に確認されたステータス",
       "reviewTarget": "対象: {{branch}}",
@@ -23583,100 +22743,6 @@
         "grokFailed": "Grok はこのチャットに名前を付けられませんでした。もう一度名前を生成してください。",
         "antigravityFailed": "Antigravity はこのチャットに名前を付けられませんでした。もう一度名前を生成してください。"
       }
-    }
-  },
-  "jira": {
-    "savedFilters": {
-      "retry": "再試行",
-      "find": "保存済みフィルターを検索",
-      "noMatch": "一致するフィルターはありません。",
-      "loadFailed": "Jiraの保存済みフィルターを読み込めませんでした。",
-      "saveFailed": "Jiraフィルターを保存できませんでした。"
-    },
-    "statusFilters": {
-      "loadFailed": "Jira ステータスフィルターを読み込めませんでした。",
-      "saveFailed": "Jira ステータスフィルターを保存できませんでした。",
-      "manualQuery": "ステータスフィルターはプリセットビューに適用されます。使用するには検索をクリアしてください。",
-      "label": "ステータスで Jira 課題を絞り込む",
-      "clear": "ステータスをクリア",
-      "jql": "ステータスフィルターの JQL",
-      "editJql": "JQL として編集",
-      "catalogHint": "ステータスは読み込まれた課題から取得されます。このビューで他のステータスを表示するには、選択をクリアしてください。"
-    },
-    "connect": {
-      "scopedTokenGuide": "スコープ付きトークンには read:jira-work、write:jira-work、read:jira-user が必要です。Bearer 認証を使用するには、メールアドレスを空のままにします。",
-      "oldHostGuide": "このリモートランタイムには、メールアドレスとスコープなしの API トークンが必要です。スコープ付きトークンを使用するには、リモートランタイムを更新してください。",
-      "scopedDescription": "Jira Cloud のサイト URL と API トークンを使って Issue を閲覧します。スコープ付きトークンではメールアドレスを省略できます。",
-      "optionalEmail": "Atlassian のメールアドレス (スコープ付きトークンではオプション)"
-    },
-    "workspace": {
-      "startAnother": "新規ワークスペースを開始",
-      "empty": "Jira Issue をワークスペースにリンクするか、別のビューを選択してください。",
-      "openFailed": "この Jira Issue にリンクされたワークスペースを開けませんでした。",
-      "mode": "ワークスペースあり",
-      "search": "リンクされた Issue を検索",
-      "linkedCount_other": "{{count}} 件のワークスペースが {{key}} にリンク済み"
-    },
-    "prompt": {
-      "dialogTitle": "テンプレートからプロンプトをコピー",
-      "template": "テンプレート",
-      "custom": "カスタムテンプレート",
-      "templateText": "テンプレートテキスト",
-      "variables": "$jira-issue は Issue のコンテキストに、$other-prompt は追加の指示に使用します。このデバイスに保存されます。",
-      "other": "追加の指示 (オプション)",
-      "preview": "プレビュー",
-      "implementation": "実装を開始",
-      "bug": "バグを調査",
-      "testPlan": "テストプランを作成",
-      "prSummary": "PR サマリーの下書きを作成"
-    },
-    "copy": {
-      "context": "{{key}} のコンテキストをコピー",
-      "actions": "Issue のコンテキストをコピー"
-    },
-    "transitions": {
-      "changeStatus": "ステータスを変更: {{status}}",
-      "loadError": "ステータス変更を読み込めませんでした。",
-      "retry": "再試行",
-      "loading": "ステータス変更を読み込んでいます…",
-      "completeInJira": "Jira で「{{name}}」を完了",
-      "unsupported": "Jira には、Orca がまだ取得できないフィールドが必要です: {{fields}}。",
-      "chooseResolution": "解決策を選択",
-      "comment": "コメント",
-      "back": "戻る",
-      "apply": "ステータスを変更",
-      "empty": "利用可能なステータス変更はありません。"
-    },
-    "board": {
-      "currentSprint": "現在のスプリント",
-      "viewMode": "Jira ビュー",
-      "list": "リスト",
-      "board": "ボード",
-      "moveIssue": "{{key}} を移動",
-      "moveTitle": "{{key}} を {{column}} に移動",
-      "moveDescription": "利用できるステータス変更と必要なフィールドは Jira が制御します。",
-      "chooseTransition": "ステータス変更を選択:",
-      "cancel": "キャンセル",
-      "noTransition": "{{key}} では {{column}} へのステータス変更を利用できません。",
-      "queryTooLong": "Jira クエリが長すぎます。クエリを短くするか、フィルターをクリアしてください。",
-      "reorderColumn": "{{column}} を並び替え",
-      "reorderColumnHint": "このレーンの Issue: {{count}} 件。左右の矢印キーで移動できます。"
-    },
-    "favourites": {
-      "activeLabel": "Jira のお気に入り: {{name}}",
-      "applyFailed": "Jira のお気に入りを適用できませんでした。",
-      "chooseSite": "お気に入りを使用するには、接続済みの Jira サイトを 1 つ選択してください。",
-      "clear": "Jira のお気に入りをクリア",
-      "clearFailed": "保存済みフィルターをクリアできませんでした。読み込みまたは保存が完了してから再試行してください。",
-      "empty": "Jira のお気に入りが見つかりません。",
-      "find": "Jira のお気に入りを検索",
-      "label": "Jira のお気に入り",
-      "loadFailed": "Jira のお気に入りを読み込めませんでした。",
-      "loading": "お気に入りを読み込んでいます…",
-      "refresh": "更新",
-      "siteMismatch": "お気に入りの Jira サイトのプロジェクトを選択するか、プロジェクトフィルターをクリアしてください。",
-      "truncated": "一部のお気に入りを表示できませんでした。リストを絞り込むには、Jira でお気に入りを管理してください。",
-      "unsupported": "お気に入りを使用するには Jira ホストを更新してください。"
     }
   },
   "updates": {
@@ -24304,39 +23370,7 @@
   },
   "taskProviders": {
     "linear": {
-      "updateAccess": "アクセスを更新",
-      "addAccess": "Linear アクセスを追加",
-      "fetchMore": "さらに読み込む",
-      "connectionFailed": "接続に失敗しました",
-      "listLabel": "Linear リスト",
-      "projectNotFound": "プロジェクトが見つかりませんでした。",
-      "issuesLoadFailed": "Linear の Issue を読み込めませんでした。",
-      "apiKeyHint": "Orca で使う Linear ワークスペースの個人 API キーを貼り付けてください。すでに接続済みの場合、保存されたキーを置き換えます。",
-      "remoteKeyStorage": "このキーは現在のリモートランタイムに保存されます。",
-      "localKeyStorage": "ローカルランタイムのキーはこのデバイスに保存され、利用可能な場合は Electron の暗号化ストレージを使います。",
-      "commentsLoadFailed": "コメントを読み込めませんでした。",
-      "updateWorkspaceAccess": "{{workspace}} の Linear アクセスを更新",
-      "workspaceApiKeyHint": "{{workspace}} の個人 API キーを貼り付けてください。すでに接続済みの場合、保存されたキーを置き換えます。",
-      "connect": "接続",
-      "descriptionUpdateFailed": "説明の更新に失敗しました。",
-      "titleUpdateFailed": "タイトルの更新に失敗しました。",
-      "truncated": {
-        "issues_one": "最初の {{count}} 件の Issue を表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "issues_other": "最初の {{count}} 件の Issue を表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "projectIssues_one": "プロジェクトの Issue を最初の {{count}} 件表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "projectIssues_other": "プロジェクトの Issue を最初の {{count}} 件表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "projects_one": "最初の {{count}} 件のプロジェクトを表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "projects_other": "最初の {{count}} 件のプロジェクトを表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "viewIssues_one": "ビューの Issue を最初の {{count}} 件表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "viewIssues_other": "ビューの Issue を最初の {{count}} 件表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "views_one": "最初の {{count}} 件のビューを表示しています。全件を確認するには、検索するか Linear を開いてください。",
-        "views_other": "最初の {{count}} 件のビューを表示しています。全件を確認するには、検索するか Linear を開いてください。"
-      }
-    },
-    "jira": {
-      "connectionFailed": "接続に失敗しました",
-      "remoteTokenStorage": "トークンは選択したリモートランタイムに送信され、そのランタイムがサポートする暗号化方式で保存されます。",
-      "localTokenStorage": "トークンはローカルに保存され、ローカルランタイムのストレージが対応している場合は暗号化されます。"
+      "issuesLoadFailed": "Linear の Issue を読み込めませんでした。"
     },
     "errors": {
       "jira": {

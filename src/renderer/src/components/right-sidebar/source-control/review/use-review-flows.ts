@@ -96,7 +96,6 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     activeRepo,
     activeRepoTarget,
     activeWorktreeId,
-    activeWorktree,
     branchName,
     effectiveBaseRef,
     fetchHostedReviewForBranch,

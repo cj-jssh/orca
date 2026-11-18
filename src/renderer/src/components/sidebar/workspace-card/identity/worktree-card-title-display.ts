@@ -4,8 +4,6 @@ type WorktreeCardTitleDisplayInput = {
   storedDisplayName: string | null | undefined
   displayNameMode: Worktree['displayNameMode']
   branchName: string | null | undefined
-  linearIssueTitle?: string | null
-  jiraIssueTitle?: string | null
   issueTitle?: string | null
   reviewTitle?: string | null
 }
@@ -42,8 +40,6 @@ export function getWorktreeCardTitleDisplay({
   storedDisplayName,
   displayNameMode,
   branchName,
-  linearIssueTitle,
-  jiraIssueTitle,
   issueTitle,
   reviewTitle
 }: WorktreeCardTitleDisplayInput): string {
@@ -66,8 +62,6 @@ export function getWorktreeCardTitleDisplay({
 
   // Prefer confirmed task/review subjects; branch identity remains available in details.
   return (
-    normalizeTitle(linearIssueTitle) ??
-    normalizeTitle(jiraIssueTitle) ??
     normalizeTitle(issueTitle) ??
     normalizeTitle(reviewTitle) ??
     (normalizedStoredDisplayName ? visibleStoredDisplayName : '')

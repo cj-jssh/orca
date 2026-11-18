@@ -39,7 +39,6 @@ function psRow(overrides: Partial<RuntimeWorktreePsSummary> = {}): RuntimeWorktr
     sortOrder: 0,
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     linkedGitLabMR: null,
     linkedGitLabIssue: null,
     comment: '',

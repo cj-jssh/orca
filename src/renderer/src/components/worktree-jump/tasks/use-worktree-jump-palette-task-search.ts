@@ -1,8 +1,6 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { useGitHubTaskItems } from '@/lib/work-items/github/useGitHubTaskItems'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import { useAppStore } from '@/store/index'
-import { useShallow } from 'zustand/react/shallow'
 import { forEachWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import { createCmdJTaskSearchRequests } from '../../cmd-j/task-search-requests'
 import {
@@ -45,13 +43,6 @@ export function useWorktreeJumpPaletteTaskSearch({
   defaultHostId
 }: Input) {
   const t = useTranslate()
-  const connectionScope = useAppStore(
-    useShallow((state) => ({
-      jira: state.jiraConnectionRevisions,
-      linear: state.linearStatus,
-      linearContext: state.linearStatusContextKey
-    }))
-  )
   const [snapshot, setSnapshot] = useState<SearchSnapshot | null>(null)
   const [retryNonce, setRetryNonce] = useState(0)
   const hostLabels = useMemo(
@@ -82,7 +73,6 @@ export function useWorktreeJumpPaletteTaskSearch({
       repo.issueSourcePreference,
       repo.kind
     ]),
-    connectionScope,
     retryNonce
   ])
   const buildRequests = useEffectEvent((signal: AbortSignal) =>

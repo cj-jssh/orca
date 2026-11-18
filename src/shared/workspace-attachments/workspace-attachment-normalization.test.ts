@@ -27,13 +27,13 @@ describe('workspace attachment normalization', () => {
         hostId: 'local'
       }
     }
-    const linearA: WorkspaceAttachment = {
-      provider: 'linear',
+    const giteaIssue: WorkspaceAttachment = {
+      provider: 'gitea',
       type: 'issue',
       number: 0,
       identifier: 'ENG-1'
     }
-    const linearB: WorkspaceAttachment = { ...linearA, identifier: 'OPS-1' }
+    const giteaIssueB: WorkspaceAttachment = { ...giteaIssue, identifier: 'OPS-1' }
     const normalized = normalizeWorkspaceAttachments([
       { ...pr(1), title: 'First', origins: [origin] },
       second,
@@ -44,8 +44,8 @@ describe('workspace attachment normalization', () => {
       pr(3, 'a'),
       pr(4),
       pr(3, 'b'),
-      linearA,
-      linearB,
+      giteaIssue,
+      giteaIssueB,
       { ...second, title: 'Updated second' }
     ])
     expect(normalized).toMatchObject([
@@ -56,8 +56,8 @@ describe('workspace attachment normalization', () => {
       pr(3, 'a'),
       pr(4),
       pr(3, 'b'),
-      linearA,
-      linearB
+      giteaIssue,
+      giteaIssueB
     ])
     expect(normalizeWorkspaceAttachments(normalized)).toEqual(normalized)
   })

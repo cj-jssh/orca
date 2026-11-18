@@ -9,8 +9,6 @@ import {
   GitHubIntegrationCard,
   GitLabIntegrationCard
 } from '@/components/integrations/source-control/cli-source-control-integration-cards'
-import { JiraIntegrationCard } from '@/components/integrations/task-trackers/jira-integration-card'
-import { LinearIntegrationCard } from '@/components/integrations/task-trackers/linear-integration-card'
 import {
   IntegrationCardGroup,
   IntegrationCardPresentationProvider
@@ -53,26 +51,24 @@ export function ConnectIntegrationsList(): React.JSX.Element {
 
   const flow = deriveIntegrationFlowState({
     reviewConnected: status.reviewConnected,
-    trackerProviderName: status.trackerProviderName,
-    codeHostTaskProviderName: status.codeHostTaskProviderName,
-    trackerChecking: status.trackerChecking
+    codeHostTaskProviderName: status.codeHostTaskProviderName
   })
   const reviewDone = status.reviewConnected
-  const trackerDone = status.trackerProviderName !== null
+  const taskDone = status.codeHostTaskProviderName !== null
   const reviewExpanded = !reviewDone || reviewReopened
   const reviewCanToggle = reviewDone
   // Reset manual expansion when connection facts change so stale choices cannot override the new defaults.
   const [taskToggle, setTaskToggle] = useState<{
     expanded: boolean
-    whenTrackerDone: boolean
+    whenTaskDone: boolean
     whenReviewDone: boolean
   } | null>(null)
   const taskToggleCurrent =
     taskToggle !== null &&
-    taskToggle.whenTrackerDone === trackerDone &&
+    taskToggle.whenTaskDone === taskDone &&
     taskToggle.whenReviewDone === reviewDone
-  // Keep dedicated trackers discoverable until one connects, even when code-host issues already satisfy tasks.
-  const taskExpanded = taskToggleCurrent ? taskToggle.expanded : reviewDone && !trackerDone
+  // Open the task step until a code host can supply issues.
+  const taskExpanded = taskToggleCurrent ? taskToggle.expanded : reviewDone && !taskDone
 
   return (
     <IntegrationCardPresentationProvider value="setup-guide">
@@ -125,7 +121,7 @@ export function ConnectIntegrationsList(): React.JSX.Element {
             'Connect where your team tracks work. Orca starts workspaces with the issue title, link, and context already attached.'
           )}
           summary={
-            status.trackerProviderName ? (
+            taskDone ? (
               <Trans
                 i18n={i18n}
                 defaults={t(
@@ -134,36 +130,16 @@ export function ConnectIntegrationsList(): React.JSX.Element {
                 )}
                 components={{ sources: <TaskSourceNameList names={status.taskSourceNames} /> }}
               />
-            ) : (
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.feature.wall.ConnectIntegrationsList.codeHostTasksSummary',
-                  '<provider>{{provider}}</provider> issues available as tasks · add Linear or Jira if your team plans work there',
-                  { provider: status.codeHostTaskProviderName }
-                )}
-                components={{ provider: <span className="font-semibold text-foreground" /> }}
-              />
-            )
+            ) : null
           }
           onToggle={() =>
             setTaskToggle({
               expanded: !taskExpanded,
-              whenTrackerDone: trackerDone,
+              whenTaskDone: taskDone,
               whenReviewDone: reviewDone
             })
           }
         >
-          <IntegrationCardGroup>
-            <LinearIntegrationCard />
-            <JiraIntegrationCard />
-          </IntegrationCardGroup>
-          <p className="px-1 pt-0.5 text-[12px] leading-snug text-muted-foreground">
-            {t(
-              'auto.components.feature.wall.ConnectIntegrationsList.code_host_tasks_caption',
-              "Your code host's issues also work as tasks."
-            )}
-          </p>
           <IntegrationCardGroup>
             <GitHubIntegrationCard />
             <GitLabIntegrationCard />

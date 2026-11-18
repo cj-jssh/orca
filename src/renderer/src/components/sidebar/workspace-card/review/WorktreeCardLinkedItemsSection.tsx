@@ -9,11 +9,7 @@ import {
 import { getWorkspaceAttachmentSourceLabel } from './workspace-attachment-source-label'
 import { WorktreeCardDetailSection } from '../details/WorktreeCardDetailSection'
 import { DetailHeader } from '../metadata/WorktreeCardMetadataControls'
-import {
-  getIssueTaskState,
-  getLinearTaskState,
-  type WorktreeTaskState
-} from './worktree-task-state'
+import { getIssueTaskState, type WorktreeTaskState } from './worktree-task-state'
 import { WorkspaceAttachmentOrigins } from './WorkspaceAttachmentOrigins'
 import { WorktreeCardReferenceRow } from './WorktreeCardReferenceRow'
 import { WorktreeCardTaskActions } from './WorktreeCardTaskDetailSection'
@@ -26,11 +22,7 @@ import {
   getWorkspaceLinkedItemRows,
   type WorkspaceLinkedItemRow
 } from './workspace-hover-attachments'
-import type {
-  WorktreeCardIssueDisplay,
-  WorktreeCardLinearIssueDisplay,
-  WorktreeCardJiraIssueDisplay
-} from '../metadata/worktree-card-meta-types'
+import type { WorktreeCardIssueDisplay } from '../metadata/worktree-card-meta-types'
 import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
@@ -39,14 +31,8 @@ function getLinkedTaskState(
   liveTask: WorkspaceLinkedItemRow['liveTask'],
   t?: Translate
 ): WorktreeTaskState | null {
-  if (detail?.stateName) {
-    return getLinearTaskState(detail.stateName, detail.stateType, t)
-  }
   if (detail?.issueState) {
     return getIssueTaskState(detail.issueState, t)
-  }
-  if (liveTask && 'identifier' in liveTask) {
-    return getLinearTaskState(liveTask.stateName, liveTask.stateType, t)
   }
   return getIssueTaskState(liveTask?.state, t)
 }
@@ -56,8 +42,6 @@ export function WorktreeCardLinkedItemsSection({
   referenceDetails,
   review,
   issue,
-  linearIssue,
-  jiraIssue,
   showItems,
   onManage,
   onOpen,
@@ -68,8 +52,6 @@ export function WorktreeCardLinkedItemsSection({
   referenceDetails?: WorkspaceReferenceDetailsMap
   review: WorktreeCardPrDisplay | null
   issue?: WorktreeCardIssueDisplay | null
-  linearIssue?: WorktreeCardLinearIssueDisplay | null
-  jiraIssue?: WorktreeCardJiraIssueDisplay | null
   showItems: boolean
   onManage?: (event: React.MouseEvent) => void
   onOpen?: (url: string, event: React.MouseEvent) => void
@@ -83,11 +65,7 @@ export function WorktreeCardLinkedItemsSection({
   if (!workspace) {
     return null
   }
-  const rows = getWorkspaceLinkedItemRows(
-    workspace,
-    { review, issue, linearIssue, jiraIssue },
-    referenceDetails
-  )
+  const rows = getWorkspaceLinkedItemRows(workspace, { review, issue }, referenceDetails)
   const groups = [
     {
       label: t('workspace.links.reviews', 'Reviews'),
@@ -100,7 +78,7 @@ export function WorktreeCardLinkedItemsSection({
       rows: rows.filter((row) => row.item.type === 'issue')
     }
   ].filter((group) => group.rows.length)
-  if (!showItems && (rows.length > 0 || review || issue || linearIssue || jiraIssue || !onManage)) {
+  if (!showItems && (rows.length > 0 || review || issue || !onManage)) {
     return null
   }
   const open = (item: WorkspaceAttachment, event: React.MouseEvent): void => {

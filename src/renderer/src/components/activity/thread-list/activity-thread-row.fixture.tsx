@@ -18,7 +18,6 @@ function thread(minutesAgo: number, unread: boolean): AgentPaneThread {
       comment: '',
       linkedIssue: null,
       linkedPR: null,
-      linkedLinearIssue: null,
       isArchived: false,
       isUnread: false,
       isPinned: false,

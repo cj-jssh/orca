@@ -138,7 +138,6 @@ function worktrees(): RuntimeWorktreePsSummary[] {
       sortOrder: now,
       linkedIssue: null,
       linkedPR: null,
-      linkedLinearIssue: null,
       linkedGitLabMR: null,
       linkedGitLabIssue: null,
       comment: '',

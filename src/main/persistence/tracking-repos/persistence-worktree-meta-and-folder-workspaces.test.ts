@@ -80,24 +80,22 @@ describe('Store', () => {
         'r1::/tmp/scalar': 5,
         'wt-sibling': {
           linkedWorkItem: {
-            provider: 'jira',
+            provider: 'github',
             type: 'issue',
-            number: 0,
-            title: 'ORCA-123 Link Jira',
-            url: 'https://company.atlassian.net/browse/ORCA-123',
-            jiraIdentifier: 'ORCA-123'
+            number: 123,
+            title: 'Link GitHub issue',
+            url: 'https://github.com/acme/rocket/issues/123'
           },
           linkedTaskSourceContext: {
             kind: 'task-source',
-            provider: 'jira',
+            provider: 'github',
             projectId: 'project-1',
             hostId: 'local',
             accountLabel: 44,
             providerIdentity: {
-              provider: 'jira',
-              siteId: 'site-1',
-              siteUrl: 'https://company.atlassian.net',
-              projectKey: 'ORCA'
+              provider: 'github',
+              owner: 'acme',
+              repo: 'rocket'
             }
           }
         }
@@ -106,7 +104,7 @@ describe('Store', () => {
 
     const store = await createStore()
 
-    expect(store.getWorktreeMeta('wt-sibling')?.linkedWorkItem?.jiraIdentifier).toBe('ORCA-123')
+    expect(store.getWorktreeMeta('wt-sibling')?.linkedWorkItem?.number).toBe(123)
     expect(store.getWorktreeMeta('wt-sibling')?.linkedTaskSourceContext).toBeNull()
     // Reject corrupt rows before unguarded consumers read them, including older builds after rollback.
     expect(store.getAllWorktreeMeta()).not.toHaveProperty('r1::/tmp/wt')

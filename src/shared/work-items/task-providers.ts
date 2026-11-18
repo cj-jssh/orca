@@ -1,6 +1,6 @@
-export type TaskProvider = 'github' | 'gitlab' | 'cnb' | 'linear' | 'jira'
+export type TaskProvider = 'github' | 'gitlab' | 'cnb'
 
-export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'cnb', 'linear', 'jira']
+export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'cnb']
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
 
@@ -53,7 +53,6 @@ export type TaskProviderAvailability = {
   gitlabInstalled: boolean
   /** CNB issues need no CLI, only a connected token. */
   cnbConnected: boolean
-  linearConnected: boolean
 }
 
 export function filterAvailableTaskProviders(
@@ -98,14 +97,7 @@ function isTaskProviderAvailable(
   if (provider === 'gitlab') {
     return availability.gitlabInstalled
   }
-  if (provider === 'cnb') {
-    return availability.cnbConnected
-  }
-  // Disconnected Jira must remain visible as its own first-time setup entry point.
-  if (provider === 'jira') {
-    return true
-  }
-  return availability.linearConnected
+  return availability.cnbConnected
 }
 
 export function resolveVisibleTaskProvider(

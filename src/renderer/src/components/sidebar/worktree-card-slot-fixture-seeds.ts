@@ -57,7 +57,6 @@ export function makeWorktree(seed: WorkspaceSeed, now: number): Worktree {
     comment: '',
     linkedIssue: null,
     linkedPR: null,
-    linkedLinearIssue: null,
     isArchived: false,
     isUnread: seed.manualUnread === true,
     isPinned: false,

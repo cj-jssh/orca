@@ -45,17 +45,6 @@ export const PR_FEATURE_AREA_E2E_SOURCE_ROUTES = [
       `${COMPONENTS}right-sidebar/ai-vault/session-list/ai-vault-`
     ]
   ),
-  featureRoute(
-    'feature.linear',
-    ['linear-issue-view-persistence', 'linear-private-images', 'linear-url-workspace-entry'],
-    [
-      `${COMPONENTS}task-page/linear/`,
-      'src/renderer/src/store/slices/linear/',
-      'src/main/linear/',
-      'src/main/ipc/linear/',
-      'src/shared/linear/'
-    ]
-  ),
   featureRoute('feature.tasks-page', ['tasks-page'], [`${COMPONENTS}task-page/`]),
   featureRoute(
     'feature.agent-descendant-kill',

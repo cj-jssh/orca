@@ -122,7 +122,6 @@ export type RuntimeWorktreePsSummary = {
     checksStatus?: CheckStatus
     checksSummary?: ProviderCheckSummary
   } | null
-  linkedLinearIssue: string | null
   linkedGitLabMR: number | null
   linkedGitLabIssue: number | null
   linkedItems?: Worktree['linkedItems']

@@ -21,8 +21,6 @@ function showOptions(cardProps: readonly WorktreeCardProperty[]): WorkspaceCardS
     ci: has('ci'),
     branch: has('branch'),
     issue: has('issue'),
-    linearIssue: has('linear-issue'),
-    jiraIssue: has('jira-issue'),
     pr: has('pr'),
     automation: has('automation'),
     cli: has('cli'),
@@ -95,9 +93,7 @@ export function buildWorkspaceCardFacts(card: WorktreeCardController): Workspace
     },
     links: {
       count: getWorkspaceAttachments(worktree).length,
-      issue: Boolean(card.hoverIssue),
-      linearIssue: Boolean(card.hoverLinearIssue),
-      jiraIssue: Boolean(card.hoverJiraIssue)
+      issue: Boolean(card.hoverIssue)
     },
     provenance: {
       automation: Boolean(worktree.automationProvenance),

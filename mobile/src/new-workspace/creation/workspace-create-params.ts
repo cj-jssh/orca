@@ -191,11 +191,6 @@ export function buildTaskWorkspaceCreateParams(args: {
       fallback: item.source.identifier.toLowerCase()
     }),
     ...displayName,
-    linkedLinearIssue: item.source.identifier,
-    ...(item.source.workspaceId ? { linkedLinearIssueWorkspaceId: item.source.workspaceId } : {}),
-    ...(item.source.organizationUrlKey
-      ? { linkedLinearIssueOrganizationUrlKey: item.source.organizationUrlKey }
-      : {}),
     ...common
   }
 }
