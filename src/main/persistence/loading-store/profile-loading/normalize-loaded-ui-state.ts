@@ -1,3 +1,4 @@
+import { applyDefaultOnStatusBarItems } from '../../../../shared/status-bar/status-bar-defaults'
 import { normalizeGitGraphFilters } from '../../../../shared/git/history/git-graph-filters'
 import { resolveStatusBarCompactChangeNoticeDismissed } from '../../../../shared/status-bar/status-bar-compact-change-notice'
 import { migrateExplorerDisplayRoots } from '../../../../shared/file-listing/file-explorer-display-root'
@@ -81,6 +82,7 @@ export function normalizeLoadedUiState(
   const rawCardProps = parsed.ui?.worktreeCardProperties
   const inlineAgentsMigrated = parsed.ui?._inlineAgentsDefaultedForAllUsers === true
   const expandedCardPropsMigrated = parsed.ui?._expandedWorktreeCardPropertiesDefaulted === true
+  const jiraIssueCardPropDefaulted = parsed.ui?._jiraIssueWorktreeCardPropertyDefaulted === true
   const hostCardPropDefaulted = parsed.ui?._hostWorktreeCardPropertyDefaulted === true
   const hadExperimentOn = readDeprecatedExperimentFlag(parsed)
   const deliberateUncheck =
@@ -112,15 +114,25 @@ export function normalizeLoadedUiState(
         return candidate
       }
       const next = [...candidate]
+      // Preserve cards formerly coupled to issue visibility or always shown.
+      if (candidate.includes('issue') && !candidate.includes('linear-issue')) {
+        next.push('linear-issue' as const)
+      }
       if (!candidate.includes('ports')) {
         next.push('ports' as const)
       }
       return next
     })()
+    // Jira arrived after the expansion migration, so it needs a separate backfill guard.
+    const jiraCandidate =
+      jiraIssueCardPropDefaulted || expandedCandidate.includes('jira-issue')
+        ? expandedCandidate
+        : [...expandedCandidate, 'jira-issue' as const]
     // Preserve the formerly unconditional host pill once when making it configurable.
-    const hostCandidate = hostCardPropDefaulted
-      ? expandedCandidate
-      : [...expandedCandidate, 'host' as const]
+    const hostCandidate =
+      hostCardPropDefaulted || jiraCandidate.includes('host')
+        ? jiraCandidate
+        : [...jiraCandidate, 'host' as const]
     const normalized = normalizeWorktreeCardProperties(hostCandidate)
     const changed =
       normalized.length !== rawCardProps.length ||
@@ -131,6 +143,7 @@ export function normalizeLoadedUiState(
     migratedCardProps !== undefined ||
     !inlineAgentsMigrated ||
     !expandedCardPropsMigrated ||
+    !jiraIssueCardPropDefaulted ||
     !hostCardPropDefaulted
   ) {
     markNeedsSave()
@@ -189,6 +202,11 @@ export function normalizeLoadedUiState(
   ) {
     markNeedsSave()
   }
+  // Why here: a headless serve never runs the renderer, and its usage fetches read this list.
+  const statusBarDefaultOn = applyDefaultOnStatusBarItems(parsed.ui)
+  if (statusBarDefaultOn.needsSave) {
+    markNeedsSave()
+  }
   return {
     ...defaults.ui,
     worktreeCardProperties: getWorktreeCardModeProperties(
@@ -229,6 +247,10 @@ export function normalizeLoadedUiState(
     _inlineAgentsDefaultedForExperiment: true,
     _inlineAgentsDefaultedForAllUsers: true,
     _expandedWorktreeCardPropertiesDefaulted: true,
-    _hostWorktreeCardPropertyDefaulted: true
+    _jiraIssueWorktreeCardPropertyDefaulted: true,
+    _hostWorktreeCardPropertyDefaulted: true,
+    ...(statusBarDefaultOn.needsSave
+      ? { statusBarItems: statusBarDefaultOn.items, ...statusBarDefaultOn.flags }
+      : {})
   }
 }

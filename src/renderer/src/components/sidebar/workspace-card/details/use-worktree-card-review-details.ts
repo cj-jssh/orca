@@ -1,13 +1,18 @@
+import { useState } from 'react'
+import { getLinearReadScope, scopedLinearCacheKey } from '@/store/slices/linear/linear-slice-scope'
+import { getWorkspaceAttachmentSourceContext } from '../review/workspace-attachment-source-result'
+import { getWorkspaceReferenceLinearWorkspaceId } from '../review/workspace-reference-details'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { useAppStore } from '@/store'
 import { issueCacheKey as getIssueCacheKey } from '@/store/github/cache/cache-identity'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { areTaskSourceContextsEqual } from '../../../../../../shared/work-items/task-source-context'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { getWorktreeGitHubIssueRepository } from '../../../../../../shared/worktree/github-issue-repository'
 import {
-  deriveWorktreeCardPrDisplay,
-  getWorktreeReviewCacheKeys
-} from '../review/worktree-card-pr-derivation'
+  getWorktreeCardReviewCacheKeys,
+  resolveWorktreeCardReview
+} from '../review/worktree-card-review-resolution'
 import type { WorktreeCardProps } from '../controller/worktree-card-model'
 import type { useWorktreeCardFoundation } from '../controller/use-worktree-card-foundation'
 import { useTranslate } from '@/i18n/use-translate'
@@ -42,7 +47,11 @@ export function useWorktreeCardReviewDetails({
   const folderMetaRowContent = newCardStyle
     ? hasPathIdentityEnabled && Boolean(folderPathIdentityDisplay)
     : isFolder
-  const { hostedReviewCacheKey, prCacheKey } = getWorktreeReviewCacheKeys(worktree, repo, settings)
+  const { hostedReviewCacheKey, prCacheKey } = getWorktreeCardReviewCacheKeys(
+    worktree,
+    repo,
+    settings
+  )
   const issueCacheKey =
     repo && worktree.linkedIssue
       ? getIssueCacheKey(
@@ -56,6 +65,23 @@ export function useWorktreeCardReviewDetails({
           getWorktreeGitHubIssueRepository(worktree)
         )
       : ''
+  // Saved workspace bindings keep equal Linear identifiers separate.
+  const nextLinearSourceContext = getWorkspaceAttachmentSourceContext('linear', repo, worktree)
+  // Preserve equal source-context identity so metadata writes do not retrigger Linear fetches.
+  const [linearSourceContext, setLinearSourceContext] = useState(nextLinearSourceContext)
+  if (!areTaskSourceContextsEqual(linearSourceContext, nextLinearSourceContext)) {
+    setLinearSourceContext(nextLinearSourceContext)
+  }
+  const linearWorkspaceId = getWorkspaceReferenceLinearWorkspaceId(
+    worktree.linkedLinearIssueWorkspaceId,
+    linearSourceContext
+  )
+  const linearIssueCacheKey = worktree.linkedLinearIssue
+    ? scopedLinearCacheKey(
+        getLinearReadScope(settings, linearSourceContext),
+        `${linearWorkspaceId}::${worktree.linkedLinearIssue}`
+      )
+    : ''
 
   // Subscribe to ONLY the specific cache entry, not entire review/issue caches.
   const hostedReviewEntry = useAppStore((s) =>
@@ -63,19 +89,24 @@ export function useWorktreeCardReviewDetails({
   )
   const prCacheEntry = useAppStore((s) => (prCacheKey ? s.prCache?.[prCacheKey] : undefined))
   const issueEntry = useAppStore((s) => (issueCacheKey ? s.issueCache[issueCacheKey] : undefined))
-
-  const linkedGitHubPR = worktree.linkedPR ?? null
-  const linkedGitLabMR = worktree.linkedGitLabMR ?? null
-  const linkedBitbucketPR = worktree.linkedBitbucketPR ?? null
-  const linkedAzureDevOpsPR = worktree.linkedAzureDevOpsPR ?? null
-  const linkedGiteaPR = worktree.linkedGiteaPR ?? null
-  const linkedCnbPR = worktree.linkedCnbPR ?? null
-  const { prDisplay, cachedBranchFallbackGitHubPRNumber } = deriveWorktreeCardPrDisplay(
-    worktree,
-    hostedReviewEntry,
-    prCacheEntry,
-    t
+  const linearIssueEntry = useAppStore((s) =>
+    linearIssueCacheKey ? s.linearIssueCache[linearIssueCacheKey] : undefined
   )
+  const linearIssueFallbackEntry = useAppStore((s) =>
+    !linearSourceContext && worktree.linkedLinearIssue
+      ? s.linearIssueCache[worktree.linkedLinearIssue]
+      : undefined
+  )
+
+  const {
+    linkedGitHubPR,
+    linkedGitLabMR,
+    linkedBitbucketPR,
+    linkedAzureDevOpsPR,
+    linkedGiteaPR,
+    cachedBranchFallbackGitHubPRNumber,
+    prDisplay
+  } = resolveWorktreeCardReview(worktree, hostedReviewEntry, prCacheEntry, t)
 
   return {
     detachedHeadDisplay,
@@ -90,12 +121,15 @@ export function useWorktreeCardReviewDetails({
     hostedReviewCacheKey,
     issueCacheKey,
     issueEntry,
+    linearIssueEntry,
+    linearIssueFallbackEntry,
+    linearSourceContext,
+    linearWorkspaceId,
     linkedGitHubPR,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
-    linkedCnbPR,
     cachedBranchFallbackGitHubPRNumber,
     prDisplay
   }

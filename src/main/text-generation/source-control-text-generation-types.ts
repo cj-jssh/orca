@@ -52,6 +52,7 @@ export type TextGenerationOperation =
   | 'pull-request-fields'
   | 'branch-name'
   | 'conversation-name'
+  | 'bot-suggestions'
   | 'dictation-cleanup'
 
 export type CommitMessageGenerationTarget =
@@ -138,5 +139,6 @@ export type LocalSourceControlPlanInput = {
   laneId?: string
   wslDistro?: string
   spawnAgent: SpawnSourceControlAgent
+  /** How long the agent may run; the source-control default when absent. */
   timeoutMs?: number
 }

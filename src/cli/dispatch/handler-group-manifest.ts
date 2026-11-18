@@ -1,4 +1,6 @@
 import type { CommandHandler } from './dispatch'
+import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
+import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { REFERENCE_HANDLER_GROUP } from '../references/reference-handler-group'
 import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-groups'
@@ -37,6 +39,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['account add', 'account list', 'account select', 'account rm'],
     load: async () => (await import('../accounts/account.js')).ACCOUNT_HANDLERS
   },
+  AUTH_HANDLER_GROUP,
   {
     name: 'artifacts',
     keys: [
@@ -57,7 +60,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'automations edit',
       'automations remove',
       'automations run',
-      'automations runs'
+      'automations runs',
+      'automations trigger-options'
     ],
     load: async () => (await import('../automations/automations.js')).AUTOMATION_HANDLERS
   },
@@ -203,11 +207,6 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../agents/agent-hooks.js')).AGENT_HOOK_HANDLERS
   },
   {
-    name: 'uninstall',
-    keys: ['uninstall'],
-    load: async () => (await import('../uninstall/orca-uninstall-command.js')).UNINSTALL_HANDLERS
-  },
-  {
     name: 'agent-launch',
     keys: ['agent launch'],
     load: async () => (await import('../agents/agent-launch.js')).AGENT_LAUNCH_HANDLERS
@@ -227,19 +226,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['chat rename'],
     load: async () => (await import('../agents/chat.js')).CHAT_HANDLERS
   },
-  {
-    name: 'connector',
-    keys: [
-      'connector start',
-      'connector send',
-      'connector prompt',
-      'connector answer',
-      'connector cancel',
-      'connector watch',
-      'connector reply'
-    ],
-    load: async () => (await import('../connectors/connector.js')).CONNECTOR_HANDLERS
-  },
+  ...BOT_HANDLER_GROUPS,
   {
     name: 'profile-state',
     keys: ['profile state exports', 'profile state rollback'],

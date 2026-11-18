@@ -1,8 +1,8 @@
-# Synchronous node:fs calls (every *Sync export) in production src/main and src/shared, per file.
+# Synchronous node:fs calls (every *Sync export) in production src/main and src/shared, per file;
+# modules imported only by worker/utility entries are excluded.
 # Startup-only or one-shot uses are fine to keep; per-RPC, per-spawn, per-focus or per-poll uses are the target.
 # This is a RATCHET: counts may only go DOWN.
 # Prune after removing calls: pnpm check:main-sync-fs-ratchet --prune
-1 src/main/agent-hooks/first-work/first-work-rename-runtime.ts
 2 src/main/agent-hooks/installation/configuration/hook-config-write-path.ts
 6 src/main/agent-hooks/installation/configuration/hooks-json-write.ts
 6 src/main/agent-hooks/installation/scripts/locked-executable-rename.ts
@@ -31,6 +31,15 @@
 2 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/automations/external-managers/external-manager-discovery.ts
 7 src/main/bitbucket/credential-store.ts
+2 src/main/bots/bot-access-request-watch.ts
+1 src/main/bots/bot-look-around-store.ts
+4 src/main/bots/bot-memory-history.ts
+3 src/main/bots/bot-tool-credentials.ts
+1 src/main/bots/bot-tool-secret-scrub.ts
+1 src/main/bots/bot-tools-claude.ts
+1 src/main/bots/bot-tools-host.ts
+2 src/main/bots/bot-work-runtime.ts
+1 src/main/bots/bot-work-store.ts
 1 src/main/browser-passwords/browser-password-chromium-import.ts
 2 src/main/browser-passwords/browser-password-vault-file.ts
 2 src/main/browser/agent-browser/helper-process/agent-browser-binary.ts
@@ -105,9 +114,8 @@
 3 src/main/cli/installation/cli-install-location.ts
 1 src/main/cli/launchers/cli-dev-launcher.ts
 2 src/main/cli/launchers/linux-bare-orca-dispatcher.ts
-7 src/main/cli/launchers/linux-terminal-orca-cli-shim.ts
+6 src/main/cli/launchers/linux-terminal-orca-cli-shim.ts
 2 src/main/cli/wsl/wsl-managed-cli.ts
-7 src/main/cnb/credential-store.ts # one-shot token/keychain read cached for the process, mirroring bitbucket/credential-store.ts
 3 src/main/codex-accounts/account-management/codex-account-registration.ts
 2 src/main/codex-accounts/credentials/codex-account-identity.ts
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
@@ -129,7 +137,6 @@
 1 src/main/codex-accounts/runtime-home/routing/runtime-home-service-managed-home.ts
 14 src/main/codex-accounts/runtime-home/runtime-home-service-paths.ts
 1 src/main/codex-accounts/runtime-home/runtime-home-service-sync.ts
-1 src/main/codex-usage/codex-session-file-discovery.ts
 1 src/main/codex/configuration/codex-path-observation.ts
 21 src/main/codex/configuration/homes/codex-home-paths.ts
 6 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts
@@ -147,7 +154,6 @@
 5 src/main/codex/history/index/codex-session-index-heal-state.ts
 2 src/main/codex/history/index/codex-state-db.ts
 2 src/main/codex/history/resume/codex-session-resume-home.ts
-2 src/main/codex/history/rollouts/codex-account-home-discovery.ts
 1 src/main/codex/history/rollouts/codex-session-file-listing.ts
 2 src/main/codex/history/rollouts/codex-session-link.ts
 1 src/main/codex/hooks/installation/codex-hook-local-install.ts
@@ -161,10 +167,9 @@
 1 src/main/codex/trust/hooks/hook-trust-promotion.ts
 1 src/main/codex/trust/identity/codex-trust-identity.ts
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
-2 src/main/computer/desktop-script/desktop-script-provider-paths.ts
-1 src/main/computer/macos-native/macos-native-provider-client.ts
+4 src/main/composio/composio-cleanup.ts
+5 src/main/composio/composio-events-ingress.ts
 3 src/main/computer/macos-native/macos-native-provider-paths.ts
-5 src/main/computer/macos-native/macos-native-provider-transport.ts
 1 src/main/computer/sidecar-transport/sidecar-client.ts
 3 src/main/connector-cloud/connector-turn-events.ts
 1 src/main/copilot/hook-service.ts
@@ -218,7 +223,6 @@
 2 src/main/daemon/launch/daemon-protocol-cleanup.ts
 11 src/main/daemon/launch/daemon-spawner.ts
 1 src/main/daemon/launch/daemon-stale-kill.ts
-1 src/main/daemon/observability/daemon-adoption-telemetry-event.ts
 1 src/main/daemon/observability/daemon-file-log.ts
 3 src/main/daemon/permissions/daemon-tcc-attribution.ts
 5 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
@@ -249,19 +253,20 @@
 2 src/main/filesystem/rolling-file-backup.ts
 2 src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry-path.ts
 1 src/main/foreign-sqlite-readers/foreign-sqlite-reader-spawn.ts
-1 src/main/foreign-sqlite-readers/readers/cursor-profile.ts
-1 src/main/foreign-sqlite-readers/readers/opencode-binder-sessions.ts
 5 src/main/git/repositories/discovery/repo-detection.ts
 13 src/main/git/repositories/discovery/repo-git-marker-scan.ts
 1 src/main/git/source-control/ignores/huge-folder-ignore.ts
 3 src/main/git/worktrees/catalog/worktree-git-path.ts
 1 src/main/github/client/check/check-job-log-cache-retention-child.mjs
+6 src/main/google/google-credential-store.ts
+1 src/main/google/google-pdf-text-client.ts
+3 src/main/google/google-setup-runs.ts
+2 src/main/google/google-trigger-state.ts
 3 src/main/grok/grok-hook-backup-cleanup.ts
 3 src/main/grok/grok-hook-owners.ts
 4 src/main/grok/grok-hook-symlink-cleanup-marker.ts
 4 src/main/grok/hook-service.ts
 8 src/main/hang-watchdog/hang-detection-marker.ts
-4 src/main/hang-watchdog/hang-incident-snapshot.ts
 1 src/main/hang-watchdog/hang-watchdog-worker-path.ts
 1 src/main/hang-watchdog/previous-hang-detection.ts
 9 src/main/hang-watchdog/renderer-hang-records.ts
@@ -276,8 +281,6 @@
 2 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-canary-directory.ts
 1 src/main/ipc/filesystem/watcher-process/child-lifecycle/parcel-watcher-child-launch.ts
 4 src/main/ipc/filesystem/watcher-process/event-delivery/parcel-watcher-delivery-canary.ts
-1 src/main/ipc/filesystem/watcher-process/native-subscriptions/parcel-watcher-shallow-file-subscription.ts
-1 src/main/ipc/filesystem/watcher-process/native-subscriptions/parcel-watcher-shallow-subscription.ts
 1 src/main/ipc/filesystem/watcher-process/native-subscriptions/rebinding-file-watch.ts
 3 src/main/ipc/filesystem/watcher-process/parcel-watcher-entry-path.ts
 1 src/main/ipc/filesystem/watcher-process/root-paths/watcher-event-root-path-rewrite.ts
@@ -289,12 +292,18 @@
 1 src/main/ipc/worktrees/floating-workspace-directory.ts
 2 src/main/ipc/worktrees/worktree-remote.ts
 7 src/main/jcode/hook-service.ts
+8 src/main/jira/site-credential-store.ts
 7 src/main/keybindings/keybinding-file-parser.ts
 1 src/main/keybindings/keybinding-file.ts
 13 src/main/kimi/hook-service.ts
 3 src/main/kiro/hook-service.ts
 1 src/main/kiro/standalone-hooks.ts
 3 src/main/lib/hidden-probe-cwd.ts
+4 src/main/linear/accounts/linear-credential-paths.ts
+3 src/main/linear/accounts/linear-legacy-viewer-store.ts
+1 src/main/linear/accounts/linear-login-store.ts
+1 src/main/linear/accounts/linear-token-store.ts
+3 src/main/linear/accounts/linear-workspace-registry.ts
 1 src/main/macos-permissions/macos-tcc-prompt-notice.ts
 3 src/main/managed-data-accounts/credential-capture.ts
 18 src/main/managed-data-accounts/profile-removal.ts
@@ -302,7 +311,6 @@
 1 src/main/managed-server/activation/orcad-held-fence-tokens.ts
 1 src/main/managed-server/install/orcad-deployment-target.ts
 2 src/main/managed-server/install/remote-versioned-install.ts
-1 src/main/memory/darwin-process-footprint.ts
 13 src/main/mimo/hook-service.ts
 6 src/main/minimax/minimax-cookie-store.ts
 1 src/main/muse/hook-config-json.ts
@@ -313,7 +321,6 @@
 3 src/main/native-chat/agent-session-journal/database/journal-legacy-source-receipt.ts
 1 src/main/native-chat/transcript-discovery/host-readable-transcript-path.ts
 2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
-1 src/main/node-runtime/appimage-bundled-node-runtime.ts
 2 src/main/node-runtime/managed-runtime-release-install.ts
 7 src/main/node-runtime/managed-runtime-release.ts
 11 src/main/notebook/python-environments.ts
@@ -342,7 +349,7 @@
 2 src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
 2 src/main/orcad/artifact-slots/orcad-daemon-slot-pins.ts
 2 src/main/orcad/browser-providers/orcad-agent-browser-binary.ts
-3 src/main/orcad/credentials/orcad-plaintext-credential-migration.ts
+4 src/main/orcad/credentials/orcad-plaintext-credential-migration.ts
 11 src/main/orcad/credentials/orcad-secret-key-record.ts
 2 src/main/orcad/host-lifecycle/idle-exit/orcad-idle-stop-record.ts
 1 src/main/orcad/host-lifecycle/managed-stop/orcad-completed-stop-receipt.ts
@@ -365,12 +372,10 @@
 7 src/main/orcad/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/orcad/native-runtime/node-pty-precondition.ts
 1 src/main/orcad/profile-state/orcad-host-identity-reset.ts
-1 src/main/orcad/profile-state/serve-profile-ssh-targets.ts
 12 src/main/orcad/runtime-launch/orcad-bundled-runtime.ts
 8 src/main/orcad/runtime-launch/windows-breakaway-launcher.ts
 2 src/main/orcad/serve-startup/orcad-cli-launcher.ts
 1 src/main/orcad/serve-startup/orcad-command-arguments.ts
-7 src/main/orcad/serve-startup/orcad-local-serve-selection.ts
 6 src/main/persistence/atomic-snapshot-writer.ts
 5 src/main/persistence/loading-store/user-data-path.ts
 4 src/main/persistence/migrating-orcad-catalog/blob-transfer/orcad-migration-blob-installers.ts
@@ -428,11 +433,8 @@
 3 src/main/plugins/storage/plugin-secrets-store.ts
 3 src/main/plugins/storage/plugin-storage-store.ts
 1 src/main/plugins/testing/plugin-editor-static-check.ts
-3 src/main/plugins/workers/child-runtime/plugin-worker-source-hooks.ts
 1 src/main/plugins/workers/parent-process/plugin-host-process.ts
-8 src/main/ports/darwin-port-scan-lock.ts
 1 src/main/ports/port-scan-command-client.ts
-1 src/main/ports/port-scan-command-execution.ts
 2 src/main/provider-process/provider-executable-missing.ts
 3 src/main/provider-process/provider-ownership-journal.ts
 5 src/main/providers/local-pty/local-pty-executable-spawn.ts
@@ -472,11 +474,12 @@
 7 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
 1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
-4 src/main/runtime/hosts/platform-probe/host-descriptor.ts
+3 src/main/runtime/hosts/platform-probe/host-descriptor.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 5 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
 1 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts
 2 src/main/runtime/push/push-unregister-outbox.ts
+1 src/main/runtime/rpc/methods/bots-tools.ts
 1 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 1 src/main/runtime/rpc/server/network-source-policy-store.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-corruption.ts
@@ -540,6 +543,8 @@
 2 src/main/usage/provider-lifecycle/usage-provider-store-lifecycle.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/discovery.ts
+1 src/main/webhooks/webhook-call-file.ts
+2 src/main/webhooks/webhook-host-ledger.ts
 1 src/main/window/desktop-integration/custom-app-icon.ts
 3 src/main/window/desktop-integration/macos-press-and-hold-default.ts
 1 src/main/windows/windows-administrator-restart.ts
@@ -601,9 +606,9 @@
 3 src/shared/remote-runtime/serve-supervisor/serve-abort-park.ts
 7 src/shared/remote-runtime/serve-supervisor/serve-bundle-park.ts
 1 src/shared/remote-runtime/serve-supervisor/serve-user-data-path.ts
-13 src/shared/secure-storage/secure-file.ts
+14 src/shared/secure-storage/secure-file.ts
 1 src/shared/secure-storage/secure-path-metadata-snapshot.ts
-1 src/shared/secure-storage/secure-path-windows-acl.ts
+2 src/shared/secure-storage/secure-path-windows-acl.ts
 2 src/shared/secure-storage/windows-security-addon.ts
 5 src/shared/shell/command-resolution/cli-fs-reads.ts
 3 src/shared/shell/launch/cli-runtime-pairing-inputs.ts

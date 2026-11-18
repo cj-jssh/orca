@@ -5,13 +5,16 @@ import { WorktreeCardDetailsHover } from './WorktreeCardMeta'
 import { WorktreeCardMetaBadges } from '../metadata/WorktreeCardMetaBadges'
 import { WorktreeCardPortsDetails, WorktreeCardPortsTrigger } from './WorktreeCardPorts'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
+import { WorktreeCardLineActivity } from './worktree-card-line-activity'
 
 /** Ports and linked-item badges; the new card style leaves the review to the status lane.
  *  Why an element, not a component: hover triggers merge their props onto this exact div. */
 export function renderWorktreeCardIndicators(
   card: WorktreeCardController
 ): React.ReactElement | null {
-  const { worktree, hasDetails, hasPorts, showPR, showIssue, reviewInStatusLane } = card
+  const { worktree, hasDetails, showPR, showIssue, reviewInStatusLane, compactLine } = card
+  // A bot's worker line has no room for ports or branch/PR marks; its hover card lists them.
+  const hasPorts = card.hasPorts && !compactLine
   if (!hasDetails && !hasPorts) {
     return null
   }
@@ -19,9 +22,14 @@ export function renderWorktreeCardIndicators(
   const referenceItems = allReferenceItems.filter((item) =>
     item.type !== 'issue'
       ? showPR &&
+        !compactLine &&
         (!reviewInStatusLane ||
           allReferenceItems.filter((candidate) => candidate.type !== 'issue').length > 1)
-      : showIssue
+      : item.provider === 'linear'
+        ? card.showLinearIssue
+        : item.provider === 'jira'
+          ? card.showJiraIssue
+          : showIssue
   )
   return (
     <div className="flex shrink-0 items-center gap-1">
@@ -32,10 +40,13 @@ export function renderWorktreeCardIndicators(
           referenceItems={referenceItems}
           referenceDetails={card.referenceDetails}
           issue={card.metaIssue}
-          review={reviewInStatusLane ? null : card.metaReview}
+          linearIssue={card.metaLinearIssue}
+          jiraIssue={card.metaJiraIssue}
+          review={reviewInStatusLane || compactLine ? null : card.metaReview}
           comment={card.metaComment}
           automationProvenance={card.metaAutomationProvenance}
           cliProvenance={card.metaCliProvenance}
+          bot={card.metaBot}
           className="ml-0 pr-0"
         />
       )}
@@ -66,10 +77,13 @@ export function WorktreeCardMetaDetailsHover({
       referenceDetails={card.referenceDetails}
       onManageLinks={affiliateListMode ? undefined : card.handleManageLinks}
       issue={metaIssue}
+      linearIssue={card.metaLinearIssue}
+      jiraIssue={card.metaJiraIssue}
       review={metaReview}
       comment={card.metaComment}
       automationProvenance={card.metaAutomationProvenance}
       cliProvenance={card.metaCliProvenance}
+      bot={card.metaBot}
       detailsAfter={card.hasPorts ? <WorktreeCardPortsDetails ports={workspacePorts} /> : null}
       hoverControl={card.detailsHoverControl}
       onEditIssue={affiliateListMode ? undefined : card.handleEditIssue}
@@ -82,6 +96,7 @@ export function WorktreeCardMetaDetailsHover({
       onOpenIssueInBrowser={
         metaIssue && 'url' in metaIssue && metaIssue.url ? card.handleOpenIssueInBrowser : undefined
       }
+      onOpenLinearIssueInOrca={card.linearIssue?.url ? card.handleOpenLinearIssueInOrca : undefined}
       onOpenReviewInOrca={repo ? card.handleOpenReviewInOrca : undefined}
       onOpenReviewInBrowser={metaReview?.url ? card.handleOpenReviewInBrowser : undefined}
       onOpenAutomation={affiliateListMode ? undefined : card.handleOpenAutomation}
@@ -115,15 +130,23 @@ export function WorktreeCardIdentityHover({
       referenceDetails={card.referenceDetails}
       onManageLinks={affiliateListMode ? undefined : card.handleManageLinks}
       issue={hoverIssue}
+      linearIssue={card.hoverLinearIssue}
+      jiraIssue={card.hoverJiraIssue}
       review={hoverReview}
       comment={card.hoverComment}
       automationProvenance={card.metaAutomationProvenance}
       cliProvenance={card.metaCliProvenance}
+      bot={card.metaBot}
       branchName={branchName}
       workspaceTitle={workspaceTitle}
       workspaceTitleRenameDisabled={card.isDeleting || affiliateListMode}
       detailsAfter={
-        workspacePorts.length > 0 ? <WorktreeCardPortsDetails ports={workspacePorts} /> : null
+        card.compactLine || workspacePorts.length > 0 ? (
+          <>
+            {card.compactLine ? <WorktreeCardLineActivity worktreeId={worktree.id} /> : null}
+            {workspacePorts.length > 0 ? <WorktreeCardPortsDetails ports={workspacePorts} /> : null}
+          </>
+        ) : null
       }
       openDelay={100}
       hoverControl={{
@@ -152,6 +175,7 @@ export function WorktreeCardIdentityHover({
           ? card.handleOpenIssueInBrowser
           : undefined
       }
+      onOpenLinearIssueInOrca={card.linearIssue?.url ? card.handleOpenLinearIssueInOrca : undefined}
       onOpenReviewInOrca={repo ? card.handleOpenReviewInOrca : undefined}
       onOpenReviewInBrowser={hoverReview?.url ? card.handleOpenReviewInBrowser : undefined}
       onOpenAutomation={affiliateListMode ? undefined : card.handleOpenAutomation}
