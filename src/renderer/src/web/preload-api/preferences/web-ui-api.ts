@@ -1,7 +1,6 @@
 import { subscribeWebWorkspaceSleep } from '../workspaces/web-workspace-sleep-notices'
 import { savePastedTextAsWebAgentSessionAttachment } from '../agents/web-pasted-text-upload'
 import { createWebExplorerRootSync } from '../workspaces/web-explorer-root-sync'
-import { createWebJiraFilterStateApi } from '../jira/web-jira-filter-state-api'
 import { WEB_PENDING_LINK_API } from './web-pending-link-api'
 import type { PreloadApi } from '../../../../../preload/api-types'
 import { assertClipboardTextWithinLimitWithYield } from '../../../../../shared/clipboard/clipboard-text'

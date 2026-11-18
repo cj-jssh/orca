@@ -51,7 +51,6 @@ function bot(
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
     slack: null,
-    linear: null,
     github: null,
     chatSessionId: `chat-${id}`,
     createdAt: 1,

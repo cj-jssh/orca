@@ -1,18 +1,12 @@
-// How many people a bot takes: BOT_MAX_MEMBERS in all, and the cloud's limit per Linear workspace or
-// GitHub installation (a hello carries no more, so anyone past it could never ask). An add that would
+// How many people a bot takes: BOT_MAX_MEMBERS in all, and the cloud's limit per GitHub installation
+// (a hello carries no more, so anyone past it could never ask). An add that would
 // pass either is refused whole, naming who and why, so access is never granted in part or in silence.
 import * as z from 'zod'
-import {
-  BOT_MAX_MEMBERS,
-  botMemberSource,
-  gitHubMembersOf,
-  linearMembersOf,
-  type BotMember
-} from '../bot-types'
+import { BOT_MAX_MEMBERS, botMemberSource, gitHubMembersOf, type BotMember } from '../bot-types'
 import { CONNECTOR_CLIENT_LIMITS } from '../connectors/connector-cloud-contract'
 
 const BotMembersFullSchema = z.object({
-  /** `bot`: the bot's own limit; `workspace`: one Linear workspace's or GitHub installation's. */
+  /** `bot`: the bot's own limit; `workspace`: one GitHub installation's. */
   scope: z.enum(['bot', 'workspace']),
   limit: z.number(),
   /** Who could not be added, by name. */
@@ -26,9 +20,6 @@ function workspaceMembers(members: readonly BotMember[], member: BotMember): Bot
   const source = botMemberSource(member)
   if (member.workspaceId === undefined) {
     return null
-  }
-  if (source === 'linear') {
-    return linearMembersOf(members, member.workspaceId)
   }
   if (source === 'github') {
     return gitHubMembersOf(members, member.workspaceId)

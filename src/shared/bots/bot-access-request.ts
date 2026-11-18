@@ -1,14 +1,5 @@
 // A Request access ask, as its connector vouched for it, and how granting it changes the bot's people.
-import {
-  BOT_MAX_MEMBERS,
-  botLinearWorkspaces,
-  botSlackApps,
-  linearMembersOf,
-  slackMembersOf,
-  type Bot,
-  type BotMember
-} from '../bot-types'
-import { CONNECTOR_CLIENT_LIMITS } from '../connectors/connector-cloud-contract'
+import { BOT_MAX_MEMBERS, botSlackApps, slackMembersOf, type Bot, type BotMember } from '../bot-types'
 import type { ConnectorAccessRequest } from '../connector-bot-access-contract'
 
 /** The name the request goes by. */
@@ -16,13 +7,10 @@ export function accessRequestPerson(request: ConnectorAccessRequest): string {
   return request.requester.name || request.requester.handle || request.requester.id
 }
 
-/** What the connector vouches for; a display name alone can be anyone's. Linear's handle can be
- *  edited and repeated, so its email leads. */
-export function accessRequestIdentity({ source, requester }: ConnectorAccessRequest): string {
+/** What the connector vouches for; a display name alone can be anyone's. */
+export function accessRequestIdentity({ requester }: ConnectorAccessRequest): string {
   const handle = requester.handle && `@${requester.handle}`
-  return (source === 'linear' ? [requester.detail, handle] : [handle, requester.detail])
-    .filter(Boolean)
-    .join(' · ')
+  return [handle, requester.detail].filter(Boolean).join(' · ')
 }
 
 /** One connector's list of people on a bot: who it lists, and how a new person is stamped. */
@@ -67,13 +55,7 @@ function listFor(
         }
       : null
   }
-  return botLinearWorkspaces(bot).some((linear) => linear.workspaceId === workspaceId)
-    ? {
-        listed: (members) => linearMembersOf(members, workspaceId),
-        stamp: { source: 'linear', workspaceId },
-        max: CONNECTOR_CLIENT_LIMITS.maxBotWorkspaceMembers
-      }
-    : null
+  return null
 }
 
 /** A request this bot can answer: its own, from the connector and workspace it is in now. */

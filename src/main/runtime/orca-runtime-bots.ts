@@ -29,7 +29,7 @@ import type { OwnPullRequest } from '../connector-cloud/own-pr-trigger-guard'
 import { botWorkHasPrBranch } from '../bots/bot-work-pr-branch'
 import { profileAccountUserId } from '../orca-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
-import { OrcaRuntimeWithLinearCommands } from './integrations/linear/linear-commands'
+import { OrcaRuntimeWithRepositoryCommands } from './construction/runtime-repository-command-state'
 import { botStructuredSessionWiring, type WiredBot } from '../bots/bot-structured-session-wiring'
 import { botChatJournal } from '../bots/bot-chat-reads'
 import type { RuntimeStore } from './construction/runtime-store-contract'
@@ -46,7 +46,7 @@ import { backfillInstalledBotBackgroundChats } from '../bots/bot-background-chat
 import { runtimeBotItems } from '../bots/bot-items-runtime'
 import { botItemOfReport } from '../bots/bot-item-report-fact'
 
-export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithLinearCommands {
+export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithRepositoryCommands {
   /** Set at construction (orcad: as its account installs); a profile switch publishes another
    *  active profile while this store lives on. */
   protected servedOrcaProfileId: string | null = null

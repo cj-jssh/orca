@@ -5,7 +5,6 @@ import { act, renderHook } from '@testing-library/react'
 import { useAppStore } from '@/store'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { refreshBotGitHub, useBotGitHub } from './bot-github-state'
-import { refreshBotLinear, useBotLinear } from './bot-linear-state'
 import { useBotSlack } from './bot-slack-state'
 
 afterEach(() => {

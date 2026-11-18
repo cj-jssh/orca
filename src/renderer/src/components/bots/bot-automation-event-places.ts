@@ -29,11 +29,6 @@ function unnamedPlaces(source: Rule['source'], count: number): string {
         count,
         defaultValue_one: 'a repository'
       })
-    case 'linear':
-      return translate('automations.botEvents.unnamed.linearTeam', '{{count}} Linear teams', {
-        count,
-        defaultValue_one: 'a Linear team'
-      })
   }
 }
 

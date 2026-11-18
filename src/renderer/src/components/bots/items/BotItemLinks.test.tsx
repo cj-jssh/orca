@@ -8,7 +8,6 @@ import slackLogo from '@/assets/connector-brands/slack.svg'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItemLinkView } from '../../../../../shared/bots/bot-items'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import type { PRInfo } from '../../../../../shared/github/pull-requests/pull-request-types'
 import type { AppState } from '@/store/types'
 
@@ -75,7 +74,6 @@ const BOT: Bot = {
   members: [],
   slack: null,
   chatSessionId: null,
-  linear: null,
   github: null,
   createdAt: 1,
   updatedAt: 1
@@ -146,9 +144,6 @@ const FIX_LOGIN: LinearIssue = {
 
 it('titles a Linear issue from Orca’s Linear cache, beside its identifier', () => {
   useAppStore.setState({
-    linearIssueCache: {
-      'ENG-12': { data: FIX_LOGIN, fetchedAt: 1 }
-    }
   })
   render(
     <BotItemLinks

@@ -106,11 +106,6 @@ describe('cloudTriggerPeopleSearch', () => {
         { appId: 'A2', teamId: 'T2' },
         { appId: 'A3', teamId: 'T3' }
       ],
-      linear: { workspaceId: 'w1', workspaceName: 'One' },
-      linearWorkspaces: [
-        { workspaceId: 'w1', workspaceName: 'One' },
-        { workspaceId: 'w2', workspaceName: 'Two' }
-      ]
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the search calls only the three lookups stubbed here.
     const cloud = client as unknown as BotsCloudClient

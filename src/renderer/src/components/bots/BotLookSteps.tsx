@@ -15,7 +15,6 @@ import {
   type LookStep
 } from '../../../../shared/bots/bot-look-steps'
 import { GitHubIcon } from '../icons/GitHubIcon'
-import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 
 const SOURCE_ICONS = { slack: SlackIcon, linear: LinearIcon, github: GitHubIcon } as const

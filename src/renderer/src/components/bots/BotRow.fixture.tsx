@@ -35,7 +35,6 @@ function bot(id: string, name: string, fields: Partial<Bot> = {}): Bot {
     },
     members: [],
     slack: null,
-    linear: null,
     github: null,
     chatSessionId: `chat-${id}`,
     createdAt: 1,

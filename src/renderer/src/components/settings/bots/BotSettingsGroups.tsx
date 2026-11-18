@@ -14,7 +14,6 @@ import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/executi
 import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
 import { useGoogleHost } from '@/components/bots/google/google-connect-client'
-import { LinearAccountSettings } from '@/components/bots/linear/LinearAccountSettings'
 import {
   slackWorkspaces,
   SlackWorkspacesSettings

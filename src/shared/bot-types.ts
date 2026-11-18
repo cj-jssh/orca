@@ -66,7 +66,7 @@ export const BotMemberSchema = z.object({
   name: z.string(),
   /** The connector the id belongs to, e.g. `slack`. Absent on entries saved before sources, which are all Slack; any string, so a newer source never voids the bot. */
   source: z.string().min(1).optional(),
-  /** The service's workspace the id belongs to: a Linear workspace, or a Slack team. A Slack entry without one is in the bot's first Slack workspace. */
+  /** The service's workspace the id belongs to, e.g. a Slack team. A Slack entry without one is in the bot's first Slack workspace. */
   workspaceId: z.string().min(1).optional(),
   /** The service's picture of them, as it gave it when they were added; Slack's only. */
   avatarUrl: optionalConnectorAvatarUrl
@@ -81,14 +81,6 @@ export const BotNotificationsSchema = z.object({
 /** The bot's own Slack app, once created; its install state is read from the cloud. */
 export const BotSlackAppSchema = z.object({ appId: z.string().min(1), teamId: z.string().min(1) })
 
-/** The Linear workspace the bot takes requests in, through Orca's one shared Linear app. */
-export const BotLinearSchema = z.object({
-  workspaceId: z.string().min(1),
-  workspaceName: z.string(),
-  /** linear.app/<urlKey>, which tells apart workspaces that share a name. */
-  urlKey: z.string().optional()
-})
-
 /** The bot answers on GitHub, in every installation of Orca's one shared GitHub app the owner's link can see but the removed ones. */
 export const BotGitHubSchema = z.object({
   removedInstallationIds: z.array(z.string().min(1)).max(100).optional()
@@ -101,7 +93,6 @@ const BotLinkOwner = { ownerUserId: z.string().min(1).optional() }
 export const BOT_MAX_CONNECTOR_WORKSPACES = 8
 export const BOT_MAX_SKILL_PROJECTS = 20
 const BotSlackLinkSchema = BotSlackAppSchema.extend(BotLinkOwner)
-const BotLinearLinkSchema = BotLinearSchema.extend(BotLinkOwner)
 
 export const BotItemsStaleSchema = z.union([
   z.literal(3),
@@ -135,9 +126,6 @@ export const BotSchema = z.object({
   slack: BotSlackLinkSchema.nullable(),
   /** Every Slack workspace the bot is in, first one first; absent on bots saved before several. */
   slackApps: z.array(BotSlackLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-  /** The first of linearWorkspaces, as `slack` is of slackApps. */
-  linear: BotLinearLinkSchema.nullable().default(null),
-  linearWorkspaces: z.array(BotLinearLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
   github: BotGitHubSchema.extend(BotLinkOwner).nullable().default(null),
   /** Whether a new Slack thread the owner starts posts the owner's Orca messages back to it; absent is on.
    *  Threads others start, and the owner's teammates' DMs, start off whatever this says. */
@@ -201,29 +189,18 @@ export type BotAgent = (typeof BOT_AGENTS)[number]
 export type BotMember = z.infer<typeof BotMemberSchema>
 export type BotNotifications = z.infer<typeof BotNotificationsSchema>
 export type BotSlackApp = z.infer<typeof BotSlackAppSchema>
-export type BotLinear = z.infer<typeof BotLinearSchema>
 export type BotGitHub = z.infer<typeof BotGitHubSchema>
 export type Bot = z.infer<typeof BotSchema>
 export type BotSlackLink = z.infer<typeof BotSlackLinkSchema>
-export type BotLinearLink = z.infer<typeof BotLinearLinkSchema>
 
 /** Every Slack workspace the bot is in, first one first. */
 export function botSlackApps(bot: Pick<Bot, 'slack' | 'slackApps'>): BotSlackLink[] {
   return bot.slackApps ?? (bot.slack ? [bot.slack] : [])
 }
 
-/** Every Linear workspace the bot takes requests in, first one first. */
-export function botLinearWorkspaces(
-  bot: Pick<Bot, 'linear' | 'linearWorkspaces'>
-): BotLinearLink[] {
-  return bot.linearWorkspaces ?? (bot.linear ? [bot.linear] : [])
-}
-
-/** Whether the cloud can bring the bot work: a Slack app, a Linear workspace or a GitHub link. */
-export function botHasConnector(
-  bot: Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github'>
-): boolean {
-  return botSlackApps(bot).length > 0 || botLinearWorkspaces(bot).length > 0 || bot.github !== null
+/** Whether the cloud can bring the bot work: a Slack app or a GitHub link. */
+export function botHasConnector(bot: Pick<Bot, 'slack' | 'slackApps' | 'github'>): boolean {
+  return botSlackApps(bot).length > 0 || bot.github !== null
 }
 
 /**
@@ -278,11 +255,6 @@ export function withoutBotMember(members: readonly BotMember[], key: BotMemberKe
       botMemberSource(member) !== key.source ||
       (key.workspaceId !== undefined && member.workspaceId !== key.workspaceId)
   )
-}
-
-/** The Linear people allowed to ask the bot in one Linear workspace. */
-export function linearMembersOf(members: readonly BotMember[], workspaceId: string): BotMember[] {
-  return botMembersFrom(members, 'linear').filter((member) => member.workspaceId === workspaceId)
 }
 
 /**

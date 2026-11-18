@@ -45,12 +45,6 @@ export const EVENT_WORDS: EventWords = {
     workflow_finished:
       'the one GitHub Actions run that run= names finishes, whatever its result (its reserved result token is [conclusion=failure] for a failure)'
   },
-  linear: {
-    assigned: "you're assigned an issue in Linear",
-    mentioned: 'your owner is mentioned in a Linear comment',
-    issue_created: 'a Linear issue is created',
-    issue_moved: 'a Linear issue moves to another status'
-  },
   webhook: { call: "the automation's webhook URL is called" },
   gmail: { new_email: 'a new email arrives' },
   calendar: { starting_soon: 'an event on your calendar starts soon' }
@@ -79,5 +73,4 @@ export const PLACE_WORDS: Record<ConnectorEventSource, string> = {
 export const SUBJECT_WORDS: Record<ConnectorEventSource, string> = {
   slack: 'one thread: a pasted message link or a ref',
   github: 'one issue or pull request: owner/name#482, a link or a ref',
-  linear: 'one issue: ENG-123, a link or a ref'
 }

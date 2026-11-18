@@ -16,7 +16,7 @@ import { CONNECTOR_SOURCE_NAMES } from './connectors/external-conversation-link'
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
 // cloudSignedOut: the bot's host is signed out of Orca, so nothing reaches it through Orca Cloud.
 export type BotConnectors = Pick<Bot, 'name'> &
-  Partial<Pick<Bot, 'slack' | 'github' | 'linear' | 'google'>> & {
+  Partial<Pick<Bot, 'slack' | 'github' | 'google'>> & {
     webhooks?: boolean
     cloudSignedOut?: boolean
     /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
@@ -34,7 +34,6 @@ export function botEventSources(bot: BotConnectors): AutomationEventSource[] {
   const connected: Record<AutomationEventSource, unknown> = {
     slack: bot.slack,
     github: bot.github,
-    linear: bot.linear,
     webhook: bot.webhooks === true,
     // Google events come from this host's own sign-in, once the owner turns Google on for the bot.
     gmail: bot.google === true,
@@ -61,7 +60,7 @@ export function unheardEventTriggers<Rule extends EventRule>(
 const googleOff = (bot: BotConnectors) =>
   `Google is off for ${bot.name}; its owner can turn it on with \`orca google bot "${bot.name}" --on\``
 
-// "Slack", "Slack or GitHub", "Slack, GitHub or Linear".
+// "Slack", "Slack or GitHub", "Slack, GitHub or Google".
 function connectorNames(
   sources: readonly ConnectorEventSource[],
   conjunction: 'or' | 'and'
@@ -72,7 +71,7 @@ function connectorNames(
     : (names[0] ?? '')
 }
 
-/** The rules whose events come through Orca Cloud: Slack, GitHub, Linear and webhooks. */
+/** The rules whose events come through Orca Cloud: Slack, GitHub, Google and webhooks. */
 export function cloudEventRules<Rule extends EventRule>(triggers: readonly Rule[]): Rule[] {
   return triggers.filter(({ source }) => isConnectorSource(source) || source === 'webhook')
 }

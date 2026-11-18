@@ -55,8 +55,6 @@ export function buildWorktreeCardPresentation(card: WorktreeCardController) {
     metaCliProvenance,
     metaBot,
     hoverIssue,
-    hoverLinearIssue,
-    hoverJiraIssue,
     hoverReview,
     hoverComment,
     showDeleteQuickAction
@@ -133,8 +131,6 @@ export function buildWorktreeCardPresentation(card: WorktreeCardController) {
       (getWorkspaceAttachments(worktree).length > 0 ||
         hasWorktreeCardDetails({
           issue: hoverIssue,
-          linearIssue: hoverLinearIssue,
-          jiraIssue: hoverJiraIssue,
           review: hoverReview,
           comment: hoverComment,
           automationProvenance: metaAutomationProvenance,

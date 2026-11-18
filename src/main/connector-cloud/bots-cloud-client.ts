@@ -1,4 +1,4 @@
-// A bot's Slack app, the account's Slack config grants and its Linear and GitHub links, as the
+// A bot's Slack app, the account's Slack config grants and its GitHub links, as the
 // signed-in account sees them in Orca Cloud.
 import { z } from 'zod'
 import {
@@ -13,11 +13,6 @@ import {
   type ConnectorBotAvatarRequest,
   type ConnectorBotSlackPostAsRequest
 } from '../../shared/connector-bot-slack-contract'
-import {
-  BOT_LINEAR_OFF,
-  ConnectorLinearMembersResponse,
-  ConnectorLinearState
-} from '../../shared/connector-bot-linear-contract'
 import {
   BOT_GITHUB_OFF,
   ConnectorGitHubState,
@@ -63,14 +58,7 @@ function answer<T>(result: ConnectorResult<T>): BotSlackResult<T> {
   return { ok: false, error }
 }
 
-/** A cloud with Linear off has no Linear routes, so a bare 404 reads as "Coming soon"; a 404 with a code (not_linked, unknown_issue…) is that code. */
-function linearAnswer<T>(result: ConnectorResult<T>): BotSlackResult<T> {
-  return !result.ok && result.status === 404 && result.error === null
-    ? { ok: false, error: BOT_LINEAR_OFF }
-    : answer(result)
-}
-
-/** As for Linear: a bare 404 is a cloud with GitHub off. */
+/** A bare 404 is a cloud with GitHub off. */
 function gitHubAnswer<T>(result: ConnectorResult<T>): BotSlackResult<T> {
   return !result.ok && result.status === 404 && result.error === null
     ? { ok: false, error: BOT_GITHUB_OFF }
@@ -78,9 +66,9 @@ function gitHubAnswer<T>(result: ConnectorResult<T>): BotSlackResult<T> {
 }
 
 function sourceAnswer(
-  source: ConnectorConnectSource
+  _source: ConnectorConnectSource
 ): <T>(result: ConnectorResult<T>) => BotSlackResult<T> {
-  return source === 'linear' ? linearAnswer : gitHubAnswer
+  return gitHubAnswer
 }
 
 /** A cloud with bots off, or from before access requests, has none to list. */
@@ -93,8 +81,6 @@ function accessListAnswer(
 }
 
 export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
-  const linearWorkspace = (workspaceId: string): string =>
-    `${CONNECTOR_PATHS.linear}/workspaces/${encodeURIComponent(workspaceId)}`
   const botSlack = (botId: string): string =>
     `${CONNECTOR_PATHS.bots}/${encodeURIComponent(botId)}/slack`
   return {
@@ -190,37 +176,6 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           undefined,
           ConnectorBotSlackMembersResponse,
           { method: 'GET' }
-        )
-      ),
-    linearState: async () =>
-      linearAnswer(
-        await cloud.call(`${CONNECTOR_PATHS.linear}/state`, undefined, ConnectorLinearState, {
-          method: 'GET'
-        })
-      ),
-    unlinkLinear: async (workspaceId: string) =>
-      linearAnswer(
-        await cloud.call(linearWorkspace(workspaceId), undefined, z.undefined(), {
-          method: 'DELETE'
-        })
-      ),
-    linearMembers: async (workspaceId: string, query: string) =>
-      linearAnswer(
-        await cloud.call(
-          `${linearWorkspace(workspaceId)}/members?q=${encodeURIComponent(query)}`,
-          undefined,
-          ConnectorLinearMembersResponse,
-          { method: 'GET' }
-        )
-      ),
-    /** Null clears it, so a request naming no bot asks which one. */
-    setLinearDefaultBot: async (workspaceId: string, botId: string | null) =>
-      linearAnswer(
-        await cloud.call(
-          `${linearWorkspace(workspaceId)}/default-bot`,
-          { v: 1, botId },
-          z.undefined(),
-          { method: 'PUT' }
         )
       ),
     /** Starts the one-trip sign-in; it returns to `loopback` or, without one, to orca://<source>/link. */

@@ -37,7 +37,6 @@ function bot(id: string, name: string, mascot: BotMascotId, sidebarOrder: number
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     members: [],
     slack: null,
-    linear: null,
     github: null,
     chatSessionId: `chat-${id}`,
     sidebarOrder,

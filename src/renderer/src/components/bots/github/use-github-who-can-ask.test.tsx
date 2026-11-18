@@ -66,7 +66,6 @@ function bot(members: BotMember[]): Bot {
     },
     members,
     slack: null,
-    linear: null,
     github: null,
     chatSessionId: null,
     createdAt: 1,

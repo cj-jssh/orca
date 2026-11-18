@@ -14,7 +14,7 @@ import { BotAppBrandLogo } from '../bots/apps/BotAppBrandLogo'
 import { BOT_CONNECTORS, connectorAddAccessLabel, connectorAdded } from '../bots/bot-connectors'
 import { useConnectorSetup } from '../bots/ConnectorSetupDialogs'
 import { useGoogleHost } from '../bots/google/google-connect-client'
-import { botLinearWorkspaces, botSlackApps, type Bot } from '../../../../shared/bot-types'
+import { botSlackApps, type Bot } from '../../../../shared/bot-types'
 import {
   CONNECTOR_OFFER_NAMES,
   type ConnectorOffer,
@@ -77,11 +77,6 @@ function offerFootnote(source: ConnectorOfferSource): string | null {
       return translate(
         'components.native-chat.connectorOffer.githubAsYou',
         'It can also work in GitHub as you, through your gh login.'
-      )
-    case 'linear':
-      return translate(
-        'components.native-chat.connectorOffer.linearAsYou',
-        'It can also work in Linear as you, through your own Linear sign-in in Orca.'
       )
     case 'slack':
     case 'google':
@@ -253,12 +248,5 @@ export function NativeChatConnectorOfferCard({
       return <GitHubOffer {...props} />
     case 'google':
       return <GoogleOffer {...props} />
-    case 'linear':
-      return (
-        <OfferCard
-          {...props}
-          names={botLinearWorkspaces(bot).map((entry) => entry.workspaceName)}
-        />
-      )
   }
 }

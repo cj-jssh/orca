@@ -102,7 +102,6 @@ describe('migrateBotAutomationPlaces', () => {
             ...slackBot,
             // The key older clients read stays; the ref rides beside it.
             resultsTo: {
-              linearIssue: 'ENG-7',
               ref: 'linear:org-1:issue-7',
               label: 'ENG-7 Flaky login'
             }

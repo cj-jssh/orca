@@ -27,7 +27,6 @@ const bot: Bot = {
   members: [{ id: 'U-sam', name: 'Sam Lee' }],
   slack: { appId: 'A1', teamId: 'T05' },
   chatSessionId: null,
-  linear: null,
   github: null,
   createdAt: 1,
   updatedAt: 1

@@ -5,7 +5,6 @@ import { useMemo } from 'react'
 import { botTarget, ownBotHost } from '@/lib/bot-hosts'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useBotGitHub } from '@/lib/bot-github-state'
-import { useBotLinear } from '@/lib/bot-linear-state'
 import { useBotSlack } from '@/lib/bot-slack-state'
 import {
   botLinearWorkspaces,
@@ -17,7 +16,6 @@ import {
 import type { ComposioConnection } from '../../../../shared/composio/composio-apps'
 import { botToolsSupported } from '../../../../shared/bot-tools'
 import type { BotGitHubView } from '@/lib/bot-github-state'
-import type { BotLinearView } from '@/lib/bot-linear-state'
 import type { BotSlackView } from '@/lib/bot-slack-state'
 import type { GoogleHostView } from './google/google-connect-client'
 import type { ComposioBotView } from './composio/composio-client'
@@ -27,7 +25,6 @@ import { botToolAppNeedsOwner, botToolApps, type BotToolApp } from './apps/bot-t
 import { useBotTools, type BotToolsCheck, type BotToolsView } from './bot-tool-checks'
 import { gitHubCardFace } from './github/BotGitHubCard'
 import { useGoogleHost } from './google/google-connect-client'
-import { linearCardFace } from './linear/BotLinearCard'
 import { slackCardFace } from './slack/BotSlackCard'
 import {
   botConnectorTitles,
@@ -64,7 +61,6 @@ export type ComposioProblem = 'key' | 'unread' | null
 /** What the list is built from: the stores each connector's row reads. */
 export type BotConnectorSources = {
   slack: BotSlackView
-  linear: BotLinearView
   github: BotGitHubView
   google: GoogleHostView
   composio: ComposioBotView
@@ -141,7 +137,6 @@ export function botConnectorEntries(
       {
         kind: 'linear',
         key: `linear:${workspace.workspaceId}`,
-        linear: workspace,
         needsOwner: linearCardFace(workspace, linear, null).status?.tone === 'attention'
       },
       { service: 'Linear', place: workspace.workspaceName }

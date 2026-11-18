@@ -1,6 +1,6 @@
 // `orca bot connectors`: per service, the tool a bot uses, who it acts as, whether it is signed in on
 // this computer, and whether Orca Cloud wakes it there; with the workspaces it is in, as refs.
-import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
+import { botSlackApps, type Bot } from '../bot-types'
 import { CONNECTOR_OFFER_NAMES, type ConnectorOfferSource } from './bot-connector-offer'
 import type { GoogleAccountView, GoogleServiceReadiness } from '../google/google-connect-types'
 import { GOOGLE_SERVICE_INFO } from '../google/google-scopes'
@@ -35,15 +35,10 @@ export type BotConnectorsView = {
 
 export const GH_SIGNED_OUT = 'Run `gh auth login` on this computer.'
 export const GH_MISSING = 'Install the GitHub CLI (gh) on this computer, then run `gh auth login`.'
-export const LINEAR_NO_KEY =
-  'Connect Linear to your bot, or add a Linear API key in Settings › Integrations.'
-
-// linear: a Linear API key or a Connect Linear login on this computer.
 // google: the Google accounts connected on this computer; absent from hosts that report none.
 // googleApp: whether this computer has a Google app (client) to sign in with.
 export type LocalSignIns = {
   gh: 'signed-in' | 'signed-out' | 'missing'
-  linear: boolean
   google?: readonly GoogleAccountView[]
   googleApp?: boolean
 }
@@ -104,7 +99,7 @@ function googleService(
 
 /** Each service's row, from the bot's links and what this computer is signed in to. */
 export function botConnectorServices(
-  bot: Pick<Bot, 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'github' | 'google'>,
+  bot: Pick<Bot, 'slack' | 'slackApps' | 'github' | 'google'>,
   local: LocalSignIns,
   slackApproveUrl?: string
 ): BotConnectorService[] {
@@ -119,14 +114,6 @@ export function botConnectorServices(
         ? {}
         : { gap: local.gh === 'missing' ? GH_MISSING : GH_SIGNED_OUT }),
       wakes: bot.github !== null
-    },
-    {
-      source: 'linear',
-      tool: 'orca linear',
-      actsAs: 'owner',
-      signedIn: local.linear,
-      ...(local.linear ? {} : { gap: LINEAR_NO_KEY }),
-      wakes: botLinearWorkspaces(bot).length > 0
     },
     {
       source: 'slack',

@@ -122,7 +122,6 @@ export const EVAL_BOT = {
   name: 'Ranger',
   slack: { appId: 'A0EVAL', teamId: 'T0EVAL' },
   github: {},
-  linear: { workspaceId: 'lin-eval', workspaceName: 'Eval' }
 }
 
 const HOME_PREFIX = 'orca-bot-eval-home-'

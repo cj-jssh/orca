@@ -532,7 +532,6 @@ Keeps a list of questions nobody has answered.
       botId: bot.id,
       updates: {
         slack: { appId: 'A1', teamId: 'T1', ownerUserId: 'user-x' },
-        linear: { workspaceId: 'w', workspaceName: 'W', ownerUserId: 'user-x' },
         github: { ownerUserId: 'user-x' }
       }
     })
@@ -575,10 +574,6 @@ Keeps a list of questions nobody has answered.
     accountUserId = 'user-b'
     const both = await owned.update(bot.id, (saved) => ({
       slackApps: [...(saved.slackApps ?? []), { appId: 'A2', teamId: 'T2' }],
-      linearWorkspaces: [
-        { workspaceId: 'w1', workspaceName: 'One' },
-        { workspaceId: 'w2', workspaceName: 'Two' }
-      ]
     }))
     expect(both.slackApps).toEqual([
       { appId: 'A1', teamId: 'T1', ownerUserId: 'user-a' },
@@ -589,7 +584,6 @@ Keeps a list of questions nobody has answered.
 
     const firstGone = await owned.update(bot.id, (saved) => ({
       slackApps: (saved.slackApps ?? []).slice(1),
-      linearWorkspaces: []
     }))
     expect(firstGone.slack).toEqual({ appId: 'A2', teamId: 'T2', ownerUserId: 'user-b' })
     expect(firstGone.linear).toBeNull()
@@ -678,7 +672,6 @@ Keeps a list of questions nobody has answered.
       store.saveBot({
         ...legacy,
         slack: { appId: 'A1', teamId: 'T1' },
-        linear: { workspaceId: 'w', workspaceName: 'W' },
         github: {}
       })
 

@@ -33,7 +33,6 @@ describe('orca bot connectors', () => {
       ...bot,
       slackApps: [{ teamId: 'T1', appId: 'A1' }],
       github: {},
-      linearWorkspaces: [{ organizationId: 'o1', workspaceName: 'Acme' }]
     }
     const services = botConnectorServices(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: botConnectorServices reads only whether each link is there.

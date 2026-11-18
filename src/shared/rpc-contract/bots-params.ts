@@ -13,7 +13,6 @@ import {
   NewBotNameSchema,
   BotNotificationsSchema,
   BotGitHubSchema,
-  BotLinearSchema,
   BotSlackAppSchema,
   botMemberSource,
   botSlackApps,
@@ -140,9 +139,6 @@ export const BotUpdate = z.object({
       /** The bot's only Slack workspace; slackApps sets several. */
       slack: BotSlackAppSchema.nullable().optional(),
       slackApps: z.array(BotSlackAppSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-      /** The bot's only Linear workspace; linearWorkspaces sets several. */
-      linear: BotLinearSchema.nullable().optional(),
-      linearWorkspaces: z.array(BotLinearSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
       github: BotGitHubSchema.nullable().optional(),
       skillProjects: z.array(z.string().min(1)).max(BOT_MAX_SKILL_PROJECTS).optional(),
       // Only the changed fields; the host merges them into the saved setting.
@@ -343,7 +339,7 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     next.tidyUp = patchTidyUp(botTidyUp(bot), tidyUp, Date.now())
   }
   next.members = applyBotMemberUpdates(next.members, { removeMember, removeMembers, addMembers })
-  // `slack` and `linear` mirror the first of their lists, for readers that know one workspace.
+  // `slack` mirrors the first of its list, for readers that know one workspace.
   if (rest.slackApps) {
     next.slack = rest.slackApps[0] ?? null
   } else if (rest.slack !== undefined) {
@@ -365,11 +361,6 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
         member.workspaceId === undefined ||
         teams.has(member.workspaceId)
     )
-  }
-  if (rest.linearWorkspaces) {
-    next.linear = rest.linearWorkspaces[0] ?? null
-  } else if (rest.linear !== undefined) {
-    next.linearWorkspaces = rest.linear ? [rest.linear] : []
   }
   if (permissionMode === null) {
     delete next.permissionMode

@@ -20,7 +20,6 @@ describe('bot event sources', () => {
         name: 'Ranger',
         slack: SLACK,
         github: null,
-        linear: LINEAR
       })
     ).toEqual(['slack', 'linear'])
     // An older host's bot carries only the connectors that host has.

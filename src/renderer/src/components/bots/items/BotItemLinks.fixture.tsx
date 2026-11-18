@@ -1,7 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
 import type { BotItemLinkView } from '../../../../../shared/bots/bot-items'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import { useRef } from 'react'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
@@ -87,12 +86,6 @@ export const liveWorkersAndPr = defineFixture({
 export const mixedLinks = defineFixture({
   width: 400,
   store: {
-    linearIssueCache: {
-      'ENG-4120': {
-        data: SHARE_DIALOG_ISSUE,
-        fetchedAt: now
-      }
-    }
   },
   render: () =>
     frame([

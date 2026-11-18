@@ -43,7 +43,6 @@ vi.mock('@/store', () => {
     gitConflictOperationByWorktree: {},
     hostedReviewCache,
     issueCache,
-    linearIssueCache: {},
     openModal,
     openTaskPage,
     projectGroups,

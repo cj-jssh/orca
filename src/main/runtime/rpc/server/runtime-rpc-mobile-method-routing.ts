@@ -16,10 +16,6 @@ export const EXECUTION_HOST_METHODS = [
   'orcaAccount.status',
   'orcaAccount.subscribe',
   'orcaAccount.unsubscribe',
-  'ui.getJiraQuickFilters',
-  'ui.setJiraQuickFilters',
-  'ui.getJiraSavedFilters',
-  'ui.mutateJiraSavedFilters',
   'agent.launch',
   'agent.launchReplay',
   // Agent ids, chat records and transcripts live on the host that runs the agent.
@@ -186,7 +182,6 @@ export const EXECUTION_HOST_METHODS = [
   'hostedReview.createStacked',
   'hostedReview.forBranch',
   'hostedReview.getCreationEligibility',
-  'linear.resolveCurrentIssue',
   'markdown.readTab',
   'markdown.saveTab',
   'nativeChat.readSession',

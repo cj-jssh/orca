@@ -33,7 +33,6 @@ export function newBotRecord(
     chatSessionId: null,
     firstRun: true,
     ...(input.importFrom ? { importedFrom: importedFrom(input.importFrom) } : {}),
-    linear: null,
     github: null,
     createdAt: now,
     updatedAt: now

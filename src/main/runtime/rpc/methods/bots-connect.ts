@@ -15,7 +15,6 @@ import {
   startConnectorTrip,
   waitConnectorTrip
 } from '../../../connector-cloud/connector-connect-trips'
-import { keepConnectedLinearLogin } from '../../../linear/accounts/linear-login-store'
 import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../../../../cloud/packages/connector-contract/src/connect-messages'
 import { defineMethod, InvalidArgumentError } from '../core'
 import { withHostCloudClient } from './bots-slack'

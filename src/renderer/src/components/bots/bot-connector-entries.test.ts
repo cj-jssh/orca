@@ -17,8 +17,6 @@ const bot: Bot = {
   notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
   members: [],
   slack: { appId: 'A1', teamId: 'T1' },
-  linear: null,
-  linearWorkspaces: [{ workspaceId: 'org-1', workspaceName: 'Acme' }],
   github: null,
   google: true,
   chatSessionId: null,
@@ -45,23 +43,6 @@ function sources(overrides: Partial<BotConnectorSources> = {}): BotConnectorSour
         appId: 'A1',
         botUserId: 'UB',
         installerUserId: 'U1'
-      }
-    },
-    linear: {
-      status: 'ready',
-      linear: {
-        installUrl: 'https://connector.example/linear',
-        workspaces: [
-          {
-            workspaceId: 'org-1',
-            name: 'Acme',
-            urlKey: 'acme',
-            installed: true,
-            userId: 'L1',
-            userName: 'Dana',
-            defaultBotId: null
-          }
-        ]
       }
     },
     github: { status: 'off' },
@@ -103,10 +84,6 @@ describe('botConnectorEntries', () => {
     const entries = botConnectorEntries(
       bot,
       sources({
-        linear: {
-          status: 'ready',
-          linear: { installUrl: 'https://connector.example/linear', workspaces: [] }
-        },
         composio: {
           status: { key: 'ok', limit: null, added: true },
           connections: {
@@ -195,11 +172,6 @@ describe('botConnectorEntries', () => {
               { name: 'vercel', detail: 'https://mcp.vercel.com', remote: true },
               { name: 'docs', detail: 'https://docs.example.com/mcp', remote: true },
               { name: 'metrics', detail: 'node metrics-mcp/index.js', remote: false },
-              {
-                name: 'composio',
-                detail: 'https://backend.composio.dev/tool_router/s1/mcp',
-                remote: true
-              }
             ],
             inherited: []
           },

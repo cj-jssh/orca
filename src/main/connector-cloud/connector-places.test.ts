@@ -51,7 +51,6 @@ describe('connector places', () => {
       ],
       slack: null,
       chatSessionId: null,
-      linear: null,
       github: null,
       createdAt: 1,
       updatedAt: 1
@@ -97,22 +96,12 @@ describe('connector places', () => {
         { id: uuid(2), name: 'Cy', source: 'linear', workspaceId: 'org-2' }
       ],
       slack: null,
-      linear: { workspaceId: 'org-1', workspaceName: 'Acme' },
       github: null,
       chatSessionId: null,
       createdAt: 1,
       updatedAt: 1
     }
     expect(connectorBots({ getBots: () => [bot] })).toEqual([
-      {
-        id: 'b1',
-        name: 'Reviewer',
-        agent: 'claude',
-        members: ['U01'],
-        paused: false,
-        handle: 'reviewer',
-        sharedAppWorkspaces: [{ source: 'linear', workspaceId: 'org-1', members: [uuid(1)] }]
-      }
     ])
 
     // The cloud takes at most maxBotWorkspaceMembers people per workspace.
@@ -144,7 +133,6 @@ describe('connector places', () => {
         { id: '583231', name: 'octocat', source: 'github' }
       ],
       slack: null,
-      linear: { workspaceId: 'org-1', workspaceName: 'Acme' },
       github: {},
       chatSessionId: null,
       createdAt: 1,
@@ -188,11 +176,6 @@ describe('connector places', () => {
       ],
       slack: t1,
       slackApps: [t1, { appId: 'A2', teamId: 'T2' }],
-      linear: { workspaceId: 'org-1', workspaceName: 'Acme' },
-      linearWorkspaces: [
-        { workspaceId: 'org-1', workspaceName: 'Acme' },
-        { workspaceId: 'org-2', workspaceName: 'Beta' }
-      ],
       github: { removedInstallationIds: ['101'] },
       chatSessionId: null,
       createdAt: 1,
@@ -239,7 +222,6 @@ describe('connector places', () => {
       members: sixty,
       slack: teams[0] ?? null,
       slackApps: teams,
-      linear: null,
       github: {},
       chatSessionId: null,
       createdAt: 1,
@@ -302,10 +284,6 @@ describe('connector places', () => {
         { id: 'not-a-number', name: '', source: 'github' }
       ],
       slack: null,
-      linear: {
-        workspaceId: 'w'.repeat(CONNECTOR_CLIENT_LIMITS.maxBotIdLength),
-        workspaceName: 'A'
-      },
       github: {},
       chatSessionId: null,
       createdAt: 1,

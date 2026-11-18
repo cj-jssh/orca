@@ -25,11 +25,7 @@ export function renderWorktreeCardIndicators(
         !compactLine &&
         (!reviewInStatusLane ||
           allReferenceItems.filter((candidate) => candidate.type !== 'issue').length > 1)
-      : item.provider === 'linear'
-        ? card.showLinearIssue
-        : item.provider === 'jira'
-          ? card.showJiraIssue
-          : showIssue
+      : showIssue
   )
   return (
     <div className="flex shrink-0 items-center gap-1">
@@ -40,8 +36,6 @@ export function renderWorktreeCardIndicators(
           referenceItems={referenceItems}
           referenceDetails={card.referenceDetails}
           issue={card.metaIssue}
-          linearIssue={card.metaLinearIssue}
-          jiraIssue={card.metaJiraIssue}
           review={reviewInStatusLane || compactLine ? null : card.metaReview}
           comment={card.metaComment}
           automationProvenance={card.metaAutomationProvenance}
@@ -77,8 +71,6 @@ export function WorktreeCardMetaDetailsHover({
       referenceDetails={card.referenceDetails}
       onManageLinks={affiliateListMode ? undefined : card.handleManageLinks}
       issue={metaIssue}
-      linearIssue={card.metaLinearIssue}
-      jiraIssue={card.metaJiraIssue}
       review={metaReview}
       comment={card.metaComment}
       automationProvenance={card.metaAutomationProvenance}
@@ -96,7 +88,6 @@ export function WorktreeCardMetaDetailsHover({
       onOpenIssueInBrowser={
         metaIssue && 'url' in metaIssue && metaIssue.url ? card.handleOpenIssueInBrowser : undefined
       }
-      onOpenLinearIssueInOrca={card.linearIssue?.url ? card.handleOpenLinearIssueInOrca : undefined}
       onOpenReviewInOrca={repo ? card.handleOpenReviewInOrca : undefined}
       onOpenReviewInBrowser={metaReview?.url ? card.handleOpenReviewInBrowser : undefined}
       onOpenAutomation={affiliateListMode ? undefined : card.handleOpenAutomation}
@@ -130,8 +121,6 @@ export function WorktreeCardIdentityHover({
       referenceDetails={card.referenceDetails}
       onManageLinks={affiliateListMode ? undefined : card.handleManageLinks}
       issue={hoverIssue}
-      linearIssue={card.hoverLinearIssue}
-      jiraIssue={card.hoverJiraIssue}
       review={hoverReview}
       comment={card.hoverComment}
       automationProvenance={card.metaAutomationProvenance}
@@ -175,7 +164,6 @@ export function WorktreeCardIdentityHover({
           ? card.handleOpenIssueInBrowser
           : undefined
       }
-      onOpenLinearIssueInOrca={card.linearIssue?.url ? card.handleOpenLinearIssueInOrca : undefined}
       onOpenReviewInOrca={repo ? card.handleOpenReviewInOrca : undefined}
       onOpenReviewInBrowser={hoverReview?.url ? card.handleOpenReviewInBrowser : undefined}
       onOpenAutomation={affiliateListMode ? undefined : card.handleOpenAutomation}

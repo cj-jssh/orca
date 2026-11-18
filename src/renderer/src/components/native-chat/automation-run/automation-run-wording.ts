@@ -19,7 +19,6 @@ const KEYS: Record<AutomationRunCopyKey, string> = {
   runNow: 'components.native-chat.automationRun.runNow',
   github: 'components.native-chat.automationRun.github',
   slack: 'components.native-chat.automationRun.slack',
-  linear: 'components.native-chat.automationRun.linear',
   webhook: 'components.native-chat.automationRun.webhook',
   gmail: 'components.native-chat.automationRun.gmail',
   calendar: 'components.native-chat.automationRun.calendar',
