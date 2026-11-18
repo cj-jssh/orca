@@ -5,6 +5,8 @@ import {
   type CardTemplateNode
 } from '../../../../../../shared/workspace-cards/card-template-schema'
 import { CARD_PRIMITIVES } from './card-primitives'
+import { WORKSPACE_CARD_ELEMENTS } from './card-element-registry'
+import { DEFAULT_WORKSPACE_CARD_TEMPLATE } from './default-workspace-card'
 import {
   cardElement,
   CardTemplateCompileError,
@@ -91,5 +93,13 @@ describe('card template compiler', () => {
     for (const bad of cases) {
       expect(() => compileCardTemplate(bad, registry)).toThrow(CardTemplateCompileError)
     }
+  })
+})
+
+describe('built-in workspace card template', () => {
+  // The shipped template ships with the app, so an element it names must exist in the registry;
+  // otherwise every sidebar card throws at first render, far from the edit that removed the element.
+  it('compiles against the elements the card registry actually provides', () => {
+    expect(() => compileCardTemplate(DEFAULT_WORKSPACE_CARD_TEMPLATE, WORKSPACE_CARD_ELEMENTS)).not.toThrow()
   })
 })
