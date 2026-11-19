@@ -1,10 +1,5 @@
 import type { TaskProvider } from './task-providers'
-import {
-  getDefaultTaskView,
-  normalizeTaskView,
-  type TaskView,
-  type TaskViewKind
-} from './task-view-state'
+import { getDefaultTaskView, normalizeTaskView, type TaskView } from './task-view-state'
 
 /** The per-provider view variables the task panel stored before views were one type. */
 export type LegacyTaskViewState = {
@@ -14,40 +9,37 @@ export type LegacyTaskViewState = {
 }
 
 /**
- * Read a stored per-provider view into the shared `TaskView`.
+ * Read a stored per-provider view into the panel's shared `TaskView`.
  *
- * The old variables mixed two axes: GitLab's `issues`/`mrs` was a kind while its
- * `todos` was a scope, and GitHub's `project` was a scope while its list kind lived
- * in the search query. Splitting them here is what lets the panel stop branching.
+ * The old variables mixed three axes: GitLab's `issues`/`mrs` was a kind while its
+ * `todos` was an involvement, and GitHub's `project` was a scope the panel no longer
+ * has. Splitting them here is what lets the panel stop branching.
  *
  * GitHub's kind is projected from its search preset rather than stored, so this
- * returns the repo view's kind from the provider default; the caller re-derives it
- * with `taskViewKindFromGitHubQuery`.
+ * returns the default kind; the caller re-derives it from the query.
  */
 export function taskViewFromLegacyState(
   provider: TaskProvider,
   legacy: LegacyTaskViewState | null | undefined
 ): TaskView {
   if (!legacy) {
-    return getDefaultTaskView(provider)
+    return getDefaultTaskView()
   }
   switch (provider) {
     case 'github':
-      return normalizeTaskView(provider, {
-        scope: legacy.githubMode === 'project' ? 'account' : 'repo',
-        kind: 'issue'
-      })
+      return normalizeTaskView(provider, { state: 'open', kind: 'issue', involvement: 'all' })
     case 'gitlab':
-      return normalizeTaskView(
-        provider,
-        legacy.gitlabView === 'todos'
-          ? { scope: 'account' }
-          : { scope: 'repo', kind: legacy.gitlabView === 'mrs' ? 'change' : 'issue' }
-      )
+      return normalizeTaskView(provider, {
+        state: 'open',
+        kind: legacy.gitlabView === 'mrs' ? 'change' : 'issue',
+        // My Todos was a personal view, so it reads as the person's own involvement.
+        involvement: legacy.gitlabView === 'todos' ? 'mine' : 'all'
+      })
     case 'cnb':
       return normalizeTaskView(provider, {
-        scope: legacy.cnbScope === 'mine' ? 'account' : 'repo',
-        kind: 'issue'
+        state: 'open',
+        kind: 'issue',
+        involvement: legacy.cnbScope === 'mine' ? 'mine' : 'all'
       })
   }
 }
@@ -62,18 +54,15 @@ export function legacyStateFromTaskView(
 ): LegacyTaskViewState {
   switch (provider) {
     case 'github':
-      return { githubMode: view.scope === 'account' ? 'project' : 'items' }
+      return { githubMode: 'items' }
     case 'gitlab':
-      if (view.scope === 'account') {
-        return { gitlabView: 'todos' }
-      }
       return { gitlabView: view.kind === 'change' ? 'mrs' : 'issues' }
     case 'cnb':
-      return { cnbScope: view.scope === 'account' ? 'mine' : 'repo' }
+      return { cnbScope: view.involvement === 'mine' ? 'mine' : 'repo' }
   }
 }
 
 /** GitHub's list kind follows its search preset, so the kind is derived, never written back. */
-export function taskViewKindFromGitHubQuery(isPullRequestQuery: boolean): TaskViewKind {
+export function taskViewKindFromGitHubQuery(isPullRequestQuery: boolean): 'issue' | 'change' {
   return isPullRequestQuery ? 'change' : 'issue'
 }

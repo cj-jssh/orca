@@ -17,6 +17,7 @@ export function TaskPageContent({
   const {
     repoSelection,
     taskSource,
+    githubMode,
     taskView,
     dialogInitialTab,
     dialogWorkItem,
@@ -61,7 +62,7 @@ export function TaskPageContent({
         onClose={closeTaskDetailPage}
       />
     )
-  ) : taskSource === 'github' && taskView.scope === 'account' ? (
+  ) : taskSource === 'github' && githubMode === 'project' ? (
     <div className="mt-3 flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden rounded-md border border-border/50 bg-muted/50 shadow-sm">
       <ProjectViewWrapper
         selectedRepoIds={repoSelection}
@@ -71,7 +72,7 @@ export function TaskPageContent({
   ) : taskSource === 'github' ? (
     // Join the table shell to the filter chrome without a doubled seam.
     <TaskPageGitHubList model={model} />
-  ) : taskSource === 'gitlab' && taskView.scope === 'account' ? (
+  ) : taskSource === 'gitlab' && taskView.involvement === 'mine' ? (
     <TaskPageGitLabTodoList model={model} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />

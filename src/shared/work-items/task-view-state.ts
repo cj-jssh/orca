@@ -1,21 +1,27 @@
 import type { TaskProvider } from './task-providers'
 
-/** What kind of work a repo-scoped row is. Every repo-backed host has both, under its own names. */
+/** The panel's tabs. There is no "all states" tab: closed and open are the two views. */
+export type TaskState = 'open' | 'closed'
+
+/** What kind of work a row is. Every repo-backed host has both, under its own names. */
 export type TaskViewKind = 'issue' | 'change'
 
-/**
- * A provider's view is either repo-scoped and split by kind, or the connected
- * account's own single view.
- *
- * Why not `scope × kind` as a product: an account view has no kind. GitLab's My
- * Todos, GitHub's Projects and CNB's assigned-to-me are one view each, so modelling
- * them as "account scope, some kind" would claim sub-views that do not exist.
- */
-export type TaskView =
-  | { scope: 'repo'; kind: TaskViewKind }
-  | { scope: 'account'; kind: null }
+/** Whose work the panel shows: everything in the selected repositories, or the person's own. */
+export type TaskInvolvement = 'all' | 'mine'
 
-export type TaskViewScope = TaskView['scope']
+/**
+ * The task panel is one panel. Linked sources are summarized together, so the view
+ * belongs to the panel, not to a provider — it is not indexed by provider.
+ *
+ * Every axis is scoped to the repositories selected in the panel. There is no
+ * account-wide scope: "assigned to me" means "in the selected repositories, the rows
+ * that involve me", which is a filter, not a second data source.
+ */
+export type TaskView = {
+  state: TaskState
+  kind: TaskViewKind
+  involvement: TaskInvolvement
+}
 
 /**
  * `kind` is a projection for GitHub, whose list kind follows the search query
@@ -25,69 +31,70 @@ export type TaskViewScope = TaskView['scope']
 export type TaskViewKindSource = 'state' | 'projected'
 
 export type TaskProviderViews = {
-  /** Every view this provider offers, in the order the chrome should show them. */
-  views: readonly TaskView[]
+  /** The kinds this provider can supply rows for. Capability, not a panel. */
+  kinds: readonly TaskViewKind[]
   kindSource: TaskViewKindSource
 }
 
-const repoIssue: TaskView = { scope: 'repo', kind: 'issue' }
-const repoChange: TaskView = { scope: 'repo', kind: 'change' }
-const accountView: TaskView = { scope: 'account', kind: null }
+const ISSUE_AND_CHANGE: readonly TaskViewKind[] = ['issue', 'change']
 
-/**
- * Which views each provider offers. The panel reads this instead of branching on
- * the provider name.
- */
+/** Which kinds each provider can answer. The panel reads this instead of branching on the name. */
 export const TASK_PROVIDER_VIEWS: Record<TaskProvider, TaskProviderViews> = {
-  github: { views: [repoIssue, repoChange, accountView], kindSource: 'projected' },
-  gitlab: { views: [repoIssue, repoChange, accountView], kindSource: 'state' },
+  github: { kinds: ISSUE_AND_CHANGE, kindSource: 'projected' },
+  gitlab: { kinds: ISSUE_AND_CHANGE, kindSource: 'state' },
   // CNB lists issues only, so it has no change kind.
-  cnb: { views: [repoIssue, accountView], kindSource: 'state' }
+  cnb: { kinds: ['issue'], kindSource: 'state' }
 }
 
-/** The view a provider opens to when nothing was saved, or when the saved one is not offered. */
-export function getDefaultTaskView(provider: TaskProvider): TaskView {
-  return TASK_PROVIDER_VIEWS[provider].views[0] ?? repoIssue
+/**
+ * Which clauses make up "involves me". A person's own work is what they created, what
+ * is assigned to them, or — once closed — what they closed. Open rows have no closer,
+ * so the third clause is listed only for closed to keep the intent explicit.
+ *
+ * This is the shared meaning; each provider translates a clause into its own syntax
+ * (GitHub `author:@me`, GitLab `author_username`, CNB `authors`).
+ */
+export type TaskMineClause = 'author' | 'assignee' | 'closer'
+
+export function getTaskMineClauses(state: TaskState): readonly TaskMineClause[] {
+  return state === 'closed' ? ['author', 'assignee', 'closer'] : ['author', 'assignee']
+}
+
+/** The view the panel opens to when nothing was saved, or when the saved one is not offered. */
+export function getDefaultTaskView(): TaskView {
+  return { state: 'open', kind: 'issue', involvement: 'all' }
 }
 
 export function areTaskViewsEqual(a: TaskView, b: TaskView): boolean {
-  return a.scope === b.scope && a.kind === b.kind
+  return a.state === b.state && a.kind === b.kind && a.involvement === b.involvement
 }
 
-export function isTaskViewOffered(provider: TaskProvider, view: TaskView): boolean {
-  return TASK_PROVIDER_VIEWS[provider].views.some((offered) => areTaskViewsEqual(offered, view))
+export function isTaskViewKindOffered(provider: TaskProvider, kind: unknown): boolean {
+  return TASK_PROVIDER_VIEWS[provider].kinds.includes(kind as TaskViewKind)
 }
 
-export function getTaskViewKinds(provider: TaskProvider): readonly TaskViewKind[] {
-  return TASK_PROVIDER_VIEWS[provider].views.flatMap((view) =>
-    view.scope === 'repo' ? [view.kind] : []
-  )
-}
-
-/** A view before it is validated: either axis may be absent or stale. */
+/** A view before it is validated: any axis may be absent or stale. */
 export type TaskViewInput = {
-  scope?: TaskViewScope | null
+  state?: TaskState | null
   kind?: TaskViewKind | null
+  involvement?: TaskInvolvement | null
 }
 
 /**
- * Keep a saved view only if the provider still offers it; otherwise fall back to the
- * provider's default. Repairs a profile saved before a view was removed.
+ * Keep a saved view only if the provider can still answer its kind; otherwise fall
+ * back per axis. Repairs a profile saved before a kind was removed.
  */
 export function normalizeTaskView(
   provider: TaskProvider,
   view: TaskViewInput | null | undefined
 ): TaskView {
+  const fallback = getDefaultTaskView()
   if (!view) {
-    return getDefaultTaskView(provider)
+    return fallback
   }
-  if (view.scope === 'account') {
-    const account = { scope: 'account', kind: null } as const
-    return isTaskViewOffered(provider, account) ? account : getDefaultTaskView(provider)
+  return {
+    state: view.state === 'closed' ? 'closed' : 'open',
+    kind: isTaskViewKindOffered(provider, view.kind) ? (view.kind as TaskViewKind) : fallback.kind,
+    involvement: view.involvement === 'mine' ? 'mine' : 'all'
   }
-  if (view.scope === 'repo') {
-    const repo = { scope: 'repo', kind: view.kind ?? 'issue' } as TaskView
-    return isTaskViewOffered(provider, repo) ? repo : getDefaultTaskView(provider)
-  }
-  return getDefaultTaskView(provider)
 }
