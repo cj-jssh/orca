@@ -1,12 +1,18 @@
 import type { TaskPageSourceAvailabilityModel } from './use-task-page-source-availability'
-import { useRef, useState, useEffect, useMemo } from 'react'
+import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
+import type { TaskProvider } from '../../../../shared/work-items/task-providers'
+import { normalizeTaskView, type TaskView } from '../../../../shared/work-items/task-view-state'
+import { taskViewFromLegacyState } from '../../../../shared/work-items/task-view-legacy-state'
 import type {
   CnbIssueFilter,
   CnbIssueScope,
   GitLabTaskFilter,
   GitLabIssueFilter
 } from '@/components/task-page/task-page-localized-options'
+
+/** The three GitLab chrome views, derived from the shared {scope, kind} pair. */
+type GitLabTaskView = 'issues' | 'mrs' | 'todos'
 import type {
   GitLabMRInvolvement,
   GitLabWorkItem,
@@ -67,7 +73,38 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   }, [settings?.defaultTaskSource, taskSource, visibleTaskProviders, setTaskSource])
 
   const projectModeVisible = taskSource === 'github'
-  const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
+  // Why one view per provider: the panel dispatches on {scope, kind} instead of on three per-provider variables.
+  const [taskViewByProvider, setTaskViewByProvider] = useState<
+    Partial<Record<TaskProvider, TaskView>>
+  >({})
+  const taskView = useMemo(
+    () =>
+      normalizeTaskView(
+        taskSource,
+        taskViewByProvider[taskSource] ?? taskViewFromLegacyState(taskSource, null)
+      ),
+    [taskSource, taskViewByProvider]
+  )
+  const setTaskView = useCallback(
+    (next: TaskView): void => {
+      setTaskViewByProvider((current) => ({ ...current, [taskSource]: next }))
+    },
+    [taskSource]
+  )
+  // Kept until the GitHub list stops reading its own mode; derives from the shared view.
+  const githubMode = taskView.scope === 'account' ? 'project' : 'items'
+  const setGithubMode = useCallback(
+    (mode: 'items' | 'project'): void => {
+      setTaskViewByProvider((current) => ({
+        ...current,
+        github: normalizeTaskView('github', {
+          scope: mode === 'project' ? 'account' : 'repo',
+          kind: current.github?.scope === 'repo' ? current.github.kind : 'issue'
+        })
+      }))
+    },
+    []
+  )
 
   // GitLab fetches its list directly for the primary repo without GitHub’s workItemsCache/aggregation path.
   const [gitlabFilter, setGitlabFilter] = useState<GitLabTaskFilter | GitLabIssueFilter>('opened')
@@ -81,7 +118,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const [gitlabDialogItem, setGitlabDialogItem] = useState<GitLabWorkItem | null>(null)
 
   const [cnbFilter, setCnbFilter] = useState<CnbIssueFilter>('open')
-  const [cnbScope, setCnbScope] = useState<CnbIssueScope>('repo')
   const [cnbItems, setCnbItems] = useState<CnbTaskItem[]>([])
   const [cnbLoading, setCnbLoading] = useState(false)
   const [cnbError, setCnbError] = useState<string | null>(null)
@@ -108,9 +144,33 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     [cnbEligibleRepos.length, selectedRepos.length]
   )
 
-  const [gitlabView, setGitlabView] = useState<'issues' | 'mrs' | 'todos'>('mrs')
   const [gitlabTodos, setGitlabTodos] = useState<GitLabTodo[]>([])
   const [gitlabTodosLoading, setGitlabTodosLoading] = useState(false)
+  // GitLab and CNB read their view from the shared pair; these are projections, not state.
+  const gitlabView: GitLabTaskView =
+    taskView.scope === 'account' ? 'todos' : taskView.kind === 'change' ? 'mrs' : 'issues'
+  const setGitlabView = useCallback(
+    (view: GitLabTaskView): void => {
+      setTaskViewByProvider((current) => ({
+        ...current,
+        gitlab: normalizeTaskView('gitlab', {
+          scope: view === 'todos' ? 'account' : 'repo',
+          kind: view === 'mrs' ? 'change' : 'issue'
+        })
+      }))
+    },
+    []
+  )
+  const cnbScope: CnbIssueScope = taskView.scope === 'account' ? 'mine' : 'repo'
+  const setCnbScope = useCallback(
+    (scope: CnbIssueScope): void => {
+      setTaskViewByProvider((current) => ({
+        ...current,
+        cnb: normalizeTaskView('cnb', { scope: scope === 'mine' ? 'account' : 'repo', kind: 'issue' })
+      }))
+    },
+    []
+  )
   const gitlabEmptyState = useMemo(
     () =>
       getRepoBackedTaskEmptyState({
@@ -149,6 +209,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     taskResumeApplied: typeof taskResumeApplied
     setTaskResumeApplied: typeof setTaskResumeApplied
     projectModeVisible: typeof projectModeVisible
+    taskView: typeof taskView
+    setTaskView: typeof setTaskView
     githubMode: typeof githubMode
     setGithubMode: typeof setGithubMode
     gitlabFilter: typeof gitlabFilter
@@ -206,6 +268,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.taskResumeApplied = taskResumeApplied
   nextModel.setTaskResumeApplied = setTaskResumeApplied
   nextModel.projectModeVisible = projectModeVisible
+  nextModel.taskView = taskView
+  nextModel.setTaskView = setTaskView
   nextModel.githubMode = githubMode
   nextModel.setGithubMode = setGithubMode
   nextModel.gitlabFilter = gitlabFilter

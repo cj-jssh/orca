@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
 import { normalizeGitHubTaskPreset } from '../../../../shared/work-items/task-github-search'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
+import { taskViewFromLegacyState } from '../../../../shared/work-items/task-view-legacy-state'
 export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) {
   const {
     settings,
@@ -15,6 +16,7 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
     setTaskSource,
     taskResumeAppliedRef,
     setTaskResumeApplied,
+    setTaskView,
     setGithubMode,
     setTaskSearchInput,
     setAppliedTaskSearch,
@@ -31,6 +33,8 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
       )
     )
     setRepoSelection(resolvedInitialSelection)
+    // Why the shared view: the saved mode is one axis of a view the panel now dispatches on.
+    setTaskView(taskViewFromLegacyState('github', { githubMode: taskResumeState?.githubMode }))
     const nextGithubMode = taskResumeState?.githubMode ?? 'items'
     setGithubMode(nextGithubMode)
     const preset = taskResumeState?.githubItemsPreset
@@ -64,6 +68,7 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
     setTaskSource,
     setRepoSelection,
     setGithubMode,
+    setTaskView,
     setTaskResumeApplied
   ])
   return model

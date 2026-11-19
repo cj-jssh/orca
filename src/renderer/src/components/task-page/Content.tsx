@@ -17,8 +17,7 @@ export function TaskPageContent({
   const {
     repoSelection,
     taskSource,
-    githubMode,
-    gitlabView,
+    taskView,
     dialogInitialTab,
     dialogWorkItem,
     dialogRepoPath,
@@ -29,6 +28,7 @@ export function TaskPageContent({
     closeTaskDetailPage,
     handleUseWorkItem
   } = model
+  // Why the shared view: the panel dispatches on {scope, kind} instead of a variable per provider.
   return taskSource === 'github' && dialogWorkItem ? (
     dialogWorkItem.type === 'pr' ? (
       <PullRequestPage
@@ -61,7 +61,7 @@ export function TaskPageContent({
         onClose={closeTaskDetailPage}
       />
     )
-  ) : taskSource === 'github' && githubMode === 'project' ? (
+  ) : taskSource === 'github' && taskView.scope === 'account' ? (
     <div className="mt-3 flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden rounded-md border border-border/50 bg-muted/50 shadow-sm">
       <ProjectViewWrapper
         selectedRepoIds={repoSelection}
@@ -71,7 +71,7 @@ export function TaskPageContent({
   ) : taskSource === 'github' ? (
     // Join the table shell to the filter chrome without a doubled seam.
     <TaskPageGitHubList model={model} />
-  ) : taskSource === 'gitlab' && gitlabView === 'todos' ? (
+  ) : taskSource === 'gitlab' && taskView.scope === 'account' ? (
     <TaskPageGitLabTodoList model={model} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />

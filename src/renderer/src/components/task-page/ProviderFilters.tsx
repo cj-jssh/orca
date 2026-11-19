@@ -7,13 +7,20 @@ export function TaskPageProviderFilters({
 }: {
   model: TaskPageCnbActionsModel
 }): React.JSX.Element | null {
-  const { taskSource, githubMode } = model
-  return taskSource === 'github' && githubMode === 'items' ? (
-    // Join the filter chrome to the table shell below.
-    <TaskPageGitHubFilters model={model} />
-  ) : taskSource === 'gitlab' ? (
+  const { taskSource, taskView } = model
+  // Why the view and not the provider name: a provider's filter set follows the view it is showing.
+  if (taskSource === 'github') {
+    return taskView.scope === 'repo' && taskView.kind === 'issue' ? (
+      // Join the filter chrome to the table shell below.
+      <TaskPageGitHubFilters model={model} />
+    ) : null
+  }
+  if (taskView.scope === 'account') {
+    return taskSource === 'gitlab' ? <TaskPageGitLabFilters model={model} /> : null
+  }
+  return taskSource === 'gitlab' ? (
     <TaskPageGitLabFilters model={model} />
-  ) : taskSource === 'cnb' ? (
+  ) : (
     <TaskPageCnbFilters model={model} />
-  ) : null
+  )
 }
