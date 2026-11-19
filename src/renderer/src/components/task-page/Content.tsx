@@ -1,4 +1,4 @@
-import type { TaskPageCnbActionsModel } from './cnb/use-task-page-cnb-actions'
+import type { TaskPageAggregationModel } from './use-task-page-aggregation'
 import '../github-item-dialog/load-item-details/work-item-details-cache'
 import PullRequestPage from '@/components/pull-request-page/page/surface'
 import GitHubItemDialog from '@/components/github-item-dialog/open-dialog/github-item-dialog'
@@ -8,10 +8,11 @@ import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageCnbItemList } from './cnb/ItemList'
+import { TaskPageAggregatedList } from './aggregate/TaskPageAggregatedList'
 export function TaskPageContent({
   model
 }: {
-  model: TaskPageCnbActionsModel
+  model: TaskPageAggregationModel
 }): React.JSX.Element | null {
   const t = useTranslate()
   const {
@@ -19,6 +20,7 @@ export function TaskPageContent({
     taskSource,
     githubMode,
     taskView,
+    linkedTaskProviders,
     dialogInitialTab,
     dialogWorkItem,
     dialogRepoPath,
@@ -29,6 +31,9 @@ export function TaskPageContent({
     closeTaskDetailPage,
     handleUseWorkItem
   } = model
+  // Why: the merged list only earns its keep when there is more than one source to merge;
+  // a single linked source keeps its own list, which owns paging, retry and its banners.
+  const mergedView = linkedTaskProviders.length > 1
   // Why the shared view: the panel dispatches on {scope, kind} instead of a variable per provider.
   return taskSource === 'github' && dialogWorkItem ? (
     dialogWorkItem.type === 'pr' ? (
@@ -69,6 +74,9 @@ export function TaskPageContent({
         sourceHostId={accountBackedTaskSourceHostId}
       />
     </div>
+  ) : mergedView ? (
+    /* Why: with more than one source linked the panel is a merged list, not a source switch. */
+    <TaskPageAggregatedList model={model} />
   ) : taskSource === 'github' ? (
     // Join the table shell to the filter chrome without a doubled seam.
     <TaskPageGitHubList model={model} />

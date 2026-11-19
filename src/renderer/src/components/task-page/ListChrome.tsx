@@ -1,4 +1,4 @@
-import type { TaskPageCnbActionsModel } from './cnb/use-task-page-cnb-actions'
+import type { TaskPageAggregationModel } from './use-task-page-aggregation'
 import { cn } from '@/lib/class-names'
 import { TaskPageSourceBar } from './SourceBar'
 import { AlertCircle } from 'lucide-react'
@@ -8,14 +8,14 @@ import { TaskSourceFilter } from './aggregate/TaskSourceFilter'
 export function TaskPageListChrome({
   model
 }: {
-  model: TaskPageCnbActionsModel
+  model: TaskPageAggregationModel
 }): React.JSX.Element | null {
   const {
     taskSourceAvailabilityNotice,
     taskPageListChromeHidden,
     taskSourceFilter,
     setTaskSourceFilter,
-    visibleTaskProviders
+    linkedTaskProviders
   } = model
   return (
     <div className={cn('flex-none flex flex-col gap-2', taskPageListChromeHidden && 'hidden')}>
@@ -26,7 +26,7 @@ export function TaskPageListChrome({
           {/* The merged list can narrow to some sources; a single linked source has nothing to narrow. */}
           <TaskSourceFilter
             selected={taskSourceFilter}
-            available={visibleTaskProviders}
+            available={linkedTaskProviders}
             onChange={setTaskSourceFilter}
           />
           {taskSourceAvailabilityNotice ? (

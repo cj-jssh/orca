@@ -12,6 +12,7 @@ import { useTaskPageDetailRouting } from './use-task-page-detail-routing'
 import { useTaskPageResumeRestoration } from './use-task-page-resume-restoration'
 import { useTaskPageProviderMetadata } from './use-task-page-provider-metadata'
 import { useTaskPageCnbActions } from './cnb/use-task-page-cnb-actions'
+import { useTaskPageAggregation } from './use-task-page-aggregation'
 import { useTaskPageGitHubMutationState } from './github/mutations/use-task-page-github-mutation-state'
 import { useTaskPageGitHubListProjection } from './github/listing/use-task-page-github-list-projection'
 import { useTaskPageGitHubSearchPagination } from './github/listing/use-task-page-github-search-pagination'
@@ -47,6 +48,7 @@ export default function TaskPage(): React.JSX.Element {
   const stage20 = useTaskPageGitHubIssueCreation(stage19)
   const stage21 = useTaskPageGlobalEffects(stage20)
   const stage22 = useTaskPageComposerActions(stage21)
-  const model = useTaskPageCnbActions(stage22)
+  const stage23 = useTaskPageCnbActions(stage22)
+  const model = useTaskPageAggregation(stage23)
   return <TaskPageSurface model={model} />
 }
