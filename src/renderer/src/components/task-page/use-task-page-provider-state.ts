@@ -1,6 +1,7 @@
 import type { TaskPageSourceAvailabilityModel } from './use-task-page-source-availability'
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
+import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import { normalizeTaskView, getDefaultTaskView, type TaskView } from '../../../../shared/work-items/task-view-state'
 import type {
   CnbIssueFilter,
@@ -80,6 +81,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const setTaskView = useCallback((next: TaskView): void => {
     setTaskViewState(normalizeTaskView('github', next))
   }, [])
+  // Which sources the merged list shows; empty means every linked source.
+  const [taskSourceFilter, setTaskSourceFilter] = useState<TaskProvider[]>([])
   // Kept as real state until Projects is removed (a separate change); it is not a task source.
   const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
 
@@ -187,6 +190,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     projectModeVisible: typeof projectModeVisible
     taskView: typeof taskViewNormalized
     setTaskView: typeof setTaskView
+    taskSourceFilter: typeof taskSourceFilter
+    setTaskSourceFilter: typeof setTaskSourceFilter
     githubMode: typeof githubMode
     setGithubMode: typeof setGithubMode
     gitlabFilter: typeof gitlabFilter
@@ -246,6 +251,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.projectModeVisible = projectModeVisible
   nextModel.taskView = taskViewNormalized
   nextModel.setTaskView = setTaskView
+  nextModel.taskSourceFilter = taskSourceFilter
+  nextModel.setTaskSourceFilter = setTaskSourceFilter
   nextModel.githubMode = githubMode
   nextModel.setGithubMode = setGithubMode
   nextModel.gitlabFilter = gitlabFilter
