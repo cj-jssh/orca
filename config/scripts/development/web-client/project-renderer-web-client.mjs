@@ -11,6 +11,27 @@ import {
 } from 'node:fs'
 import { dirname, join, posix, resolve, sep } from 'node:path'
 import { transform } from 'esbuild'
+import { setTimeout as delay } from 'node:timers/promises'
+
+/**
+ * Windows returns EPERM/EBUSY from a directory rename while an indexer or scanner still
+ * holds a handle to a file inside it. The projection writes ~1500 files, so the window
+ * is wide enough to fail reliably; retrying is the only portable answer.
+ */
+async function renameDirectoryWithRetry(from, to, attempts = 20) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      renameSync(from, to)
+      return
+    } catch (error) {
+      const retryable = error?.code === 'EPERM' || error?.code === 'EBUSY' || error?.code === 'EACCES'
+      if (!retryable || attempt >= attempts) {
+        throw error
+      }
+      await delay(Math.min(50 * attempt, 500))
+    }
+  }
+}
 
 const rendererOutput = resolve('out/renderer')
 const webOutput = resolve('out/web')
@@ -180,7 +201,7 @@ try {
   await minifyWebOutput()
 
   rmSync(webOutput, { force: true, recursive: true })
-  renameSync(stagingOutput, webOutput)
+  await renameDirectoryWithRetry(stagingOutput, webOutput)
   // The installed browser client shares renderer bytes; only its selected files may be served.
   writeFileSync(
     join(rendererOutput, '.orca-web-client-files.json'),
