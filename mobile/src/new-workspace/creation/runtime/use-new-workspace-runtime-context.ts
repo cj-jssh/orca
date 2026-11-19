@@ -126,9 +126,8 @@ export function useNewWorkspaceRuntimeContext(
         ) === true
       const visibleProviders = normalizeVisibleTaskProviders(settingsValue?.visibleTaskProviders)
       const availableProviders = filterAvailableTaskProviders(visibleProviders, {
-        gitlabInstalled: glabInstalled,
-        // Mobile has no CNB client yet, so it offers the code hosts it can serve.
-        cnbConnected: false
+        // Mobile reads one glab probe member, so only GitLab's answer is known here.
+        probe: (provider) => provider !== 'gitlab' || glabInstalled
       }).filter((provider) => visibleProviders.includes(provider))
       publish({ availableProviders })
     })()

@@ -1,15 +1,15 @@
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
+import {
+  getTaskProviderProbe,
+  isTaskProviderHostSupported,
+  type TaskProviderProbe
+} from '../../../../../shared/work-items/task-provider-capabilities'
 import type { PreflightStatus } from '../../../../../preload/api/preflight/preflight-api'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { TaskSourceHostAvailability } from './task-source-context-summary'
 
-type ProviderToolStatus = {
-  installed: boolean
-  authenticated: boolean
-}
-
-type ProviderAvailabilityStatus = ProviderToolStatus | 'unsupported'
+type ProviderAvailabilityStatus = TaskProviderProbe
 
 export type RuntimeProviderPreflightStatus = {
   checked: boolean
@@ -19,31 +19,6 @@ export type RuntimeProviderPreflightStatus = {
 function isDesktopOwnedHost(hostId: TaskSourceContext['hostId']): boolean {
   const parsed = parseExecutionHostId(hostId)
   return parsed?.kind !== 'runtime'
-}
-
-function getRepoBackedProviderToolStatus(
-  provider: Extract<TaskProvider, 'github' | 'gitlab' | 'cnb'>,
-  preflightStatus: PreflightStatus | null
-): ProviderAvailabilityStatus | null {
-  if (!preflightStatus) {
-    return null
-  }
-  if (provider === 'github') {
-    return preflightStatus.gh
-  }
-  if (provider === 'cnb') {
-    // Older servers lack CNB preflight; report a capability gap instead of a missing install.
-    if (!Object.hasOwn(preflightStatus, 'cnb')) {
-      return 'unsupported'
-    }
-    // CNB issues need only its token, so configured is its "installed".
-    const cnb = preflightStatus.cnb
-    return { installed: cnb?.configured === true, authenticated: cnb?.authenticated === true }
-  }
-  // Older servers can lack GitLab preflight; report a capability gap instead of a fixable missing glab install.
-  return Object.hasOwn(preflightStatus, 'glab')
-    ? (preflightStatus.glab ?? { installed: false, authenticated: false })
-    : 'unsupported'
 }
 
 function getProviderReason(
@@ -73,8 +48,8 @@ export function getRepoBackedProviderAvailability(args: {
 }): TaskSourceHostAvailability[] {
   return args.contexts.flatMap((context) => {
     const desktopOwned = isDesktopOwnedHost(context.hostId)
-    // CNB reads its token in the desktop process, so a remote host can never answer its list.
-    if (args.provider === 'cnb' && !desktopOwned) {
+    // A desktop-scoped credential can never answer a remote host's list.
+    if (!isTaskProviderHostSupported(args.provider, desktopOwned)) {
       return [{ hostId: context.hostId, reason: 'unsupported-provider' }]
     }
     const hostPreflight = desktopOwned
@@ -83,7 +58,7 @@ export function getRepoBackedProviderAvailability(args: {
     if (!hostPreflight?.checked) {
       return []
     }
-    const status = getRepoBackedProviderToolStatus(args.provider, hostPreflight.status)
+    const status = getTaskProviderProbe(args.provider, hostPreflight.status)
     const reason = status ? getProviderReason(status) : null
     return reason ? [{ hostId: context.hostId, reason }] : []
   })

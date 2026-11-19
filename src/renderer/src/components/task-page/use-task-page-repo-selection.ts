@@ -12,6 +12,7 @@ import {
   normalizeVisibleTaskProviders,
   restoreAvailableDefaultTaskProvider,
   resolveVisibleTaskProvider,
+  taskProviderAvailabilityFromPreflight,
   type TaskProvider
 } from '../../../../shared/work-items/task-providers'
 import {
@@ -99,19 +100,10 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     () =>
       restoreAvailableDefaultTaskProvider(
         preferredVisibleTaskProviders,
-        {
-          gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          cnbConnected: preflightStatusCurrent && preflightStatus?.cnb?.configured === true
-        },
+        taskProviderAvailabilityFromPreflight(preflightStatus, preflightStatusCurrent),
         defaultTaskSource
       ),
-    [
-      defaultTaskSource,
-      preferredVisibleTaskProviders,
-      preflightStatusCurrent,
-      preflightStatus?.cnb?.configured,
-      preflightStatus?.glab?.installed
-    ]
+    [defaultTaskSource, preferredVisibleTaskProviders, preflightStatus, preflightStatusCurrent]
   )
   const sourceOptions = getSourceOptions()
   const githubModeButtons = getGitHubModeButtons()

@@ -3,6 +3,10 @@ import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-prefli
 import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import { useAppStore } from '@/store/index'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
+import {
+  getTaskProviderProbe,
+  isTaskProviderProbeConnected
+} from '../../../../../shared/work-items/task-provider-capabilities'
 import type { TaskProviderReadiness } from './task-source-setup-state'
 
 export function useTaskSourceProviderReadiness(
@@ -22,16 +26,9 @@ export function useTaskSourceProviderReadiness(
   // Failed preflight retains stale status; reject it so Task Sources agrees with Integrations.
   const reviewReadyForConnection = !reviewChecking && preflightStatusError === null
   const reviewUnavailable = !reviewChecking && preflightStatusError !== null
-  const githubConnected =
-    reviewReadyForConnection &&
-    preflightStatus?.gh?.installed === true &&
-    preflightStatus.gh.authenticated === true
-  const gitlabConnected =
-    reviewReadyForConnection &&
-    preflightStatus?.glab?.installed === true &&
-    preflightStatus.glab.authenticated === true
-  // CNB needs only its token; older servers omit cnb, which reads as not connected.
-  const cnbConnected = reviewReadyForConnection && preflightStatus?.cnb?.authenticated === true
+  // One probe per provider, so Settings' "Ready" cannot disagree with the Tasks page.
+  const connectedFor = (provider: TaskProvider): boolean =>
+    reviewReadyForConnection && isTaskProviderProbeConnected(getTaskProviderProbe(provider, preflightStatus))
   // Normalization returns a new array, so memoize by provider contents.
   const visibleProvidersKey = visibleProviders.join(',')
 
@@ -39,30 +36,23 @@ export function useTaskSourceProviderReadiness(
     const visible = new Set(visibleProvidersKey.split(',') as TaskProvider[])
     return {
       github: {
-        connected: githubConnected,
+        connected: connectedFor('github'),
         checking: reviewChecking,
         unavailable: reviewUnavailable,
         visible: visible.has('github')
       },
       gitlab: {
-        connected: gitlabConnected,
+        connected: connectedFor('gitlab'),
         checking: reviewChecking,
         unavailable: reviewUnavailable,
         visible: visible.has('gitlab')
       },
       cnb: {
-        connected: cnbConnected,
+        connected: connectedFor('cnb'),
         checking: reviewChecking,
         unavailable: reviewUnavailable,
         visible: visible.has('cnb')
       }
     }
-  }, [
-    cnbConnected,
-    githubConnected,
-    gitlabConnected,
-    reviewChecking,
-    reviewUnavailable,
-    visibleProvidersKey
-  ])
+  }, [preflightStatus, reviewChecking, reviewUnavailable, visibleProvidersKey])
 }

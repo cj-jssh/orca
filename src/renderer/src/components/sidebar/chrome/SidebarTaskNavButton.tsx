@@ -18,7 +18,8 @@ import { getTaskPresetQuery } from '../../../../../shared/work-items/task-preset
 import {
   normalizeVisibleTaskProviders,
   restoreAvailableDefaultTaskProvider,
-  resolveVisibleTaskProvider
+  resolveVisibleTaskProvider,
+  taskProviderAvailabilityFromPreflight
 } from '../../../../../shared/work-items/task-providers'
 import { localPreflightContextKey } from '../../../runtime/hosts/preflight/local-preflight-context-key'
 
@@ -84,19 +85,10 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
     () =>
       restoreAvailableDefaultTaskProvider(
         preferredVisibleTaskProviders,
-        {
-          gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          cnbConnected: preflightStatusCurrent && preflightStatus?.cnb?.configured === true
-        },
+        taskProviderAvailabilityFromPreflight(preflightStatus, preflightStatusCurrent),
         defaultTaskSource
       ),
-    [
-      defaultTaskSource,
-      preferredVisibleTaskProviders,
-      preflightStatusCurrent,
-      preflightStatus?.cnb?.configured,
-      preflightStatus?.glab?.installed
-    ]
+    [defaultTaskSource, preferredVisibleTaskProviders, preflightStatus, preflightStatusCurrent]
   )
   const resolvedDefaultTaskSource = React.useMemo(
     () => resolveVisibleTaskProvider(defaultTaskSource, visibleTaskProviders),

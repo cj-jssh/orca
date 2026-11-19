@@ -4,7 +4,8 @@ import { hasFeatureInteraction } from '../../../../../shared/feature-education/i
 import {
   normalizeVisibleTaskProviders,
   restoreAvailableDefaultTaskProvider,
-  resolveVisibleTaskProvider
+  resolveVisibleTaskProvider,
+  taskProviderAvailabilityFromPreflight
 } from '../../../../../shared/work-items/task-providers'
 import { PER_REPO_FETCH_LIMIT } from '../../../../../shared/work-items/work-item-pagination'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
@@ -89,10 +90,7 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
       )
       const visibleTaskProviders = restoreAvailableDefaultTaskProvider(
         preferredVisibleTaskProviders,
-        {
-          gitlabInstalled: state.preflightStatus?.glab?.installed === true,
-          cnbConnected: state.preflightStatus?.cnb?.configured === true
-        },
+        taskProviderAvailabilityFromPreflight(state.preflightStatus, true),
         state.settings?.defaultTaskSource
       )
       const resolvedSource = resolveVisibleTaskProvider(

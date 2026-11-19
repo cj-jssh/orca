@@ -1,3 +1,6 @@
+import type { PreflightStatus } from '../../preload/api/preflight/preflight-api'
+import { getTaskProviderProbe, isTaskProviderProbeReady } from './task-provider-capabilities'
+
 export type TaskProvider = 'github' | 'gitlab' | 'cnb'
 
 export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'cnb']
@@ -50,9 +53,22 @@ export function normalizeVisibleTaskProviders(value: unknown): TaskProvider[] {
 }
 
 export type TaskProviderAvailability = {
-  gitlabInstalled: boolean
-  /** CNB issues need no CLI, only a connected token. */
-  cnbConnected: boolean
+  /** Providers whose connection probe has answered; others stay visible until it does. */
+  probe: (provider: TaskProvider) => boolean
+}
+
+/** Build availability from one preflight payload so every caller reads the same probe. */
+export function taskProviderAvailabilityFromPreflight(
+  preflightStatus: PreflightStatus | null,
+  ready: boolean
+): TaskProviderAvailability {
+  return {
+    // Why: GitHub needs no probe beyond the app itself; an unready check must not hide the others.
+    probe: (provider) =>
+      provider === 'github' || !ready ? true : isTaskProviderProbeReady(
+        getTaskProviderProbe(provider, preflightStatus)
+      )
+  }
 }
 
 export function filterAvailableTaskProviders(
@@ -91,13 +107,7 @@ function isTaskProviderAvailable(
   provider: TaskProvider,
   availability: TaskProviderAvailability
 ): boolean {
-  if (provider === 'github') {
-    return true
-  }
-  if (provider === 'gitlab') {
-    return availability.gitlabInstalled
-  }
-  return availability.cnbConnected
+  return availability.probe(provider)
 }
 
 export function resolveVisibleTaskProvider(
