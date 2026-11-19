@@ -14,6 +14,7 @@ import { buildExecutionHostRegistry } from '../../../../shared/execution-host/ex
 import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY } from '../../../../shared/work-items/task-source-runtime-capabilities'
+import { getTaskProviderCredentialScope } from '../../../../shared/work-items/task-provider-capabilities'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { PreflightStatus } from '../../../../preload/api/preflight/preflight-api'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
@@ -51,11 +52,9 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
   )
   const taskSourceRepoContexts = useMemo(
     () =>
-      taskSource === 'github' || taskSource === 'gitlab' || taskSource === 'cnb'
-        ? selectedRepos
-            .map((repo) => getTaskPageRepoSourceContext(repo, taskSource))
-            .filter((context): context is TaskSourceContext => context !== null)
-        : [],
+      selectedRepos
+        .map((repo) => getTaskPageRepoSourceContext(repo, taskSource))
+        .filter((context): context is TaskSourceContext => context !== null),
     [selectedRepos, taskSource]
   )
   const hostRegistryById = useMemo(
@@ -88,8 +87,8 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
     [hostRegistryById, t]
   )
   const runtimeTaskSourceHostIds = useMemo(() => {
-    // CNB reads its token in the desktop process, so a runtime host has nothing to preflight.
-    if (taskSource !== 'github' && taskSource !== 'gitlab') {
+    // A desktop-scoped credential has nothing to preflight on a runtime host.
+    if (getTaskProviderCredentialScope(taskSource) === 'desktop') {
       return []
     }
     const hostIds = new Set<TaskSourceContext['hostId']>()

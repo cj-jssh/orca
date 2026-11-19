@@ -2,6 +2,7 @@ import type { ExecutionHostId } from '../../../../../shared/execution-host/execu
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { CnbIssueSummary } from '../../../../../shared/cnb/cnb-issues'
 import { parseCnbRemoteUrl } from '../../../../../shared/cnb/cnb-remote-url'
+import { isRepoEligibleForTaskProvider } from '../../../../../shared/work-items/task-provider-descriptor'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { RepoBackedTaskEmptyState } from '../task-page-empty-state'
@@ -14,9 +15,14 @@ export type CnbTaskItem = CnbIssueSummary & {
   repoPath: string | null
 }
 
-/** Only cnb.cool projects can answer the CNB issue API. */
+/** Only cnb.cool projects can answer the CNB issue API. Eligibility lives in the descriptor. */
 export function getCnbEligibleRepos(repos: readonly Repo[]): Repo[] {
-  return repos.filter((repo) => parseCnbRemoteUrl(repo.gitRemoteIdentity?.remoteUrl ?? '') !== null)
+  return repos.filter((repo) =>
+    isRepoEligibleForTaskProvider('cnb', {
+      gitPath: repo.path,
+      remoteUrl: repo.gitRemoteIdentity?.remoteUrl ?? null
+    })
+  )
 }
 
 /** CNB reports a repository path; map it back to the project row that owns it. */

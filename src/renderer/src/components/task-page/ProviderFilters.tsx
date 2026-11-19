@@ -15,9 +15,8 @@ export function TaskPageProviderFilters({
       <TaskPageGitHubFilters model={model} />
     ) : null
   }
-  return taskSource === 'gitlab' ? (
-    <TaskPageGitLabFilters model={model} />
-  ) : (
-    <TaskPageCnbFilters model={model} />
-  )
+  if (taskSource === 'gitlab') {
+    return <TaskPageGitLabFilters model={model} />
+  }
+  return <TaskPageCnbFilters model={model} />
 }

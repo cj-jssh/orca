@@ -30,8 +30,8 @@ export function useTaskPageSourceAvailabilityPrelude(model: TaskPageRuntimeHosts
   } = model
   const getTaskPickerRepoHostLabel = useCallback(
     (repo: Repo): string | null => {
-      const provider = taskSource === 'gitlab' ? 'gitlab' : taskSource === 'cnb' ? 'cnb' : 'github'
-      const context = getTaskPageRepoSourceContext(repo, provider)
+      // Why the descriptor: the provider name is the task source, so this needs no branch.
+      const context = getTaskPageRepoSourceContext(repo, taskSource)
       const hostId = context?.hostId ?? repo.executionHostId ?? 'local'
       return hostRegistryById.get(hostId)?.label ?? null
     },

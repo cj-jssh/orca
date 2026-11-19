@@ -9,6 +9,7 @@ import {
   resolveVisibleTaskProvider
 } from '../../../../../shared/work-items/task-providers'
 import { CnbIcon } from '@/components/icons/CnbIcon'
+import { getTaskProviderDescriptor } from '../../../../../shared/work-items/task-provider-descriptor'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
@@ -30,49 +31,40 @@ type TasksPaneProps = {
   updateSettings: (updates: Partial<GlobalSettings>) => void
 }
 
-const PROVIDER_META: Record<
-  TaskProvider,
-  {
-    label: string
-    description: string
-    Icon: (props: { className?: string }) => React.JSX.Element
-  }
-> = {
-  github: {
-    get label() {
-      return translate('auto.components.settings.TasksPane.e14063e727', 'GitHub')
-    },
-    get description() {
-      return translate(
-        'auto.components.settings.TasksPane.githubDescription',
-        'Browse GitHub issues and start workspaces from them.'
-      )
-    },
-    Icon: ({ className }) => <Github className={className} />
-  },
-  gitlab: {
-    get label() {
-      return translate('auto.components.settings.TasksPane.7c5d7fdc20', 'GitLab')
-    },
-    get description() {
-      return translate(
-        'auto.components.settings.TasksPane.gitlabDescription',
-        'Browse GitLab issues and start workspaces from them.'
-      )
-    },
-    Icon: ({ className }) => <Gitlab className={className} />
-  },
-  cnb: {
-    get label() {
-      return translate('auto.components.settings.TasksPane.cnbLabel', 'CNB')
-    },
-    get description() {
-      return translate(
-        'auto.components.settings.TasksPane.cnbDescription',
-        'Browse cnb.cool issues, file new ones, and start workspaces from them.'
-      )
-    },
-    Icon: ({ className }) => <CnbIcon className={className} />
+/** Provider visuals only; the label and description come from the descriptor table. */
+const PROVIDER_ICONS: Record<TaskProvider, (props: { className?: string }) => React.JSX.Element> = {
+  github: ({ className }) => <Github className={className} />,
+  gitlab: ({ className }) => <Gitlab className={className} />,
+  cnb: ({ className }) => <CnbIcon className={className} />
+}
+
+/** Settings copy per provider. Kept here because Settings words each source differently. */
+const PROVIDER_DESCRIPTION_KEYS: Record<TaskProvider, [string, string]> = {
+  github: [
+    'auto.components.settings.TasksPane.githubDescription',
+    'Browse GitHub issues and start workspaces from them.'
+  ],
+  gitlab: [
+    'auto.components.settings.TasksPane.gitlabDescription',
+    'Browse GitLab issues and start workspaces from them.'
+  ],
+  cnb: [
+    'auto.components.settings.TasksPane.cnbDescription',
+    'Browse cnb.cool issues, file new ones, and start workspaces from them.'
+  ]
+}
+
+function providerMeta(provider: TaskProvider): {
+  label: string
+  description: string
+  Icon: (props: { className?: string }) => React.JSX.Element
+} {
+  const descriptor = getTaskProviderDescriptor(provider)
+  const [descriptionKey, descriptionFallback] = PROVIDER_DESCRIPTION_KEYS[provider]
+  return {
+    label: translate(descriptor.labelKey, descriptor.labelFallback),
+    description: translate(descriptionKey, descriptionFallback),
+    Icon: PROVIDER_ICONS[provider]
   }
 }
 
@@ -154,7 +146,7 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
         className="divide-y divide-border"
       >
         {TASK_PROVIDERS.map((provider) => {
-          const meta = PROVIDER_META[provider]
+          const meta = providerMeta(provider)
           const readiness = readinessByProvider[provider]
           const Icon = meta.Icon
           const visible = readiness.visible

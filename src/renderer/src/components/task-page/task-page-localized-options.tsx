@@ -8,6 +8,8 @@ import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-qu
 import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types'
 import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
+import { TASK_PROVIDERS } from '../../../../shared/work-items/task-providers'
+import { getTaskProviderDescriptor } from '../../../../shared/work-items/task-provider-descriptor'
 import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'
@@ -120,23 +122,24 @@ export const getCnbIssueScopeFilters = createLocalizedCatalog(
   ]
 )
 
-export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
-  {
-    id: 'github',
-    label: translate('auto.components.TaskPage.acef77f7ca', 'GitHub'),
-    Icon: ({ className }) => <Github className={className} />
-  },
-  {
-    id: 'gitlab',
-    label: translate('auto.components.TaskPage.11a828abf8', 'GitLab'),
-    Icon: ({ className }) => <Gitlab className={className} />
-  },
-  {
-    id: 'cnb',
-    label: translate('auto.components.TaskPage.cnbSource', 'CNB'),
-    Icon: ({ className }) => <CnbIcon className={className} />
-  }
-])
+/** Icon per provider. The label comes from the descriptor, so this map only holds visuals. */
+const SOURCE_ICONS: Record<TaskProvider, SourceOption['Icon']> = {
+  github: ({ className }) => <Github className={className} />,
+  gitlab: ({ className }) => <Gitlab className={className} />,
+  cnb: ({ className }) => <CnbIcon className={className} />
+}
+
+/** Built from the descriptor table, so a new provider appears here without editing this file. */
+export const getSourceOptions = createLocalizedCatalog((): SourceOption[] =>
+  TASK_PROVIDERS.map((provider) => {
+    const descriptor = getTaskProviderDescriptor(provider)
+    return {
+      id: provider,
+      label: translate(descriptor.labelKey, descriptor.labelFallback),
+      Icon: SOURCE_ICONS[provider]
+    }
+  })
+)
 
 export const getGitHubModeButtons = createLocalizedCatalog((): GitHubModeButton[] => [
   { id: 'issues', label: translate('auto.components.TaskPage.dfc0c79bd8', 'Issues') },
