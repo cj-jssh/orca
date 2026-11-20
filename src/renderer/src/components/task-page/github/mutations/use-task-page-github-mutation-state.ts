@@ -101,7 +101,7 @@ export function useTaskPageGitHubMutationState(model: TaskPageProviderMetadataMo
     dirtyGeneration: -1
   })
   useEffect(() => {
-    if (taskSource !== 'github' || githubMode !== 'items') {
+    if (taskSource !== 'github') {
       observedQuietScopeRef.current = {
         queryKey: '',
         dirtyGeneration: -1

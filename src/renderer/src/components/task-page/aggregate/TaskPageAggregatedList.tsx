@@ -8,7 +8,10 @@ import type { TaskProviderCells } from '../table/AggregatedTaskTable'
 import type { TaskPageAggregationModel } from '../use-task-page-aggregation'
 import { useGitHubTaskCells } from '../github/listing/github-task-cells'
 import { useCnbTaskCells, useGitLabTaskCells } from '../table/simple-provider-task-cells'
-import { gitLabWorkItemToTaskRow, cnbIssueToTaskRow } from '../../../lib/work-items/task-row-gitlab-cnb'
+import {
+  gitLabWorkItemToTaskRow,
+  cnbIssueToTaskRow
+} from '../../../lib/work-items/task-row-gitlab-cnb'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { useAppStore } from '@/store'
@@ -40,7 +43,7 @@ export function TaskPageAggregatedList({
     setTaskPage,
     taskPageSize,
     setTaskPageSize,
-    filteredWorkItems,
+    allLoadedItems,
     gitlabItems,
     cnbItems,
     openGitHubDetailPage,
@@ -53,9 +56,11 @@ export function TaskPageAggregatedList({
     linkedTaskProviders
   } = model
 
+  // Why allLoadedItems and not filteredWorkItems: the merged table sorts across every page the
+  // GitHub pipeline has loaded, so a row from any of them must find its item to render its cells.
   const attachedLabelByItemId = useMemo(() => {
     const map = new Map<string, string | null>()
-    for (const item of filteredWorkItems) {
+    for (const item of allLoadedItems) {
       const attached = findGithubWorkItemWorkspaceAttachment(
         allWorktrees,
         item.repoId,
@@ -66,9 +71,9 @@ export function TaskPageAggregatedList({
       map.set(item.id, attached ? getWorktreeAttachmentLabel(attached) : null)
     }
     return map
-  }, [allWorktrees, filteredWorkItems])
+  }, [allLoadedItems, allWorktrees])
 
-  const githubCells = useGitHubTaskCells(filteredWorkItems, {
+  const githubCells = useGitHubTaskCells(allLoadedItems, {
     onOpen: (item) => openGitHubDetailPage(item),
     onStart: (item) => handleOpenOrUseGitHubWorkItem(item),
     onStartNew: (item) => handleUseWorkItem(item),
@@ -111,7 +116,7 @@ export function TaskPageAggregatedList({
   const activate = (row: TaskRow): void => {
     switch (row.provider as TaskProvider) {
       case 'github': {
-        const item = filteredWorkItems.find((candidate) => candidate.id === row.id)
+        const item = allLoadedItems.find((candidate) => candidate.id === row.id)
         if (item) {
           openGitHubDetailPage(item)
         }
@@ -128,7 +133,6 @@ export function TaskPageAggregatedList({
         // CNB issues have no in-app detail surface; they open on the web like their own list did.
         useAppStore.getState().recordFeatureInteraction('cnb-tasks')
         openAppHttpLink(row.url)
-        return
       }
     }
   }

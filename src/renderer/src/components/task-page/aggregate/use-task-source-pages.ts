@@ -1,8 +1,5 @@
 import { useMemo } from 'react'
-import {
-  TASK_PROVIDERS,
-  type TaskProvider
-} from '../../../../../shared/work-items/task-providers'
+import { TASK_PROVIDERS, type TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskRow } from '../../../../../shared/work-items/task-row'
 import { gitHubWorkItemToTaskRow } from '../../../lib/work-items/task-row-github'
 import {
@@ -55,8 +52,8 @@ type AggregationInput = {
 export function buildTaskSourcePages(args: AggregationInput, t: Translate): TaskSourcePages {
   const pages: TaskSourcePages = {}
 
-  // Why re-filter by the panel's kind: GitHub's rows were selected for its own preset kind, which
-  // can differ from what the merged table is showing.
+  // Why re-filter by the panel's kind: every source is asked for the panel's view, but a host
+  // that answers wider (or a stale page still in flight) must not put the other kind in the table.
   const githubRows: TaskRow[] = args.allLoadedGitHubItems
     .filter((item) => (args.kind === 'change' ? item.type === 'pr' : item.type === 'issue'))
     .map((item) =>
@@ -72,7 +69,9 @@ export function buildTaskSourcePages(args: AggregationInput, t: Translate): Task
 
   pages.gitlab = {
     provider: 'gitlab',
-    rows: args.gitlabItems.map(gitLabWorkItemToTaskRow),
+    rows: args.gitlabItems
+      .filter((item) => (args.kind === 'change' ? item.type === 'mr' : item.type === 'issue'))
+      .map(gitLabWorkItemToTaskRow),
     nextCursor: args.gitlabHasMore ? 'more' : null,
     loading: args.gitlabLoading,
     hasMore: args.gitlabHasMore
@@ -80,7 +79,8 @@ export function buildTaskSourcePages(args: AggregationInput, t: Translate): Task
 
   pages.cnb = {
     provider: 'cnb',
-    rows: args.cnbItems.map(cnbIssueToTaskRow),
+    // CNB has no change kind, so a change view gets no rows from it.
+    rows: args.kind === 'change' ? [] : args.cnbItems.map(cnbIssueToTaskRow),
     nextCursor: args.cnbHasMore ? 'more' : null,
     loading: args.cnbLoading,
     hasMore: args.cnbHasMore

@@ -3,6 +3,11 @@ import type { TaskPageProviderStateModel } from '../../use-task-page-provider-st
 import { useState, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { TaskViewPresetId } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import {
+  applyTaskViewToGitHubQuery,
+  taskViewFromGitHubQuery
+} from '../../../../../../shared/work-items/task-github-search'
+import { areTaskViewsEqual } from '../../../../../../shared/work-items/task-view-state'
+import {
   PER_REPO_FETCH_LIMIT,
   CROSS_REPO_DISPLAY_LIMIT,
   getTaskPagePerRepoLimit
@@ -22,7 +27,8 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     initialTaskQuery,
     taskSource,
     taskResumeApplied,
-    githubMode
+    githubMode,
+    taskView
   } = model
   const collections = useAppStore((s) => s.githubSourceCollections)
   // Why a string snapshot: only the selected owners' lifetimes re-render this view, not other owners' publications.
@@ -58,6 +64,32 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   // Quiet success refreshes avoid the filter nonce/skeleton so membership exits do not blank the list.
   const [quietRefreshNonce, setQuietRefreshNonce] = useState(0)
   const [githubViewerLogin, setGitHubViewerLogin] = useState<string | null>(null)
+  // Why the panel's view drives the query: GitHub is queried with a search expression, and the
+  // panel's state/kind/involvement only reach it by being written into that expression. Without
+  // this, switching the panel to closed or to PRs would filter rows the query never returned.
+  const taskViewKey = `${taskView.state}:${taskView.kind}:${taskView.involvement}`
+  const syncedTaskViewKeyRef = useRef(taskViewKey)
+  useEffect(() => {
+    if (syncedTaskViewKeyRef.current === taskViewKey) {
+      return
+    }
+    syncedTaskViewKeyRef.current = taskViewKey
+    // Why the equality check: the query already agrees with the view when the view was derived
+    // from it (a PR dropdown's `is:merged` is the panel's closed). Rewriting then would replace a
+    // narrower filter with the panel's broader one.
+    if (
+      areTaskViewsEqual(
+        taskViewFromGitHubQuery(activeTaskPreset, appliedTaskSearch, taskView),
+        taskView
+      )
+    ) {
+      return
+    }
+    setActiveTaskPreset(null)
+    setAppliedTaskSearch((current) => applyTaskViewToGitHubQuery(current, taskView))
+    setTaskSearchInput((current) => applyTaskViewToGitHubQuery(current, taskView))
+    setTaskRefreshNonce((current) => current + 1)
+  }, [activeTaskPreset, appliedTaskSearch, taskView, taskViewKey])
   // Distinguish explicit refresh nonce changes from repo/filter reruns while the nonce is already positive.
   const lastFetchedNonceRef = useRef(-1)
   // Why: invalidation-nonce analog of lastFetchedNonceRef; a preference flip must force past fetch-dedupe or the fan-out collapses onto a stale in-flight request from the pre-flip source.
@@ -112,7 +144,7 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   const countWorkItemsAcrossRepos = useAppStore((s) => s.countWorkItemsAcrossRepos)
   useEffect(() => {
     const page = pages[currentPage]
-    if (!taskResumeApplied || taskSource !== 'github' || githubMode !== 'items' || !page) {
+    if (!taskResumeApplied || !page) {
       return
     }
     taskPageGitHubResumeCache.write(

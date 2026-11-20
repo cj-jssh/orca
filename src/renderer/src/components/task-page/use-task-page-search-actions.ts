@@ -2,14 +2,11 @@ import type { TaskPageGitHubQuietRefreshModel } from './github/refresh/use-task-
 import React, { useCallback, useEffect } from 'react'
 import type { PRFilterChange } from '@/components/github/PRFilterSections'
 import {
+  applyTaskViewToGitHubQuery,
   scopeGitHubTaskSearch,
-  getDefaultPresetForGitHubTaskKind
+  taskViewFromGitHubQuery
 } from '../../../../shared/work-items/task-github-search'
 import { matchGitHubPRPreset, patchGitHubTaskQuery } from './github/listing/task-page-pr-chips'
-import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
-import type { GitHubTaskKind } from '@/components/task-page/task-page-localized-options'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
 import { shouldSuppressEnterSubmit } from '@/lib/workspace/creation/new-workspace-enter-guard'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
@@ -17,7 +14,6 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
   const {
     setTaskResumeState,
     activeModal,
-    updateSettings,
     taskSource,
     githubMode,
     taskSearchInput,
@@ -29,7 +25,10 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
     setTaskRefreshNonce,
     dialogWorkItem,
     newIssueOpen,
-    activeGithubTaskKind
+    activeGithubTaskKind,
+    taskView,
+    setTaskView,
+    setTaskPage
   } = model
   const applyPRFilterChange = useCallback(
     (change: PRFilterChange): void => {
@@ -49,6 +48,10 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
         githubItemsQuery: query
       })
       // Why: a filter change replaces every row's meaning; show the load skeleton so stale rows don't read as if the filter did nothing.
+      // Why: a filter that names @me is the panel's "mine" involvement, so the chips must follow
+      // the query instead of contradicting it.
+      setTaskView(taskViewFromGitHubQuery(preset, query, taskView))
+      setTaskPage(0)
       setTasksFiltering(true)
       setTaskRefreshNonce((current) => current + 1)
     },
@@ -60,7 +63,10 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
       setTasksFiltering,
       setTaskSearchInput,
       setTaskRefreshNonce,
-      setAppliedTaskSearch
+      setAppliedTaskSearch,
+      setTaskView,
+      setTaskPage,
+      taskView
     ]
   )
   const handleApplyTaskSearch = useCallback((): void => {
@@ -72,6 +78,8 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
       githubItemsPreset: null,
       githubItemsQuery: scoped
     })
+    setTaskView(taskViewFromGitHubQuery(null, scoped, taskView))
+    setTaskPage(0)
     setTasksFiltering(true)
     setTaskRefreshNonce((current) => current + 1)
   }, [
@@ -82,7 +90,10 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
     setTaskSearchInput,
     setTaskRefreshNonce,
     setAppliedTaskSearch,
-    setActiveTaskPreset
+    setActiveTaskPreset,
+    setTaskView,
+    setTaskPage,
+    taskView
   ])
   const handleTaskSearchChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>): void => {
@@ -92,44 +103,28 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
     },
     [setTaskSearchInput, setActiveTaskPreset]
   )
-  const handleSetDefaultTaskPreset = useCallback(
-    (presetId: TaskViewPresetId): void => {
-      void updateSettings({
-        defaultTaskViewPreset: presetId
-      }).catch(() => {
-        toast.error(
-          translate('auto.components.TaskPage.fe380f306c', 'Failed to save default task view.')
-        )
-      })
-    },
-    [updateSettings]
-  )
-  const handleSelectGithubTaskKind = useCallback(
-    (kind: GitHubTaskKind): void => {
-      const preset = getDefaultPresetForGitHubTaskKind(kind)
-      const query = getTaskPresetQuery(preset)
-      setTaskSearchInput(query)
-      setAppliedTaskSearch(query)
-      setActiveTaskPreset(preset)
-      setTaskResumeState({
-        githubItemsPreset: preset,
-        githubItemsQuery: query
-      })
-      setTasksFiltering(true)
-      setTaskRefreshNonce((current) => current + 1)
-    },
-    [
-      setTaskResumeState,
-      setActiveTaskPreset,
-      setTasksFiltering,
-      setTaskSearchInput,
-      setTaskRefreshNonce,
-      setAppliedTaskSearch
-    ]
-  )
+  // Why from the panel view: the chips own state/kind/involvement, so clearing the free text
+  // must leave the panel's view intact instead of restoring a stale GitHub preset.
   const handleResetGithubTaskSearch = useCallback((): void => {
-    handleSelectGithubTaskKind(activeGithubTaskKind)
-  }, [activeGithubTaskKind, handleSelectGithubTaskKind])
+    const query = applyTaskViewToGitHubQuery('', taskView)
+    setTaskSearchInput(query)
+    setAppliedTaskSearch(query)
+    setActiveTaskPreset(null)
+    setTaskResumeState({
+      githubItemsPreset: null,
+      githubItemsQuery: query
+    })
+    setTasksFiltering(true)
+    setTaskRefreshNonce((current) => current + 1)
+  }, [
+    taskView,
+    setTaskResumeState,
+    setActiveTaskPreset,
+    setTasksFiltering,
+    setTaskSearchInput,
+    setTaskRefreshNonce,
+    setAppliedTaskSearch
+  ])
   const handleTaskSearchKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>): void => {
       if (event.key === 'Enter') {
@@ -193,16 +188,12 @@ export function useTaskPageSearchActions(model: TaskPageGitHubQuietRefreshModel)
     applyPRFilterChange: typeof applyPRFilterChange
     handleApplyTaskSearch: typeof handleApplyTaskSearch
     handleTaskSearchChange: typeof handleTaskSearchChange
-    handleSetDefaultTaskPreset: typeof handleSetDefaultTaskPreset
-    handleSelectGithubTaskKind: typeof handleSelectGithubTaskKind
     handleResetGithubTaskSearch: typeof handleResetGithubTaskSearch
     handleTaskSearchKeyDown: typeof handleTaskSearchKeyDown
   }
   nextModel.applyPRFilterChange = applyPRFilterChange
   nextModel.handleApplyTaskSearch = handleApplyTaskSearch
   nextModel.handleTaskSearchChange = handleTaskSearchChange
-  nextModel.handleSetDefaultTaskPreset = handleSetDefaultTaskPreset
-  nextModel.handleSelectGithubTaskKind = handleSelectGithubTaskKind
   nextModel.handleResetGithubTaskSearch = handleResetGithubTaskSearch
   nextModel.handleTaskSearchKeyDown = handleTaskSearchKeyDown
   return nextModel

@@ -18,7 +18,6 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
   const {
     selectedRepos,
     taskSource,
-    githubMode,
     setTasksRefreshing,
     setTaskRefreshNonce,
     setPages,
@@ -72,7 +71,9 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
     [selectedRepos, perRepoSourceState]
   )
   useEffect(() => {
-    if (taskSource !== 'github' || githubMode !== 'items') {
+    // Why not taskSource/githubMode: GitHub rows load for the merged panel too, so their cache
+    // reconciliation cannot depend on GitHub being the tab that happens to be selected.
+    if (selectedRepos.length === 0) {
       return
     }
     // Copy patched cache rows into local pages and overlay pending mutations so refetches cannot clobber coordinator fields.
@@ -81,7 +82,7 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
         (page) => (page ? (overlayPendingOnTaskPagePages([page])[0] ?? []) : null)
       )
     )
-  }, [githubMode, selectedWorkItemsCacheEntries, taskSource, setPages])
+  }, [selectedRepos.length, selectedWorkItemsCacheEntries, setPages])
 
   // Toast upstream fallback once per repo; keep the preference so re-adding upstream restores it.
   const fellBackToastedRef = useRef<Set<string>>(new Set())

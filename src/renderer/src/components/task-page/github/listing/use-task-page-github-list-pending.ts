@@ -44,7 +44,7 @@ export function useTaskPageGitHubListPending(
     selectedRepos.some((repo) => s.githubSourceCollections.saving(repo))
   )
   // Why visible, not active: the panel loads every source configured under Integrations.
-  if (!model.visibleTaskProviders.includes('github') || model.githubMode !== 'items' || selectedRepos.length === 0) {
+  if (!model.visibleTaskProviders.includes('github') || selectedRepos.length === 0) {
     return false
   }
   // Why: contributors' entries land before the aggregate publishes its page, so its own request decides until then.

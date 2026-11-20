@@ -10,7 +10,10 @@ import {
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { overlayPendingOnTaskPagePages } from '@/components/task-page/github/mutations/task-page-github-work-item-mutation-pages'
-import { scopeGitHubTaskSearch } from '../../../../../../shared/work-items/task-github-search'
+import {
+  scopeGitHubTaskSearch,
+  taskViewFromGitHubQuery
+} from '../../../../../../shared/work-items/task-github-search'
 import { useGitHubTaskSearchCommit } from '@/components/task-page/github/listing/use-github-task-search-commit'
 import { getTaskPageGitHubRepoArgs } from '@/components/task-page/task-page-source-context'
 export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProjectionModel) {
@@ -40,6 +43,9 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
     countedTotalPagesRef,
     fetchWorkItemsNextPage,
     activeGithubTaskKind,
+    taskView,
+    setTaskView,
+    setTaskPage,
     unreachableTaskSourceHostIds
   } = model
   // Why: load only the clicked page so a high-page jump doesn't exhaust GitHub's Search API rate bucket.
@@ -179,8 +185,21 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
         setTasksFiltering(true)
       }
       setAppliedTaskSearch(scoped)
+      // Why: a typed `is:pr` (or a login that names @me) is a change of the panel's view, so the
+      // chips must follow the query instead of describing a different one.
+      setTaskView(taskViewFromGitHubQuery(activeTaskPreset, scoped, taskView))
+      setTaskPage(0)
     },
-    [activeGithubTaskKind, appliedTaskSearch, setTasksFiltering, setAppliedTaskSearch]
+    [
+      activeGithubTaskKind,
+      activeTaskPreset,
+      appliedTaskSearch,
+      setTasksFiltering,
+      setAppliedTaskSearch,
+      setTaskView,
+      setTaskPage,
+      taskView
+    ]
   )
   useGitHubTaskSearchCommit({
     enabled: taskResumeApplied,
