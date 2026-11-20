@@ -47,10 +47,7 @@ const ALWAYS_ON_CODE_JOBS = new Set(['static_analysis', 'typecheck', 'test'])
 
 const MOBILE_CI_TOOL_FILES = new Set([
   '.github/workflows/mobile.yml',
-  'config/mobile-ci.vitest.config.mjs',
-  'config/scripts/mobile-web/check-entry/run-mobile-ci-tests.mjs',
-  'config/scripts/mobile-web/check-entry/mobile-release-check-scope.test.mjs',
-  'config/scripts/mobile-web/check-entry/mobile-test-change-scope.test.mjs'
+  'config/mobile-ci.vitest.config.mjs'
 ])
 
 const GLOBAL_FORCE_PREFIXES = [
@@ -150,26 +147,9 @@ const DEPENDENCY_ISOLATION_PREFIXES = [
 
 const MOBILE_WEB_APP_PREFIXES = [
   '.github/scripts/prepare-ubuntu-apt.sh',
-  'config/scripts/build-mobile-web-app',
-  'config/scripts/build/mobile-web-app/build-mobile-web-app',
-  'config/scripts/run-mobile-web-app-checks',
-  'config/scripts/mobile-web/check-entry/run-mobile-web-app-checks',
   'src/packages/process-host/',
-  'config/scripts/verify-mobile-web-app-bundle',
-  'config/scripts/build/mobile-web-app/verify-mobile-web-app-bundle',
-  'config/scripts/mobile-web-app-',
-  'config/scripts/mobile-web-app/',
-  'config/scripts/mobile-web-app/shell/',
-  'config/scripts/mobile-web-app/session/',
-  'config/scripts/mobile-web-app/routing/',
-  'config/scripts/mobile-web-app/terminal/',
-  'config/scripts/mobile-web-app/workspace/',
-  'config/scripts/mobile-web-bundle-',
-  'config/scripts/build/mobile-web-app/mobile-web-bundle-',
   'config/scripts/verify-packaged-mobile-web-bundle',
   'config/scripts/desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle',
-  'config/scripts/mobile-web-source-line-endings',
-  'config/scripts/build/mobile-web-app/mobile-web-source-line-endings',
   'config/scripts/script-entry-detection',
   'config/scripts/tool-invocation/script-entry-detection',
   'mobile/web-entry/',
@@ -178,7 +158,6 @@ const MOBILE_WEB_APP_PREFIXES = [
   'mobile/packages/',
   'mobile/package.json',
   'mobile/pnpm-lock.yaml',
-  'mobile/modules/orca-mobile-web-shell/',
   // Chat visuals on both mobile surfaces are built from it; their in-page links check runs here.
   'src/shared/native-chat/visuals/native-chat-visual-shell'
 ]

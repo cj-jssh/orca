@@ -25,23 +25,7 @@ export const OPTIONAL_ARCHIVE_PATHS = [
   'cloud/packages/connector-contract/src/linear-issue-names.ts',
   'cloud/packages/connector-contract/src/webhook-matcher.ts',
   'cloud/packages/connector-contract/src/webhook-names.ts',
-  'cloud/packages/connector-contract/src/webhook-routes.ts',
-  // The phone row reader, before and after its move under agent-lineage/.
-  'mobile/src/worktree/agent-row-display.ts',
-  'mobile/src/worktree/agent-lineage/agent-row-display.ts',
-  'mobile/src/i18n',
-  // Released phone read operations and their runtime decoding dependencies.
-  'mobile/src/agent-history/agent-history-reply-schema.ts',
-  'mobile/src/agent-history/mobile-agent-history-operations.ts',
-  'mobile/src/session/mobile-session-read-operations.ts',
-  'mobile/src/session/session-read-reply-schema.ts',
-  'mobile/src/transport/mobile-runtime-client-capabilities.ts',
-  'mobile/src/transport/request-single-flight.ts',
-  'mobile/src/transport/rpc-acceptance-policies.ts',
-  'mobile/src/transport/rpc-incompatible-reply-error.ts',
-  'mobile/src/transport/rpc-operation-reply.ts',
-  'mobile/src/transport/rpc-operation-result-reader.ts',
-  'mobile/src/transport/rpc-operation.ts'
+  'cloud/packages/connector-contract/src/webhook-routes.ts'
 ]
 
 const WORKSPACE_POLICY = 'pnpm-workspace.yaml'

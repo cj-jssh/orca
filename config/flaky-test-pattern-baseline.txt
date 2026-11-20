@@ -405,12 +405,6 @@
 1 test-timeout-needs-reason:tests/e2e/remote/managed-ssh/host-lifecycle/ssh-orcad-pairing-repair.spec.ts
 1 test-timeout-needs-reason:tests/e2e/remote/managed-ssh/host-lifecycle/ssh-orcad-shared-home-machines.spec.ts
 1 test-timeout-needs-reason:tests/e2e/remote/managed-ssh/host-lifecycle/ssh-orcad-unbindable-tunnel-port.spec.ts
-1 test-timeout-needs-reason:tests/e2e/remote/mobile-mirror/headless-mobile-markdown.spec.ts
-1 test-timeout-needs-reason:tests/e2e/remote/mobile-mirror/headless-serve-mobile-markdown.spec.ts
-1 test-timeout-needs-reason:tests/e2e/remote/mobile-mirror/headless-serve-mobile-native-chat-identity.spec.ts
-1 test-timeout-needs-reason:tests/e2e/remote/mobile-mirror/mobile-subscribe-idle-hidden-pane-fit.spec.ts
-1 test-timeout-needs-reason:tests/e2e/remote/mobile-mirror/paired-mobile-desktop-mirror-files-git-review.spec.ts
-1 test-timeout-needs-reason:tests/e2e/remote/mobile-mirror/paired-mobile-serve-restart-terminal-tabs.spec.ts
 1 test-timeout-needs-reason:tests/e2e/remote/paired-runtime/workspace-routing/paired-client-project-removal-stops-host-terminals.spec.ts
 1 test-timeout-needs-reason:tests/e2e/remote/paired-runtime/workspace-routing/paired-server-rows-shadow.spec.ts
 2 test-timeout-needs-reason:tests/e2e/remote/paired-runtime/workspace-routing/paired-startup-exec-readiness.spec.ts

@@ -1,4 +1,4 @@
-import { cpSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import {
@@ -14,8 +14,18 @@ const { assertNoDarkOutputOfOffSwitches } = createRequire(import.meta.url)(
   '../../../dark-build-switches.cjs'
 )
 
-// Require a fresh built page as beforePack does: an orcad package without it cannot serve phones.
+/**
+ * Copy the built phone page into an orcad package.
+ *
+ * This branch ships no mobile app, so the bundle is usually absent; the package is still valid,
+ * it just cannot serve phones. A bundle that is present is still verified, so a stale or dark
+ * one can never slip through.
+ */
 export function stageOrcadMobileWebBundle(outputDir, bundleDir = MOBILE_WEB_BUNDLE_DIR) {
+  if (!existsSync(bundleDir)) {
+    console.log('[orcad-mobile-web] skipped: no mobile web bundle in this build')
+    return
+  }
   // The release template refuses the variable itself.
   assertNoDarkOutputOfOffSwitches([bundleDir])
   assertMobileWebBundleBuilt(bundleDir)
@@ -23,8 +33,11 @@ export function stageOrcadMobileWebBundle(outputDir, bundleDir = MOBILE_WEB_BUND
   cpSync(bundleDir, join(outputDir, ...ORCAD_MOBILE_WEB_DIR.split('/')), { recursive: true })
 }
 
+/** The page's asset names, or none when the package carries no page. */
 export function readOrcadMobileWebAssetFilenames(packageDir) {
-  return orcadMobileWebAssetFilenames(
-    readFileSync(join(packageDir, ...ORCAD_MOBILE_WEB_MANIFEST.split('/')), 'utf8')
-  )
+  const manifestPath = join(packageDir, ...ORCAD_MOBILE_WEB_MANIFEST.split('/'))
+  if (!existsSync(manifestPath)) {
+    return []
+  }
+  return orcadMobileWebAssetFilenames(readFileSync(manifestPath, 'utf8'))
 }
