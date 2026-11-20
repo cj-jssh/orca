@@ -1,9 +1,11 @@
 import type { TaskPageDetailRoutingModel } from './use-task-page-detail-routing'
 import { useEffect } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
-import { normalizeGitHubTaskPreset } from '../../../../shared/work-items/task-github-search'
+import {
+  normalizeGitHubTaskPreset,
+  taskViewFromGitHubQuery
+} from '../../../../shared/work-items/task-github-search'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
-import { taskViewFromLegacyState } from '../../../../shared/work-items/task-view-legacy-state'
 export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) {
   const {
     settings,
@@ -33,23 +35,21 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
       )
     )
     setRepoSelection(resolvedInitialSelection)
-    // Why the shared view: the saved mode is one axis of a view the panel now dispatches on.
-    setTaskView(taskViewFromLegacyState('github', { githubMode: taskResumeState?.githubMode }))
     const nextGithubMode = taskResumeState?.githubMode ?? 'items'
     setGithubMode(nextGithubMode)
     const preset = taskResumeState?.githubItemsPreset
-    if (preset === null) {
-      const query = taskResumeState?.githubItemsQuery ?? ''
-      setTaskSearchInput(query)
-      setAppliedTaskSearch(query)
-      setActiveTaskPreset(null)
-    } else {
-      const presetId = normalizeGitHubTaskPreset(preset ?? settings.defaultTaskViewPreset)
-      const query = getTaskPresetQuery(presetId)
-      setTaskSearchInput(query)
-      setAppliedTaskSearch(query)
-      setActiveTaskPreset(presetId)
-    }
+    const restoredPreset =
+      preset === null ? null : normalizeGitHubTaskPreset(preset ?? settings.defaultTaskViewPreset)
+    const query =
+      preset === null
+        ? (taskResumeState?.githubItemsQuery ?? '')
+        : getTaskPresetQuery(restoredPreset ?? 'issues')
+    setTaskSearchInput(query)
+    setAppliedTaskSearch(query)
+    setActiveTaskPreset(restoredPreset)
+    // Why from the query: the saved query already says which state/kind/involvement was open, so
+    // deriving the view from it keeps the chips and the rows describing the same thing on restore.
+    setTaskView(taskViewFromGitHubQuery(restoredPreset, query))
 
     // Restore async-hydrated context once so later source/filter choices remain local.
     taskResumeAppliedRef.current = true

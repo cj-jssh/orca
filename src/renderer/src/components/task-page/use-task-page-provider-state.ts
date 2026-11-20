@@ -2,7 +2,12 @@ import type { TaskPageSourceAvailabilityModel } from './use-task-page-source-ava
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
-import { normalizeTaskView, getDefaultTaskView, type TaskView } from '../../../../shared/work-items/task-view-state'
+import {
+  normalizeTaskView,
+  TASK_PROVIDER_VIEWS,
+  type TaskView
+} from '../../../../shared/work-items/task-view-state'
+import { taskViewFromGitHubQuery } from '../../../../shared/work-items/task-github-search'
 import {
   DEFAULT_TASK_PAGE_SIZE,
   normalizeTaskPageSize,
@@ -10,20 +15,13 @@ import {
 } from '../../../../shared/work-items/task-page-pagination'
 import type {
   CnbIssueFilter,
-  CnbIssueScope,
-  GitLabTaskFilter,
-  GitLabIssueFilter
+  CnbIssueScope
 } from '@/components/task-page/task-page-localized-options'
 
-/** The three GitLab chrome views, derived from the shared {scope, kind} pair. */
-type GitLabTaskView = 'issues' | 'mrs' | 'todos'
-import type {
-  GitLabMRInvolvement,
-  GitLabWorkItem,
-  GitLabTodo
-} from '../../../../shared/gitlab/gitlab-types'
+/** The two GitLab list views, derived from the shared kind axis. */
+type GitLabTaskView = 'issues' | 'mrs'
+import type { GitLabMRInvolvement, GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import { getRepoBackedTaskEmptyState } from './task-page-empty-state'
-import { isGitLabIssueFilter, isGitLabMRFilter } from './task-page-source-context'
 import type { CnbTaskItem } from './cnb/task-page-cnb-issues'
 import { getCnbEligibleRepos, getCnbTaskEmptyState } from './cnb/task-page-cnb-issues'
 
@@ -40,7 +38,9 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     visibleTaskProviders,
     preferredTaskSource,
     taskSource,
-    setTaskSource
+    setTaskSource,
+    defaultTaskViewPreset,
+    initialTaskQuery
   } = model
   const taskSourceManuallyChangedRef = useRef(false)
   const lastPageTaskSourceRef = useRef(pageData.taskSource)
@@ -78,14 +78,37 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
 
   const projectModeVisible = taskSource === 'github'
   // The panel is one panel: linked sources are summarized together, so the view is singular.
-  const [taskView, setTaskViewState] = useState<TaskView>(() => getDefaultTaskView())
-  const taskViewNormalized = useMemo(
-    () => normalizeTaskView(taskSource, taskView),
-    [taskSource, taskView]
+  // Why not normalize against taskSource: the panel merges every linked source, so a single
+  // provider's capabilities must not drop the shared kind (a CNB tab would erase the PR view).
+  // It does have to respect what the linked sources can answer: with no change-capable source in
+  // view, keeping a change kind would render an empty table nothing could fill.
+  const kindAuthority = useMemo(
+    () =>
+      visibleTaskProviders.some((provider) =>
+        TASK_PROVIDER_VIEWS[provider].kinds.includes('change')
+      )
+        ? 'github'
+        : 'cnb',
+    [visibleTaskProviders]
   )
-  const setTaskView = useCallback((next: TaskView): void => {
-    setTaskViewState(normalizeTaskView('github', next))
-  }, [])
+  // Why from the saved query: the query the page mounts with is the saved preset, so deriving the
+  // view from it keeps "Assigned to me" / PRs restored instead of flashing the defaults first.
+  const [taskView, setTaskViewState] = useState<TaskView>(() =>
+    normalizeTaskView(
+      kindAuthority,
+      taskViewFromGitHubQuery(defaultTaskViewPreset, initialTaskQuery)
+    )
+  )
+  const taskViewNormalized = useMemo(
+    () => normalizeTaskView(kindAuthority, taskView),
+    [kindAuthority, taskView]
+  )
+  const setTaskView = useCallback(
+    (next: TaskView): void => {
+      setTaskViewState(normalizeTaskView(kindAuthority, next))
+    },
+    [kindAuthority]
+  )
   // Which sources the merged list shows; empty means every linked source.
   const [taskSourceFilter, setTaskSourceFilter] = useState<TaskProvider[]>([])
   // The merged list pages explicitly: a page number plus how many rows one page holds.
@@ -103,8 +126,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
 
   // GitLab fetches its list directly for the primary repo without GitHub’s workItemsCache/aggregation path.
-  const [gitlabFilter, setGitlabFilter] = useState<GitLabTaskFilter | GitLabIssueFilter>('opened')
-  const [gitlabMRInvolvement, setGitlabMRInvolvement] = useState<GitLabMRInvolvement | null>(null)
   const [gitlabItems, setGitlabItems] = useState<GitLabWorkItem[]>([])
   const [gitlabListQueryKey, setGitlabListQueryKey] = useState<string | null>(null)
   const [gitlabLoading, setGitlabLoading] = useState(false)
@@ -113,7 +134,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   // Keep dialog targets outside the list so filtering/refresh cannot remove their context.
   const [gitlabDialogItem, setGitlabDialogItem] = useState<GitLabWorkItem | null>(null)
 
-  const [cnbFilter, setCnbFilter] = useState<CnbIssueFilter>('open')
   const [cnbItems, setCnbItems] = useState<CnbTaskItem[]>([])
   const [cnbLoading, setCnbLoading] = useState(false)
   const [cnbError, setCnbError] = useState<string | null>(null)
@@ -140,32 +160,16 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     [cnbEligibleRepos.length, selectedRepos.length]
   )
 
-  const [gitlabTodos, setGitlabTodos] = useState<GitLabTodo[]>([])
-  const [gitlabTodosLoading, setGitlabTodosLoading] = useState(false)
-  // GitLab and CNB read their view from the shared triple; these are projections, not state.
-  const gitlabView: GitLabTaskView =
-    taskViewNormalized.kind === 'change' ? 'mrs' : taskViewNormalized.involvement === 'mine' ? 'todos' : 'issues'
-  const setGitlabView = useCallback(
-    (view: GitLabTaskView): void => {
-      setTaskView({
-        state: 'open',
-        kind: view === 'mrs' ? 'change' : 'issue',
-        involvement: view === 'todos' ? 'mine' : 'all'
-      })
-    },
-    [setTaskView]
-  )
+  // Every provider reads its fetch parameters from the panel's view; these are projections, not state.
+  const gitlabView: GitLabTaskView = taskViewNormalized.kind === 'change' ? 'mrs' : 'issues'
+  const activeGitlabFilter: 'opened' | 'closed' =
+    taskViewNormalized.state === 'closed' ? 'closed' : 'opened'
+  const gitlabMRInvolvement: GitLabMRInvolvement | null =
+    taskViewNormalized.involvement === 'mine' ? 'authored' : null
+  /** The panel's involvement axis, unspecialised: each source spells "mine" its own way. */
+  const involvementMine = taskViewNormalized.involvement === 'mine'
   const cnbScope: CnbIssueScope = taskViewNormalized.involvement === 'mine' ? 'mine' : 'repo'
-  const setCnbScope = useCallback(
-    (scope: CnbIssueScope): void => {
-      setTaskView({
-        state: taskViewNormalized.state,
-        kind: 'issue',
-        involvement: scope === 'mine' ? 'mine' : 'all'
-      })
-    },
-    [setTaskView, taskViewNormalized.state]
-  )
+  const cnbFilter: CnbIssueFilter = taskViewNormalized.state
   const gitlabEmptyState = useMemo(
     () =>
       getRepoBackedTaskEmptyState({
@@ -175,26 +179,13 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
       }),
     [gitlabView, selectedRepos.length]
   )
-  const gitlabFilterIsValid =
-    gitlabView === 'issues'
-      ? isGitLabIssueFilter(gitlabFilter)
-      : gitlabView === 'mrs'
-        ? isGitLabMRFilter(gitlabFilter)
-        : true
-  const activeGitlabFilter = gitlabFilterIsValid ? gitlabFilter : 'opened'
-  // Why: Issues and MRs expose different filter sets; repair before commit so fetch effects never run glab with a stale filter from the other view.
-  if (!gitlabFilterIsValid) {
-    setGitlabFilter('opened')
-  }
-  const displayedGitLabItems = useMemo(() => {
-    if (gitlabView === 'issues') {
-      return gitlabItems.filter((item) => item.type === 'issue')
-    }
-    if (gitlabView === 'mrs') {
-      return gitlabItems.filter((item) => item.type === 'mr')
-    }
-    return gitlabItems
-  }, [gitlabItems, gitlabView])
+  const displayedGitLabItems = useMemo(
+    () =>
+      gitlabItems.filter((item) =>
+        gitlabView === 'mrs' ? item.type === 'mr' : item.type === 'issue'
+      ),
+    [gitlabItems, gitlabView]
+  )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
     taskSourceManuallyChangedRef: typeof taskSourceManuallyChangedRef
@@ -214,10 +205,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     setTaskPageSize: typeof setTaskPageSize
     githubMode: typeof githubMode
     setGithubMode: typeof setGithubMode
-    gitlabFilter: typeof gitlabFilter
-    setGitlabFilter: typeof setGitlabFilter
     gitlabMRInvolvement: typeof gitlabMRInvolvement
-    setGitlabMRInvolvement: typeof setGitlabMRInvolvement
+    involvementMine: typeof involvementMine
     gitlabItems: typeof gitlabItems
     setGitlabItems: typeof setGitlabItems
     gitlabListQueryKey: typeof gitlabListQueryKey
@@ -231,15 +220,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     gitlabDialogItem: typeof gitlabDialogItem
     setGitlabDialogItem: typeof setGitlabDialogItem
     gitlabView: typeof gitlabView
-    setGitlabView: typeof setGitlabView
-    gitlabTodos: typeof gitlabTodos
-    setGitlabTodos: typeof setGitlabTodos
-    gitlabTodosLoading: typeof gitlabTodosLoading
-    setGitlabTodosLoading: typeof setGitlabTodosLoading
     cnbFilter: typeof cnbFilter
-    setCnbFilter: typeof setCnbFilter
     cnbScope: typeof cnbScope
-    setCnbScope: typeof setCnbScope
     cnbItems: typeof cnbItems
     setCnbItems: typeof setCnbItems
     cnbLoading: typeof cnbLoading
@@ -258,7 +240,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     cnbNewIssueTargetRepo: typeof cnbNewIssueTargetRepo
     cnbEmptyState: typeof cnbEmptyState
     gitlabEmptyState: typeof gitlabEmptyState
-    gitlabFilterIsValid: typeof gitlabFilterIsValid
     activeGitlabFilter: typeof activeGitlabFilter
     displayedGitLabItems: typeof displayedGitLabItems
   }
@@ -279,10 +260,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.setTaskPageSize = setTaskPageSize
   nextModel.githubMode = githubMode
   nextModel.setGithubMode = setGithubMode
-  nextModel.gitlabFilter = gitlabFilter
-  nextModel.setGitlabFilter = setGitlabFilter
   nextModel.gitlabMRInvolvement = gitlabMRInvolvement
-  nextModel.setGitlabMRInvolvement = setGitlabMRInvolvement
+  nextModel.involvementMine = involvementMine
   nextModel.gitlabItems = gitlabItems
   nextModel.setGitlabItems = setGitlabItems
   nextModel.gitlabListQueryKey = gitlabListQueryKey
@@ -296,15 +275,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.gitlabDialogItem = gitlabDialogItem
   nextModel.setGitlabDialogItem = setGitlabDialogItem
   nextModel.gitlabView = gitlabView
-  nextModel.setGitlabView = setGitlabView
-  nextModel.gitlabTodos = gitlabTodos
-  nextModel.setGitlabTodos = setGitlabTodos
-  nextModel.gitlabTodosLoading = gitlabTodosLoading
-  nextModel.setGitlabTodosLoading = setGitlabTodosLoading
   nextModel.cnbFilter = cnbFilter
-  nextModel.setCnbFilter = setCnbFilter
   nextModel.cnbScope = cnbScope
-  nextModel.setCnbScope = setCnbScope
   nextModel.cnbItems = cnbItems
   nextModel.setCnbItems = setCnbItems
   nextModel.cnbLoading = cnbLoading
@@ -323,7 +295,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.cnbNewIssueTargetRepo = cnbNewIssueTargetRepo
   nextModel.cnbEmptyState = cnbEmptyState
   nextModel.gitlabEmptyState = gitlabEmptyState
-  nextModel.gitlabFilterIsValid = gitlabFilterIsValid
   nextModel.activeGitlabFilter = activeGitlabFilter
   nextModel.displayedGitLabItems = displayedGitLabItems
   return nextModel

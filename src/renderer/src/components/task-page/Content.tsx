@@ -5,7 +5,6 @@ import GitHubItemDialog from '@/components/github-item-dialog/open-dialog/github
 import { useTranslate } from '@/i18n/use-translate'
 import ProjectViewWrapper from '@/components/github-project/ProjectViewWrapper'
 import { TaskPageGitHubList } from './github/listing/List'
-import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageCnbItemList } from './cnb/ItemList'
 import { TaskPageAggregatedList } from './aggregate/TaskPageAggregatedList'
@@ -17,9 +16,7 @@ export function TaskPageContent({
   const t = useTranslate()
   const {
     repoSelection,
-    taskSource,
     githubMode,
-    taskView,
     linkedTaskProviders,
     dialogInitialTab,
     dialogWorkItem,
@@ -34,6 +31,9 @@ export function TaskPageContent({
   // Why: the merged list only earns its keep when there is more than one source to merge;
   // a single linked source keeps its own list, which owns paging, retry and its banners.
   const mergedView = linkedTaskProviders.length > 1
+  // Why not taskSource: the panel loads every configured source, so with exactly one linked the
+  // row set is that source — whatever source the sidebar last selected.
+  const onlyProvider = linkedTaskProviders.length === 1 ? linkedTaskProviders[0] : null
   // Why the dialog row decides, not taskSource: the merged list mixes providers, so a GitHub
   // row must open the GitHub surface even while another source is the active tab.
   return dialogWorkItem ? (
@@ -68,7 +68,7 @@ export function TaskPageContent({
         onClose={closeTaskDetailPage}
       />
     )
-  ) : taskSource === 'github' && githubMode === 'project' ? (
+  ) : githubMode === 'project' && linkedTaskProviders.includes('github') ? (
     <div className="mt-3 flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden rounded-md border border-border/50 bg-muted/50 shadow-sm">
       <ProjectViewWrapper
         selectedRepoIds={repoSelection}
@@ -78,12 +78,10 @@ export function TaskPageContent({
   ) : mergedView ? (
     /* Why: with more than one source linked the panel is a merged list, not a source switch. */
     <TaskPageAggregatedList model={model} />
-  ) : taskSource === 'github' ? (
+  ) : onlyProvider === 'github' ? (
     // Join the table shell to the filter chrome without a doubled seam.
     <TaskPageGitHubList model={model} />
-  ) : taskSource === 'gitlab' && taskView.involvement === 'mine' ? (
-    <TaskPageGitLabTodoList model={model} />
-  ) : taskSource === 'gitlab' ? (
+  ) : onlyProvider === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />
   ) : (
     <TaskPageCnbItemList model={model} />

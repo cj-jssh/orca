@@ -4,10 +4,6 @@ export {
   getTaskPageRepoSourceContext,
   buildGitLabProviderIdentity
 } from '@/lib/work-items/task-repo-source-context'
-import type {
-  GitLabTaskFilter,
-  GitLabIssueFilter
-} from '@/components/task-page/task-page-localized-options'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { CnbIssueSummary } from '../../../../shared/cnb/cnb-issues'
@@ -31,16 +27,6 @@ import { TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY } from '../../../../shared/work-
 import { cn } from '@/lib/class-names'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import type { Translate } from '@/i18n/use-translate'
-export function isGitLabMRFilter(
-  value: GitLabTaskFilter | GitLabIssueFilter
-): value is GitLabTaskFilter {
-  return value === 'opened' || value === 'merged' || value === 'closed' || value === 'all'
-}
-export function isGitLabIssueFilter(
-  value: GitLabTaskFilter | GitLabIssueFilter
-): value is GitLabIssueFilter {
-  return value === 'opened' || value === 'assigned-to-me'
-}
 export const TASK_SEARCH_DEBOUNCE_MS = 300
 export const PR_CHECKS_EAGER_PREFETCH_LIMIT = 20
 export const GITHUB_TASK_GRID_CLASS =

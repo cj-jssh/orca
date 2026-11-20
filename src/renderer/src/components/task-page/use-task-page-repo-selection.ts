@@ -1,5 +1,5 @@
 import type { TaskPageStoreBindingsModel } from './use-task-page-store-bindings'
-import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import {
   getTaskEligibleRepos,
   normalizeTaskRepoSelection,
@@ -11,22 +11,12 @@ import { buildSelectedReposKey } from '@/components/task-page/task-page-work-ite
 import {
   normalizeVisibleTaskProviders,
   restoreAvailableDefaultTaskProvider,
-  resolveVisibleTaskProvider,
-  taskProviderAvailabilityFromPreflight,
-  type TaskProvider
+  taskProviderAvailabilityFromPreflight
 } from '../../../../shared/work-items/task-providers'
-import {
-  getSourceOptions,
-  getGitHubModeButtons,
-  getGitLabIssueFilters,
-  getGitLabMRFilters
-} from '@/components/task-page/task-page-localized-options'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
+import { getSourceOptions } from '@/components/task-page/task-page-localized-options'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
 export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
-  const { settings, pageData, repos, updateSettings, preflightStatus, preflightStatusCurrent } =
-    model
+  const { settings, pageData, repos, preflightStatus, preflightStatusCurrent } = model
   const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
 
   // Explicit repo preselection overrides saved defaults so repo-scoped entry points stay single-repo.
@@ -106,39 +96,6 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     [defaultTaskSource, preferredVisibleTaskProviders, preflightStatus, preflightStatusCurrent]
   )
   const sourceOptions = getSourceOptions()
-  const githubModeButtons = getGitHubModeButtons()
-  const gitLabIssueFilters = getGitLabIssueFilters()
-  const gitLabMRFilters = getGitLabMRFilters()
-  const visibleSourceOptions = useMemo(
-    () => sourceOptions.filter((source) => visibleTaskProviders.includes(source.id)),
-    [sourceOptions, visibleTaskProviders]
-  )
-  const hideTaskSource = useCallback(
-    (provider: TaskProvider, label: string) => {
-      const visibleWithoutProvider = preferredVisibleTaskProviders.filter(
-        (visibleProvider) => visibleProvider !== provider
-      )
-      // Empty provider lists mean all, so hiding one source must leave another selected.
-      const nextVisibleTaskProviders: TaskProvider[] =
-        visibleWithoutProvider.length > 0 ? visibleWithoutProvider : ['github']
-      const nextDefaultTaskSource = resolveVisibleTaskProvider(
-        defaultTaskSource,
-        nextVisibleTaskProviders
-      )
-      void updateSettings({
-        visibleTaskProviders: nextVisibleTaskProviders,
-        defaultTaskSource: nextDefaultTaskSource
-      }).catch(() => {
-        toast.error(
-          translate('auto.components.TaskPage.e9139db03f', 'Failed to hide {{value0}}.', {
-            value0: label
-          })
-        )
-      })
-    },
-    [defaultTaskSource, preferredVisibleTaskProviders, updateSettings]
-  )
-
   // Seed preset/query synchronously to avoid a throwaway initial empty-query request.
   const nextModel = model as typeof model & {
     eligibleRepos: typeof eligibleRepos
@@ -155,11 +112,6 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     defaultTaskSource: typeof defaultTaskSource
     visibleTaskProviders: typeof visibleTaskProviders
     sourceOptions: typeof sourceOptions
-    githubModeButtons: typeof githubModeButtons
-    gitLabIssueFilters: typeof gitLabIssueFilters
-    gitLabMRFilters: typeof gitLabMRFilters
-    visibleSourceOptions: typeof visibleSourceOptions
-    hideTaskSource: typeof hideTaskSource
   }
   nextModel.eligibleRepos = eligibleRepos
   nextModel.resolvedInitialSelection = resolvedInitialSelection
@@ -175,11 +127,6 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   nextModel.defaultTaskSource = defaultTaskSource
   nextModel.visibleTaskProviders = visibleTaskProviders
   nextModel.sourceOptions = sourceOptions
-  nextModel.githubModeButtons = githubModeButtons
-  nextModel.gitLabIssueFilters = gitLabIssueFilters
-  nextModel.gitLabMRFilters = gitLabMRFilters
-  nextModel.visibleSourceOptions = visibleSourceOptions
-  nextModel.hideTaskSource = hideTaskSource
   return nextModel
 }
 export type TaskPageRepoSelectionModel = ReturnType<typeof useTaskPageRepoSelection>
