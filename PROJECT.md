@@ -33,7 +33,6 @@ git worktree 的一对一映射。同一仓库可以并行开出多个 worktree�
 ```
 orca/
 ├── src/            应用源码（main / renderer / preload / shared / cli / packages）
-├── mobile/         React Native (Expo) 手机客户端
 ├── cloud/          云端服务（独立 pnpm workspace）
 ├── native/         各平台原生模块（Rust / Swift / C++）
 ├── config/         构建脚本、electron-builder 配置、lint 与 tsconfig
@@ -48,7 +47,6 @@ orca/
 | 目录 | 大小量级 | 说明 |
 |---|---|---|
 | `src/` | 主战场 | 应用全部逻辑 |
-| `mobile/` | 1.1G | Expo 应用，独立 pnpm 工程 |
 | `native/` | 97M | 原生能力，按平台分目录 |
 | `config/` | 36M | 构建与质量门禁配置 |
 | `cloud/` | 4.1M | 云端服务，独立 workspace |
@@ -166,13 +164,13 @@ main/ 业务模块（git / pty / github / …）
 项目有非常严格且自动化的门禁体系，`config/` 下大量 `*-baseline.txt` 是基线文件。
 
 ```bash
-pnpm tc          # 全量类型检查（6 个桌面 project，移动端需单独选）
+pnpm tc          # 全量类型检查（6 个 project）
 pnpm test        # 单元测试（4577 个测试文件）
 pnpm lint        # oxlint，含自定义插件
 pnpm check:changed   # 提交前必跑：针对改动文件的完整门禁
 ```
 
-**类型检查分多个 project**，因为 main / renderer / cli / mobile 的目标环境不同：
+**类型检查分多个 project**，因为 main / renderer / cli 的目标环境不同：
 
 | tsconfig | 覆盖 |
 |---|---|
@@ -183,8 +181,6 @@ pnpm check:changed   # 提交前必跑：针对改动文件的完整门禁
 | `config/tsconfig.test.pane-launch.json` | 带类型的 IPC 集成测试 |
 | `src/packages/process-host/tsconfig.test.json` | process-host 包测试 |
 
-移动端的 `mobile/tsconfig.json` 与 `mobile/tsconfig.test.json` 是独立安装的工程，根目录的 `tc`
-不会包含它们，需要用 `--project` 单独指定。
 
 针对性运行单个 project 更快：`pnpm tc:web`、`pnpm tc:node`、`pnpm tc:cli`。
 
@@ -209,7 +205,6 @@ pnpm build:linux         # Linux
 3. `build:electron-vite` — 主进程 + preload + 渲染进程
 4. `verify:built-skills-cli` — 校验内置技能
 5. `build:web-from-renderer` — 从渲染产物投影出浏览器版
-6. `build:mobile-web` — 手机 Web 客户端
 
 打包配置在 `config/electron-builder.config.cjs`。**打包时仓库根目录的本地工具目录（如 `.codegraph/`）不会被自动排除，会显著撑大 `app.asar`**，已在配置中显式排除。
 
@@ -221,7 +216,7 @@ pnpm build:linux         # Linux
 
 1. **跨平台** — macOS / Linux / Windows。平台差异必须运行时判断，路径用 `path.join`，快捷键用 `CmdOrCtrl`。
 2. **远端主机** — 功能在本地能做不算完成，还要能在 SSH / WSL / runtime 主机上工作。
-3. **移动端** — `mobile/` 是独立的 Expo 工程，与桌面端通过 relay 通信。
+3. **移动端** — 上游仓库带一个独立的 Expo 工程（`mobile/`），**本分支已移除**；桌面端的手机中继代码仍在，需要接回手机客户端时可以恢复。
 4. **文件夹工作区** — 不是每个工作区都是 git worktree，不要假设存在仓库。
 
 ---
