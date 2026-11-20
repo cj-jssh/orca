@@ -32,7 +32,7 @@ export function runTaskPageGitHubLandingRefresh(model: TaskPageGitHubLandingRefr
     getCachedWorkItems,
     workItemsInvalidationNonce,
     selectedRepos,
-    taskSource,
+    visibleTaskProviders,
     taskResumeApplied,
     githubMode,
     appliedTaskSearch,
@@ -77,7 +77,8 @@ export function runTaskPageGitHubLandingRefresh(model: TaskPageGitHubLandingRefr
   }
   // Clear retry keys on early returns because no promise handler will run to release Retry.
   // An empty selection is unreachable (the multi-combobox forbids it) but still settles here.
-  if (taskSource !== 'github' || githubMode !== 'items' || selectedRepos.length === 0) {
+  // Why visible, not active: the panel loads every source configured under Integrations.
+  if (!visibleTaskProviders.includes('github') || githubMode !== 'items' || selectedRepos.length === 0) {
     setRetryingSourceKeys(new Set())
     setTasksRefreshing(false)
     setTasksFiltering(false)

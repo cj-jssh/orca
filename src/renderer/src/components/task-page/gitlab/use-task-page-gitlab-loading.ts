@@ -65,6 +65,7 @@ type GitLabLoadingInput = Pick<
   | 'recheckUnreachableTaskSourceHosts'
   | 'taskPage'
   | 'taskPageSize'
+  | 'visibleTaskProviders'
 >
 
 export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model: Model): Model {
@@ -88,7 +89,8 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     unreachableTaskSourceHostKey,
     recheckUnreachableTaskSourceHosts,
     taskPage,
-    taskPageSize
+    taskPageSize,
+    visibleTaskProviders
   } = model
   // Why the prefix: the merged list sorts across sources, so showing page N needs this
   // source's rows up to (N+1)*pageSize rather than a single fixed page.
@@ -101,7 +103,8 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
   )
   // Fetch issues and MRs separately so a failure stays scoped to its tab.
   useEffect(() => {
-    if (taskSource !== 'gitlab') {
+    // Why: a source hidden under Integrations is not loaded at all, so it costs nothing.
+    if (!visibleTaskProviders.includes('gitlab')) {
       return
     }
     if (gitlabView === 'todos') {

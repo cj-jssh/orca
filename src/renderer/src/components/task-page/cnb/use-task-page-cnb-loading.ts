@@ -16,6 +16,7 @@ type CnbLoadingInput = Pick<
   | 'cnbRefreshNonce'
   | 'taskPage'
   | 'taskPageSize'
+  | 'visibleTaskProviders'
   | 'setCnbItems'
   | 'setCnbLoading'
   | 'setCnbError'
@@ -31,6 +32,7 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
     cnbRefreshNonce,
     taskPage,
     taskPageSize,
+    visibleTaskProviders,
     setCnbItems,
     setCnbLoading,
     setCnbError
@@ -47,7 +49,8 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
   cnbReposRef.current = cnbEligibleRepos
 
   useEffect(() => {
-    if (taskSource !== 'cnb') {
+    // Why: a source hidden under Integrations is not loaded at all, so it costs nothing.
+    if (!visibleTaskProviders.includes('cnb')) {
       return
     }
     const repos = cnbReposRef.current
@@ -110,6 +113,7 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
     cnbRefreshNonce,
     taskPage,
     taskPageSize,
+    visibleTaskProviders,
     setCnbItems,
     setCnbError,
     setCnbLoading

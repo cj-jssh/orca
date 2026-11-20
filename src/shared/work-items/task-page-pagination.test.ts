@@ -9,15 +9,15 @@ import {
 } from './task-page-pagination'
 
 describe('task page pagination', () => {
-  it('offers a coarse set of page sizes and falls back to the default', () => {
-    expect(TASK_PAGE_SIZE_OPTIONS).toEqual([25, 50, 100])
-    expect(DEFAULT_TASK_PAGE_SIZE).toBe(50)
-    expect(normalizeTaskPageSize(25)).toBe(25)
+  it('offers a coarse set of page sizes and falls back to the default 20', () => {
+    expect(TASK_PAGE_SIZE_OPTIONS).toEqual([20, 50, 100])
+    expect(DEFAULT_TASK_PAGE_SIZE).toBe(20)
+    expect(normalizeTaskPageSize(20)).toBe(20)
     expect(normalizeTaskPageSize(100)).toBe(100)
     // A stale or hand-edited setting must not produce a page of 0 or 7 rows.
-    expect(normalizeTaskPageSize(7)).toBe(50)
-    expect(normalizeTaskPageSize(undefined)).toBe(50)
-    expect(normalizeTaskPageSize('50')).toBe(50)
+    expect(normalizeTaskPageSize(7)).toBe(20)
+    expect(normalizeTaskPageSize(undefined)).toBe(20)
+    expect(normalizeTaskPageSize('20')).toBe(20)
   })
 
   it('asks each source for the whole prefix a page needs', () => {

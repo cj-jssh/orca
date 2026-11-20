@@ -15,7 +15,7 @@ export function TaskPageListChrome({
     taskPageListChromeHidden,
     taskSourceFilter,
     setTaskSourceFilter,
-    linkedTaskProviders
+    visibleTaskProviders
   } = model
   return (
     <div className={cn('flex-none flex flex-col gap-2', taskPageListChromeHidden && 'hidden')}>
@@ -23,10 +23,11 @@ export function TaskPageListChrome({
         <div className="flex flex-col gap-2">
           <TaskPageSourceBar model={model} />
 
-          {/* The merged list can narrow to some sources; a single linked source has nothing to narrow. */}
+          {/* Why visibleTaskProviders: a source hidden under Integrations is not loaded,
+              so offering it here would promise rows the panel never fetches. */}
           <TaskSourceFilter
             selected={taskSourceFilter}
-            available={linkedTaskProviders}
+            available={visibleTaskProviders}
             onChange={setTaskSourceFilter}
           />
           {taskSourceAvailabilityNotice ? (

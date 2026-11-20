@@ -1,7 +1,7 @@
 /** Row counts the panel offers per page. Kept coarse: a page size is a reading rhythm, not a tuning knob. */
-export const TASK_PAGE_SIZE_OPTIONS = [25, 50, 100] as const
+export const TASK_PAGE_SIZE_OPTIONS = [20, 50, 100] as const
 export type TaskPageSize = (typeof TASK_PAGE_SIZE_OPTIONS)[number]
-export const DEFAULT_TASK_PAGE_SIZE: TaskPageSize = 50
+export const DEFAULT_TASK_PAGE_SIZE: TaskPageSize = 20
 
 export function normalizeTaskPageSize(value: unknown): TaskPageSize {
   return TASK_PAGE_SIZE_OPTIONS.includes(value as TaskPageSize)

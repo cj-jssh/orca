@@ -29,6 +29,7 @@ export function useTaskPageGitHubListPending(
       TaskPageGitHubMutationStateModel,
       | 'selectedRepos'
       | 'taskSource'
+      | 'visibleTaskProviders'
       | 'githubMode'
       | 'tasksLoading'
       | 'landingRequestKey'
@@ -42,7 +43,8 @@ export function useTaskPageGitHubListPending(
   const savePending = useAppStore((s) =>
     selectedRepos.some((repo) => s.githubSourceCollections.saving(repo))
   )
-  if (model.taskSource !== 'github' || model.githubMode !== 'items' || selectedRepos.length === 0) {
+  // Why visible, not active: the panel loads every source configured under Integrations.
+  if (!model.visibleTaskProviders.includes('github') || model.githubMode !== 'items' || selectedRepos.length === 0) {
     return false
   }
   // Why: contributors' entries land before the aggregate publishes its page, so its own request decides until then.

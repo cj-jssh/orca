@@ -34,7 +34,7 @@ export function runTaskPageGitHubQuietRefresh(model: TaskPageGitHubQuietRefreshP
   const {
     fetchWorkItemsAcrossRepos,
     selectedRepos,
-    taskSource,
+    visibleTaskProviders,
     githubMode,
     appliedTaskSearch,
     quietRefreshNonce,
@@ -56,7 +56,8 @@ export function runTaskPageGitHubQuietRefresh(model: TaskPageGitHubQuietRefreshP
   if (quietRefreshNonce === 0) {
     return
   }
-  if (taskSource !== 'github' || githubMode !== 'items' || selectedRepos.length === 0) {
+  // Why visible, not active: the panel loads every source configured under Integrations.
+  if (!visibleTaskProviders.includes('github') || githubMode !== 'items' || selectedRepos.length === 0) {
     return
   }
   const quietState = getOrCreateQuietRevalidateState(githubWorkItemMutationQueryKey)

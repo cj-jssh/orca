@@ -1,5 +1,8 @@
 import { useMemo } from 'react'
-import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
+import {
+  TASK_PROVIDERS,
+  type TaskProvider
+} from '../../../../../shared/work-items/task-providers'
 import type { TaskRow } from '../../../../../shared/work-items/task-row'
 import { gitHubWorkItemToTaskRow } from '../../../lib/work-items/task-row-github'
 import {
@@ -13,6 +16,8 @@ import type { Translate } from '@/i18n/use-translate'
 type AggregationInput = {
   taskSource: TaskProvider
   taskSourceFilter: readonly TaskProvider[]
+  /** Sources configured under Integrations; the panel loads and merges all of them. */
+  visibleTaskProviders: readonly TaskProvider[]
   /**
    * GitHub's rows across every page it has loaded, not just the current one: the merged
    * list sorts across pages, so a single page would truncate it.
@@ -71,18 +76,11 @@ export function buildTaskSourcePages(args: AggregationInput, t: Translate): Task
     hasMore: args.cnbHasMore
   }
 
-  // Why: only sources the person linked are offered, so an unlinked provider's empty
-  // page never makes the merged list look like it lost rows.
-  const linked: TaskProvider[] = []
-  if (args.allLoadedGitHubItems.length > 0 || args.taskSource === 'github') {
-    linked.push('github')
-  }
-  if (args.gitlabItems.length > 0 || args.taskSource === 'gitlab') {
-    linked.push('gitlab')
-  }
-  if (args.cnbItems.length > 0 || args.taskSource === 'cnb') {
-    linked.push('cnb')
-  }
+  // Why visibleTaskProviders and not the active source: the panel summarizes every source
+  // configured under Integrations, so all of them contribute rows at once.
+  const linked: TaskProvider[] = TASK_PROVIDERS.filter((provider) =>
+    args.visibleTaskProviders.includes(provider)
+  )
   const kept: TaskSourcePages = {}
   for (const provider of linked) {
     kept[provider] = pages[provider]
