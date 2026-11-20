@@ -4,6 +4,7 @@ import { listCnbIssues } from '@/lib/work-items/cnb/cnb-issue-client'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { getCnbRepoBySlug, type CnbTaskItem } from './task-page-cnb-issues'
+import { rowsRequiredPerSourceForPage } from '../../../../../shared/work-items/task-page-pagination'
 
 type CnbLoadingInput = Pick<
   TaskPageResumeRestorationModel,
@@ -13,6 +14,8 @@ type CnbLoadingInput = Pick<
   | 'cnbFilter'
   | 'cnbScope'
   | 'cnbRefreshNonce'
+  | 'taskPage'
+  | 'taskPageSize'
   | 'setCnbItems'
   | 'setCnbLoading'
   | 'setCnbError'
@@ -26,10 +29,15 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
     cnbFilter,
     cnbScope,
     cnbRefreshNonce,
+    taskPage,
+    taskPageSize,
     setCnbItems,
     setCnbLoading,
     setCnbError
   } = model
+  // Why the prefix: the merged list sorts across sources, so showing page N needs this
+  // source's rows up to (N+1)*pageSize.
+  const cnbFetchLimit = rowsRequiredPerSourceForPage(taskPage, taskPageSize)
   // Why the key: the fetched paths are the query, so the array identity must not restart the effect.
   const cnbRepoPathsKey = useMemo(
     () => cnbEligibleRepos.map((repo) => repo.path).join('\u0000'),
@@ -57,7 +65,10 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
     void listCnbIssues({
       repoPaths: cnbScope === 'repo' ? repos.map((repo) => repo.path) : [],
       state: cnbFilter === 'all' ? undefined : cnbFilter,
-      mine: cnbScope === 'mine'
+      mine: cnbScope === 'mine',
+      // Why the prefix: the merged list sorts across sources, so showing page N needs
+      // this source's rows up to (N+1)*pageSize.
+      pageSize: cnbFetchLimit
     })
       .then((result) => {
         if (stale) {
@@ -97,6 +108,8 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
     cnbFilter,
     cnbScope,
     cnbRefreshNonce,
+    taskPage,
+    taskPageSize,
     setCnbItems,
     setCnbError,
     setCnbLoading

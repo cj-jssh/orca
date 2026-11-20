@@ -3,6 +3,11 @@ import { useRef, useState, useEffect, useMemo, useCallback } from 'react'
 import { resolveVisibleTaskProvider } from '../../../../shared/work-items/task-providers'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import { normalizeTaskView, getDefaultTaskView, type TaskView } from '../../../../shared/work-items/task-view-state'
+import {
+  DEFAULT_TASK_PAGE_SIZE,
+  normalizeTaskPageSize,
+  type TaskPageSize
+} from '../../../../shared/work-items/task-page-pagination'
 import type {
   CnbIssueFilter,
   CnbIssueScope,
@@ -83,6 +88,17 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   }, [])
   // Which sources the merged list shows; empty means every linked source.
   const [taskSourceFilter, setTaskSourceFilter] = useState<TaskProvider[]>([])
+  // The merged list pages explicitly: a page number plus how many rows one page holds.
+  const [taskPage, setTaskPageState] = useState(0)
+  const [taskPageSize, setTaskPageSizeState] = useState<TaskPageSize>(DEFAULT_TASK_PAGE_SIZE)
+  const setTaskPageSize = useCallback((size: TaskPageSize): void => {
+    setTaskPageSizeState(normalizeTaskPageSize(size))
+    // Why: a smaller page may leave the current one past the end.
+    setTaskPageState(0)
+  }, [])
+  const setTaskPage = useCallback((page: number): void => {
+    setTaskPageState(Number.isFinite(page) && page > 0 ? Math.trunc(page) : 0)
+  }, [])
   // Kept as real state until Projects is removed (a separate change); it is not a task source.
   const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
 
@@ -192,6 +208,10 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     setTaskView: typeof setTaskView
     taskSourceFilter: typeof taskSourceFilter
     setTaskSourceFilter: typeof setTaskSourceFilter
+    taskPage: typeof taskPage
+    setTaskPage: typeof setTaskPage
+    taskPageSize: typeof taskPageSize
+    setTaskPageSize: typeof setTaskPageSize
     githubMode: typeof githubMode
     setGithubMode: typeof setGithubMode
     gitlabFilter: typeof gitlabFilter
@@ -253,6 +273,10 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.setTaskView = setTaskView
   nextModel.taskSourceFilter = taskSourceFilter
   nextModel.setTaskSourceFilter = setTaskSourceFilter
+  nextModel.taskPage = taskPage
+  nextModel.setTaskPage = setTaskPage
+  nextModel.taskPageSize = taskPageSize
+  nextModel.setTaskPageSize = setTaskPageSize
   nextModel.githubMode = githubMode
   nextModel.setGithubMode = setGithubMode
   nextModel.gitlabFilter = gitlabFilter

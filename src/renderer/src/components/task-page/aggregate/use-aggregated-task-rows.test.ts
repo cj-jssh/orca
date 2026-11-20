@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aggregateTaskRows, isPageForView, type TaskSourcePage } from './use-aggregated-task-rows'
+import { aggregateTaskRows, type TaskSourcePage } from './use-aggregated-task-rows'
 import type { TaskRow } from '../../../../../shared/work-items/task-row'
 
 function row(
@@ -35,6 +35,14 @@ function page(
 
 const view = { state: 'open' as const, kind: 'issue' as const, involvement: 'all' as const }
 
+/** Newest-first rows for one provider, so a page of each is realistic. */
+function rowsFor(provider: string, count: number, baseIso: string): TaskRow[] {
+  const base = Date.parse(baseIso)
+  return Array.from({ length: count }, (_, index) =>
+    row(`${provider}-${index}`, new Date(base - index * 60_000).toISOString(), provider)
+  )
+}
+
 describe('aggregated task rows', () => {
   it('merges every linked source newest first', () => {
     const result = aggregateTaskRows({
@@ -45,7 +53,8 @@ describe('aggregated task rows', () => {
       },
       selectedProviders: [],
       view,
-      take: 10
+      page: 0,
+      pageSize: 10
     })
     expect(result.rows.map((entry) => entry.id)).toEqual(['gl-3', 'gh-2', 'cnb-1'])
   })
@@ -58,9 +67,75 @@ describe('aggregated task rows', () => {
       },
       selectedProviders: ['gitlab'],
       view,
-      take: 10
+      page: 0,
+      pageSize: 10
     })
     expect(result.rows.map((entry) => entry.id)).toEqual(['gl-3'])
+  })
+
+  it('shows only the requested page window', () => {
+    const result = aggregateTaskRows({
+      pages: { github: page('github', rowsFor('github', 10, '2026-03-10T00:00:00Z')) },
+      selectedProviders: [],
+      view,
+      page: 1,
+      pageSize: 4
+    })
+    // Page 1 of 4 shows positions 4..7 of the merged list.
+    expect(result.rows.map((entry) => entry.id)).toEqual([
+      'github-4',
+      'github-5',
+      'github-6',
+      'github-7'
+    ])
+  })
+
+  it('sorts a page correctly across sources, not per source', () => {
+    // Why: the row at a page boundary can come from any source, so each must supply the
+    // whole prefix rather than its own page N.
+    const result = aggregateTaskRows({
+      pages: {
+        github: page('github', rowsFor('github', 6, '2026-03-10T00:00:00Z')),
+        gitlab: page('gitlab', rowsFor('gitlab', 6, '2026-03-10T00:00:30Z'))
+      },
+      selectedProviders: [],
+      view,
+      page: 0,
+      pageSize: 4
+    })
+    // gitlab-0 is newest (00:00:30), then github-0 (00:00:00), then gitlab-1 (23:59:30).
+    expect(result.rows.map((entry) => entry.id)).toEqual([
+      'gitlab-0',
+      'github-0',
+      'gitlab-1',
+      'github-1'
+    ])
+  })
+
+  it('reports a next page when a source holds rows past the prefix', () => {
+    const result = aggregateTaskRows({
+      pages: {
+        github: page('github', rowsFor('github', 4, '2026-03-10T00:00:00Z'), { hasMore: true })
+      },
+      selectedProviders: [],
+      view,
+      page: 0,
+      pageSize: 4
+    })
+    expect(result.hasNextPage).toBe(true)
+    expect(result.totalPages).toBeGreaterThan(1)
+  })
+
+  it('reports no next page when the sources are exhausted', () => {
+    const result = aggregateTaskRows({
+      pages: { github: page('github', rowsFor('github', 3, '2026-03-10T00:00:00Z')) },
+      selectedProviders: [],
+      view,
+      page: 0,
+      pageSize: 4
+    })
+    expect(result.hasNextPage).toBe(false)
+    expect(result.totalPages).toBe(1)
   })
 
   it('reports only the providers that actually owe more rows', () => {
@@ -71,7 +146,8 @@ describe('aggregated task rows', () => {
       },
       selectedProviders: [],
       view,
-      take: 10
+      page: 0,
+      pageSize: 10
     })
     expect(result.providersWithMore).toEqual(['github'])
   })
@@ -84,7 +160,8 @@ describe('aggregated task rows', () => {
       },
       selectedProviders: [],
       view,
-      take: 10
+      page: 0,
+      pageSize: 10
     })
     expect(refreshing.loading).toBe(false)
 
@@ -92,7 +169,8 @@ describe('aggregated task rows', () => {
       pages: { github: page('github', [], { loading: true }) },
       selectedProviders: [],
       view,
-      take: 10
+      page: 0,
+      pageSize: 10
     })
     expect(firstLoad.loading).toBe(true)
   })
@@ -105,42 +183,20 @@ describe('aggregated task rows', () => {
       },
       selectedProviders: ['gitlab'],
       view,
-      take: 10
+      page: 0,
+      pageSize: 10
     })
     expect(result.loading).toBe(false)
   })
 
-  it('bounds the visible list while keeping the rest buffered', () => {
+  it('returns an empty page past the end rather than repeating rows', () => {
     const result = aggregateTaskRows({
-      pages: {
-        github: page('github', [
-          row('gh-3', '2026-03-03T00:00:00Z', 'github'),
-          row('gh-2', '2026-03-02T00:00:00Z', 'github')
-        ])
-      },
+      pages: { github: page('github', rowsFor('github', 3, '2026-03-10T00:00:00Z')) },
       selectedProviders: [],
       view,
-      take: 1
+      page: 5,
+      pageSize: 4
     })
-    expect(result.rows.map((entry) => entry.id)).toEqual(['gh-3'])
-  })
-})
-
-describe('page belongs to view', () => {
-  it('accepts a page whose rows match the view', () => {
-    expect(isPageForView(page('github', [row('a', '2026-01-01T00:00:00Z', 'github')]), view)).toBe(
-      true
-    )
-  })
-
-  it('rejects a page fetched for a different state or kind', () => {
-    const closedRow = row('a', '2026-01-01T00:00:00Z', 'github', { state: 'closed' })
-    expect(isPageForView(page('github', [closedRow]), view)).toBe(false)
-    const changeRow = row('b', '2026-01-01T00:00:00Z', 'github', { kind: 'change' })
-    expect(isPageForView(page('github', [changeRow]), view)).toBe(false)
-  })
-
-  it('accepts an empty page, which claims nothing about the view', () => {
-    expect(isPageForView(page('github', []), view)).toBe(true)
+    expect(result.rows).toEqual([])
   })
 })

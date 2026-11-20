@@ -13,6 +13,8 @@ export type CnbIssueListScope = {
   /** Assigned-to-me across every repository, instead of per-repository lists. */
   mine: boolean
   keyword?: string
+  /** How many rows to ask each repository for; defaults to the client's own page size. */
+  pageSize?: number
 }
 
 export type CnbIssueListResult = {
@@ -30,7 +32,7 @@ export async function listCnbIssues(scope: CnbIssueListScope): Promise<CnbIssueL
     const result = await window.api.cnb.listMyIssues({
       filter: 'assigned',
       state: scope.state,
-      pageSize: 50
+      pageSize: scope.pageSize ?? 50
     })
     return result.ok ? { issues: result.issues, error: null } : { issues: [], error: result.error }
   }
@@ -42,7 +44,7 @@ export async function listCnbIssues(scope: CnbIssueListScope): Promise<CnbIssueL
       window.api.cnb.listRepoIssues({
         repoPath,
         state: scope.state,
-        pageSize: 50,
+        pageSize: scope.pageSize ?? 50,
         ...(scope.keyword?.trim() ? { keyword: scope.keyword.trim() } : {})
       })
     )

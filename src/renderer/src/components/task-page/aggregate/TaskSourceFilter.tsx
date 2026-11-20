@@ -15,9 +15,9 @@ export type TaskSourceFilterProps = {
 /**
  * The source filter beside the search box.
  *
- * Selecting none means "every linked source": each provider translates the same query
- * into its own syntax. Selecting some narrows the merged list to just those, which is
- * what makes a cross-source search readable when the person knows where to look.
+ * "All sources" is an explicit choice, not just the absence of one: without it the only
+ * way back from a narrowed list is to turn each chip off, which reads as a dead end.
+ * Selecting every source is the same thing as selecting none, so both clear to "all".
  */
 export function TaskSourceFilter({
   selected,
@@ -31,14 +31,23 @@ export function TaskSourceFilter({
     return null
   }
 
+  const allActive = selected.length === 0 || selected.length >= offered.length
+
   const toggle = (provider: TaskProvider): void => {
     const next = selected.includes(provider)
       ? selected.filter((entry) => entry !== provider)
       : [...selected, provider]
-    // Why: clearing the last one means "all" rather than "nothing", which is what the
-    // chrome says and what the merge layer expects.
-    onChange(next)
+    // Why: a selection covering every source is the same as no selection, so both mean "all".
+    onChange(next.length >= offered.length ? [] : next)
   }
+
+  const chipClass = (active: boolean): string =>
+    cn(
+      'rounded-md border px-2 py-0.5 text-[11px] transition',
+      active
+        ? 'border-foreground/40 bg-foreground/90 text-background'
+        : 'border-border/50 bg-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+    )
 
   return (
     <div
@@ -46,9 +55,18 @@ export function TaskSourceFilter({
       role="group"
       aria-label={t('auto.components.TaskPage.sourceFilterLabel', 'Filter by source')}
     >
+      <button
+        type="button"
+        aria-pressed={allActive}
+        onClick={() => onChange([])}
+        data-task-source-filter="all"
+        className={chipClass(allActive)}
+      >
+        {t('auto.components.TaskPage.sourceFilterAll', 'All sources')}
+      </button>
       {offered.map((provider) => {
         const descriptor = getTaskProviderDescriptor(provider)
-        const active = selected.includes(provider)
+        const active = !allActive && selected.includes(provider)
         return (
           <button
             key={provider}
@@ -56,12 +74,7 @@ export function TaskSourceFilter({
             aria-pressed={active}
             onClick={() => toggle(provider)}
             data-task-source-filter={provider}
-            className={cn(
-              'rounded-md border px-2 py-0.5 text-[11px] transition',
-              active
-                ? 'border-foreground/40 bg-foreground/90 text-background'
-                : 'border-border/50 bg-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-            )}
+            className={chipClass(active)}
           >
             {t(descriptor.labelKey, descriptor.labelFallback)}
           </button>

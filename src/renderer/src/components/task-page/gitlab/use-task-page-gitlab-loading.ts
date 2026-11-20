@@ -14,6 +14,7 @@ import { getRepoExecutionHostId } from '../../../../../shared/execution-host/exe
 import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
 import type { GitLabWorkItem, GitLabTodo } from '../../../../../shared/gitlab/gitlab-types'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
+import { rowsRequiredPerSourceForPage } from '../../../../../shared/work-items/task-page-pagination'
 import { isGitLabIssueFilter, isGitLabMRFilter } from '../task-page-source-context'
 
 // Leave headroom below the runtime RPC foreground concurrency of eight for sidebar and other callers.
@@ -62,6 +63,8 @@ type GitLabLoadingInput = Pick<
   | 'unreachableTaskSourceHostIds'
   | 'unreachableTaskSourceHostKey'
   | 'recheckUnreachableTaskSourceHosts'
+  | 'taskPage'
+  | 'taskPageSize'
 >
 
 export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model: Model): Model {
@@ -83,8 +86,13 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     setGitlabListQueryKey,
     unreachableTaskSourceHostIds,
     unreachableTaskSourceHostKey,
-    recheckUnreachableTaskSourceHosts
+    recheckUnreachableTaskSourceHosts,
+    taskPage,
+    taskPageSize
   } = model
+  // Why the prefix: the merged list sorts across sources, so showing page N needs this
+  // source's rows up to (N+1)*pageSize rather than a single fixed page.
+  const gitLabFetchLimit = rowsRequiredPerSourceForPage(taskPage, taskPageSize)
   const currentListQueryKey = gitLabListQueryKey(
     gitlabView,
     activeGitlabFilter,
@@ -133,7 +141,9 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
                 ...selector,
                 state: 'opened',
                 assignee: isAssignedToMe ? '@me' : undefined,
-                limit: 50
+                // Why the prefix: the merged list sorts across sources, so showing page N
+                // needs this source's rows up to (N+1)*pageSize, not just one page.
+                limit: gitLabFetchLimit
               })
               .then((result) => {
                 const typed = result as {
@@ -160,7 +170,7 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
                 state: activeMRFilter ?? 'opened',
                 ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
                 page: 1,
-                perPage: 50
+                perPage: gitLabFetchLimit
               })
               .then((result) => {
                 const typed = result as {
@@ -252,6 +262,8 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     gitlabRefreshNonce,
     selectedReposKey,
     unreachableTaskSourceHostKey,
+    // Why: a page change raises the prefix this source must supply, so it refetches.
+    gitLabFetchLimit,
     setGitlabError,
     setGitlabItems,
     setGitlabLoading,

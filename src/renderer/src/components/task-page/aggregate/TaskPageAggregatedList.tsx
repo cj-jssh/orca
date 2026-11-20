@@ -13,6 +13,11 @@ import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/g
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { useAppStore } from '@/store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { PaginationBar } from '../PaginationBar'
+import {
+  normalizeTaskPageSize,
+  TASK_PAGE_SIZE_OPTIONS
+} from '../../../../../shared/work-items/task-page-pagination'
 
 /**
  * The merged list for every linked source.
@@ -29,7 +34,12 @@ export function TaskPageAggregatedList({
   const {
     aggregatedRows,
     aggregatedLoading,
+    aggregatedTotalPages,
     taskView,
+    taskPage,
+    setTaskPage,
+    taskPageSize,
+    setTaskPageSize,
     filteredWorkItems,
     gitlabItems,
     cnbItems,
@@ -124,17 +134,50 @@ export function TaskPageAggregatedList({
   }
 
   return (
-    <AggregatedTaskTable
-      rows={aggregatedRows}
-      cells={cells}
-      view={taskView}
-      loading={aggregatedLoading}
-      emptyTitle={t('auto.components.TaskPage.noMatchingTasksTitle', 'No matching tasks')}
-      emptyDescription={t(
-        'auto.components.TaskPage.noMatchingTasksDescription',
-        'No work from the linked sources matches this view.'
-      )}
-      onRowActivate={activate}
-    />
+    <div className="flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <AggregatedTaskTable
+          rows={aggregatedRows}
+          cells={cells}
+          view={taskView}
+          loading={aggregatedLoading}
+          emptyTitle={t('auto.components.TaskPage.noMatchingTasksTitle', 'No matching tasks')}
+          emptyDescription={t(
+            'auto.components.TaskPage.noMatchingTasksDescription',
+            'No work from the linked sources matches this view.'
+          )}
+          onRowActivate={activate}
+        />
+      </div>
+      {/* Why: explicit paging, and a page size the person chose — the merged list collects
+          from every source up to this page's prefix when the page changes. */}
+      <div className="flex-none border-t border-border/50 bg-background">
+        <PaginationBar
+          currentPage={taskPage}
+          totalPages={aggregatedTotalPages}
+          loadingTarget={null}
+          onPageChange={setTaskPage}
+        />
+        <div className="flex items-center justify-end gap-2 px-4 pb-3 text-[11px] text-muted-foreground">
+          <label htmlFor="task-page-size">
+            {t('auto.components.TaskPage.pageSizeLabel', 'Per page')}
+          </label>
+          <select
+            id="task-page-size"
+            value={taskPageSize}
+            onChange={(event) =>
+              setTaskPageSize(normalizeTaskPageSize(Number(event.currentTarget.value)))
+            }
+            className="rounded-md border border-border/50 bg-transparent px-1.5 py-0.5 text-[11px]"
+          >
+            {TASK_PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
   )
 }

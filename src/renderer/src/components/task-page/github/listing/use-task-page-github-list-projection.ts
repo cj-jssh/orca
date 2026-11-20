@@ -113,11 +113,28 @@ export function useTaskPageGitHubListProjection(model: TaskPageGitHubMutationSta
     provenPageLimit
   })
 
+  // Why the flatten: the merged view sorts across pages, so it cannot read only the current one.
+  const allLoadedTypeFilteredItems = useMemo(() => {
+    const merged: GitHubWorkItem[] = []
+    for (const page of pages) {
+      if (page) {
+        merged.push(...applyTypeFilter(page))
+      }
+    }
+    return merged.filter(
+      (workItem) =>
+        !githubWorkItemMutation.softHiddenItemKeys.has(
+          taskPageGitHubItemKey(workItem.repoId, workItem.id)
+        )
+    )
+  }, [applyTypeFilter, githubWorkItemMutation.softHiddenItemKeys, pages])
+
   // Why: load only the clicked page so a high-page jump doesn't exhaust GitHub's Search API rate bucket.
   return Object.assign(model, {
     applyTypeFilter,
     currentPageItems,
     typeFilteredCurrentPageItems,
+    allLoadedTypeFilteredItems,
     filteredWorkItems,
     softHiddenVisibleCount,
     githubListPending,

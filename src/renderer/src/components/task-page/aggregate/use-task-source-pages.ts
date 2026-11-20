@@ -13,13 +13,20 @@ import type { Translate } from '@/i18n/use-translate'
 type AggregationInput = {
   taskSource: TaskProvider
   taskSourceFilter: readonly TaskProvider[]
-  /** GitHub's current page, already filtered and type-scoped by its own pipeline. */
-  filteredWorkItems: readonly Parameters<typeof gitHubWorkItemToTaskRow>[0][]
+  /**
+   * GitHub's rows across every page it has loaded, not just the current one: the merged
+   * list sorts across pages, so a single page would truncate it.
+   */
+  allLoadedGitHubItems: readonly Parameters<typeof gitHubWorkItemToTaskRow>[0][]
   gitlabItems: readonly Parameters<typeof gitLabWorkItemToTaskRow>[0][]
   cnbItems: readonly Parameters<typeof cnbIssueToTaskRow>[0][]
   githubLoading: boolean
   gitlabLoading: boolean
   cnbLoading: boolean
+  /** True when GitHub has pages it has not loaded yet. */
+  githubHasMore: boolean
+  gitlabHasMore: boolean
+  cnbHasMore: boolean
 }
 
 /**
@@ -37,34 +44,37 @@ type AggregationInput = {
 export function buildTaskSourcePages(args: AggregationInput, t: Translate): TaskSourcePages {
   const pages: TaskSourcePages = {}
 
-  const githubRows: TaskRow[] = args.filteredWorkItems.map((item) =>
+  const githubRows: TaskRow[] = args.allLoadedGitHubItems.map((item) =>
     gitHubWorkItemToTaskRow(item, item.type === 'pr' ? formatPRDelta(item, t) : null)
   )
   pages.github = {
     provider: 'github',
     rows: githubRows,
-    nextCursor: null,
-    loading: args.githubLoading
+    nextCursor: args.githubHasMore ? 'more' : null,
+    loading: args.githubLoading,
+    hasMore: args.githubHasMore
   }
 
   pages.gitlab = {
     provider: 'gitlab',
     rows: args.gitlabItems.map(gitLabWorkItemToTaskRow),
-    nextCursor: null,
-    loading: args.gitlabLoading
+    nextCursor: args.gitlabHasMore ? 'more' : null,
+    loading: args.gitlabLoading,
+    hasMore: args.gitlabHasMore
   }
 
   pages.cnb = {
     provider: 'cnb',
     rows: args.cnbItems.map(cnbIssueToTaskRow),
-    nextCursor: null,
-    loading: args.cnbLoading
+    nextCursor: args.cnbHasMore ? 'more' : null,
+    loading: args.cnbLoading,
+    hasMore: args.cnbHasMore
   }
 
   // Why: only sources the person linked are offered, so an unlinked provider's empty
   // page never makes the merged list look like it lost rows.
   const linked: TaskProvider[] = []
-  if (args.filteredWorkItems.length > 0 || args.taskSource === 'github') {
+  if (args.allLoadedGitHubItems.length > 0 || args.taskSource === 'github') {
     linked.push('github')
   }
   if (args.gitlabItems.length > 0 || args.taskSource === 'gitlab') {
@@ -81,13 +91,27 @@ export function buildTaskSourcePages(args: AggregationInput, t: Translate): Task
 }
 
 export function useTaskSourcePages(args: AggregationInput, t: Translate): TaskSourcePages {
-  const { filteredWorkItems, gitlabItems, cnbItems } = args
+  const { allLoadedGitHubItems, gitlabItems, cnbItems } = args
   const { githubLoading, gitlabLoading, cnbLoading, taskSource, taskSourceFilter } = args
+  const { githubHasMore, gitlabHasMore, cnbHasMore } = args
   const filterKey = [...taskSourceFilter].sort().join(',')
   return useMemo(
     () => buildTaskSourcePages(args, t),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the key stands in for the selection's identity
-    [filteredWorkItems, gitlabItems, cnbItems, githubLoading, gitlabLoading, cnbLoading, taskSource, filterKey, t]
+    [
+      allLoadedGitHubItems,
+      gitlabItems,
+      cnbItems,
+      githubLoading,
+      gitlabLoading,
+      cnbLoading,
+      githubHasMore,
+      gitlabHasMore,
+      cnbHasMore,
+      taskSource,
+      filterKey,
+      t
+    ]
   )
 }
 
