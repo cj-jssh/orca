@@ -67,7 +67,7 @@ export function useTaskPageCnbLoading<Model extends CnbLoadingInput>(model: Mode
     const bySlug = getCnbRepoBySlug(repos)
     void listCnbIssues({
       repoPaths: cnbScope === 'repo' ? repos.map((repo) => repo.path) : [],
-      state: cnbFilter === 'all' ? undefined : cnbFilter,
+      state: cnbFilter,
       mine: cnbScope === 'mine',
       // Why the prefix: the merged list sorts across sources, so showing page N needs
       // this source's rows up to (N+1)*pageSize.
