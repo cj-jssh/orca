@@ -12,10 +12,9 @@ import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
-import type { GitLabWorkItem, GitLabTodo } from '../../../../../shared/gitlab/gitlab-types'
+import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
 import { rowsRequiredPerSourceForPage } from '../../../../../shared/work-items/task-page-pagination'
-import { isGitLabIssueFilter, isGitLabMRFilter } from '../task-page-source-context'
 
 // Leave headroom below the runtime RPC foreground concurrency of eight for sidebar and other callers.
 export const GITLAB_TASK_FETCH_CONCURRENCY = 6
@@ -43,17 +42,15 @@ type GitLabLoadingInput = Pick<
   TaskPageResumeRestorationModel,
   | 'selectedRepos'
   | 'selectedReposKey'
-  | 'primaryRepo'
   | 'taskSource'
   | 'setGitlabItems'
   | 'setGitlabLoading'
   | 'setGitlabError'
   | 'gitlabRefreshNonce'
   | 'gitlabView'
-  | 'setGitlabTodos'
-  | 'setGitlabTodosLoading'
   | 'activeGitlabFilter'
   | 'gitlabMRInvolvement'
+  | 'involvementMine'
   | 'gitlabItems'
   | 'gitlabError'
   | 'gitlabLoading'
@@ -72,17 +69,15 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
   const {
     selectedRepos,
     selectedReposKey,
-    primaryRepo,
     taskSource,
     setGitlabItems,
     setGitlabLoading,
     setGitlabError,
     gitlabRefreshNonce,
     gitlabView,
-    setGitlabTodos,
-    setGitlabTodosLoading,
     activeGitlabFilter,
     gitlabMRInvolvement,
+    involvementMine,
     gitlabListQueryKey,
     setGitlabListQueryKey,
     unreachableTaskSourceHostIds,
@@ -98,26 +93,13 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
   const currentListQueryKey = gitLabListQueryKey(
     gitlabView,
     activeGitlabFilter,
-    gitlabMRInvolvement,
+    involvementMine ? 'mine' : null,
     selectedReposKey
   )
   // Fetch issues and MRs separately so a failure stays scoped to its tab.
   useEffect(() => {
     // Why: a source hidden under Integrations is not loaded at all, so it costs nothing.
     if (!visibleTaskProviders.includes('gitlab')) {
-      return
-    }
-    if (gitlabView === 'todos') {
-      return
-    }
-    const activeIssueFilter =
-      gitlabView === 'issues' && isGitLabIssueFilter(activeGitlabFilter) ? activeGitlabFilter : null
-    const activeMRFilter =
-      gitlabView === 'mrs' && isGitLabMRFilter(activeGitlabFilter) ? activeGitlabFilter : null
-    if (
-      (gitlabView === 'issues' && !activeIssueFilter) ||
-      (gitlabView === 'mrs' && !activeMRFilter)
-    ) {
       return
     }
     // Exclude folder workspaces without project remotes; read each repo on the host holding its GitLab sign-in.
@@ -137,13 +119,13 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     const fetchItems =
       gitlabView === 'issues'
         ? (repo: (typeof eligibleRepos)[0]) => {
-            const isAssignedToMe = activeIssueFilter === 'assigned-to-me'
             const selector = gitLabTaskRepoSelector(repo)
             return gitLabApiFor(selector)
               .listIssues({
                 ...selector,
-                state: 'opened',
-                assignee: isAssignedToMe ? '@me' : undefined,
+                state: activeGitlabFilter,
+                // Why: the panel's "mine" is the same filter for every source; GitLab spells it as an assignee.
+                assignee: involvementMine ? '@me' : undefined,
                 // Why the prefix: the merged list sorts across sources, so showing page N
                 // needs this source's rows up to (N+1)*pageSize, not just one page.
                 limit: gitLabFetchLimit
@@ -167,29 +149,38 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
           }
         : (repo: (typeof eligibleRepos)[0]) => {
             const selector = gitLabTaskRepoSelector(repo)
-            return gitLabApiFor(selector, { capabilityChecks })
-              .listMRs({
-                ...selector,
-                state: activeMRFilter ?? 'opened',
-                ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
-                page: 1,
-                perPage: gitLabFetchLimit
-              })
-              .then((result) => {
-                const typed = result as {
-                  items: GitLabWorkItem[]
-                  error?: {
-                    type?: string
-                    message: string
+            const list = (state: 'opened' | 'closed' | 'merged') =>
+              gitLabApiFor(selector, { capabilityChecks })
+                .listMRs({
+                  ...selector,
+                  state,
+                  ...(gitlabMRInvolvement ? { involvement: gitlabMRInvolvement } : {}),
+                  page: 1,
+                  perPage: gitLabFetchLimit
+                })
+                .then((result) => {
+                  const typed = result as {
+                    items: GitLabWorkItem[]
+                    error?: {
+                      type?: string
+                      message: string
+                    }
                   }
-                }
-                const error = typed.error?.type === 'not_found' ? undefined : typed.error
-                return {
-                  repo,
-                  items: typed.items,
-                  error
-                }
-              })
+                  // Non-GitLab repos in mixed selections return not_found; omit them without a false failure banner.
+                  const error = typed.error?.type === 'not_found' ? undefined : typed.error
+                  return { items: typed.items, error }
+                })
+            // Why two requests when closed: GitLab reports `merged` as its own state, so the
+            // panel's closed view (closed + merged) is the union of both lists. Filtering an
+            // `all` page instead would let opened MRs consume the page's row budget.
+            const request =
+              activeGitlabFilter === 'closed'
+                ? Promise.all([list('closed'), list('merged')]).then(([closed, merged]) => ({
+                    items: [...closed.items, ...merged.items],
+                    error: closed.error ?? merged.error
+                  }))
+                : list(activeGitlabFilter)
+            return request.then(({ items, error }) => ({ repo, items, error }))
           }
     recheckUnreachableTaskSourceHosts()
     const isOnUnreachableHost = (repo: Repo): boolean => {
@@ -262,6 +253,7 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     gitlabView,
     activeGitlabFilter,
     gitlabMRInvolvement,
+    involvementMine,
     gitlabRefreshNonce,
     selectedReposKey,
     unreachableTaskSourceHostKey,
@@ -273,48 +265,7 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     setGitlabListQueryKey
   ])
 
-  // Todos are user-scoped and ignore repo/chip filters, so fetch them independently.
-  useEffect(() => {
-    if (taskSource !== 'gitlab' || gitlabView !== 'todos') {
-      return
-    }
-    if (!primaryRepo?.path) {
-      setGitlabTodos([])
-      setGitlabTodosLoading(false)
-      return
-    }
-    let stale = false
-    setGitlabTodosLoading(true)
-    const selector = gitLabTaskRepoSelector(primaryRepo)
-    void gitLabApiFor(selector)
-      .todos(selector)
-      .then((todos) => {
-        if (!stale) {
-          setGitlabTodos(todos as GitLabTodo[])
-        }
-      })
-      .catch(() => {
-        if (!stale) {
-          setGitlabTodos([])
-        }
-      })
-      .finally(() => {
-        if (!stale) {
-          setGitlabTodosLoading(false)
-        }
-      })
-    return () => {
-      stale = true
-    }
-  }, [
-    taskSource,
-    gitlabView,
-    gitlabRefreshNonce,
-    primaryRepo,
-    setGitlabTodosLoading,
-    setGitlabTodos
-  ])
-  if (gitlabView !== 'todos' && gitlabListQueryKey !== currentListQueryKey) {
+  if (gitlabListQueryKey !== currentListQueryKey) {
     model.gitlabItems = []
     model.displayedGitLabItems = []
     model.gitlabError = null

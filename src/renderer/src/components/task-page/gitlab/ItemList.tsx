@@ -10,13 +10,13 @@ export function TaskPageGitLabItemList({
   model: TaskPageComposerActionsModel
 }): React.JSX.Element | null {
   const {
-
     gitlabLoading,
     gitlabError,
     gitlabEmptyState,
     displayedGitLabItems,
     openGitLabDetailPage,
-    handleUseGitLabItem
+    handleUseGitLabItem,
+    taskView
   } = model
 
   const rows = useMemo(
@@ -32,7 +32,7 @@ export function TaskPageGitLabItemList({
 
   return (
     <TaskTable
-      kind="issue"
+      kind={taskView.kind === 'change' ? 'change' : 'issue'}
       rows={rows}
       cells={cells}
       context={{ repoLabel: null, stale: false }}
