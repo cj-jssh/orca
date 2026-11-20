@@ -10,8 +10,6 @@ import {
 import type { PickerOption } from '@/components/github/PRFilterPickers'
 import { filterAuthorsValue, filterLabelsValue } from '@/components/github/pr-filter-value-summary'
 import {
-  filterDraftLabel,
-  filterStateLabel,
   SectionDetail,
   SectionMenu,
   type PRFilterChange,
@@ -144,23 +142,9 @@ export default function PRFilterDropdowns({
   >(null)
   const reviewerMode = reviewerModeOverride ?? reviewerKind
 
-  // Expose any non-default status as a removable pill.
-  const statusActive = (parsed.state !== null && parsed.state !== 'open') || parsed.draft
-  const statusPillValue = ((): string | null => {
-    const parts: string[] = []
-    if (parsed.state === 'closed' || parsed.state === 'merged') {
-      parts.push(filterStateLabel(parsed.state, t))
-    } else if (parsed.state === 'all') {
-      parts.push(t('auto.components.github.PRFilterDropdowns.anyState', 'Any'))
-    }
-    if (parsed.draft) {
-      parts.push(filterDraftLabel(t))
-    }
-    return parts.length > 0 ? parts.join(' · ') : null
-  })()
-
+  // Why no state pill: open/closed is the panel's view, shown by its own chips; offering it here
+  // too would let two controls describe the same axis.
   const activeCount =
-    (statusActive ? 1 : 0) +
     (parsed.authors.length > 0 ? 1 : 0) +
     (parsed.assignee ? 1 : 0) +
     (reviewerActive ? 1 : 0) +
@@ -210,6 +194,7 @@ export default function PRFilterDropdowns({
               kind={kind}
               reviewerActive={reviewerActive}
               reviewerKind={reviewerKind}
+              onSelect={onChange}
               onPick={(s) => {
                 // Reset reviewer mode to the parsed query on each menu visit.
                 if (s === 'reviewer') {
@@ -238,7 +223,6 @@ export default function PRFilterDropdowns({
             <SectionDetail
               section={openSection}
               parsed={parsed}
-              kind={kind}
               authorOpts={authorOpts}
               userOpts={userOpts}
               labelOpts={labelOpts}
@@ -254,13 +238,6 @@ export default function PRFilterDropdowns({
           )}
         </PopoverContent>
       </Popover>
-      {statusPillValue ? (
-        <ActivePill
-          label={t('auto.components.github.PRFilterDropdowns.13b3ac0a84', 'Status')}
-          value={statusPillValue}
-          onClear={() => onChange({ state: 'open', draft: false })}
-        />
-      ) : null}
       {parsed.authors.length > 0 ? (
         <ActivePill
           label={t('auto.components.github.PRFilterDropdowns.01f3f3d161', 'Author')}

@@ -4,11 +4,9 @@ import {
   serializeTaskQuery,
   withQualifier
 } from '../../../../../../shared/work-items/task-query'
-import type { ParsedTaskQuery } from '../../../../../../shared/work-items/task-query'
 import { getTaskPresetQuery } from '../../../../../../shared/work-items/task-preset-query'
 import type { TaskViewPresetId } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 
-export type GitHubPRStateChip = 'open' | 'merged' | 'closed' | 'all'
 export type GitHubPRWhoChip = 'everyone' | 'mine' | 'reviewing'
 
 // Why: saved PR presets are the open-state rows of the state × who grid.
@@ -65,45 +63,4 @@ export function matchGitHubPRPreset(query: string): TaskViewPresetId | null {
     }
   }
   return null
-}
-
-export function deriveGitHubPRStateChip(query: ParsedTaskQuery): GitHubPRStateChip {
-  // Why: a PR search with no state qualifier lists every state.
-  return query.state === null ? 'all' : query.state
-}
-
-function isMe(login: string | null): boolean {
-  return login?.toLowerCase() === '@me'
-}
-
-export function isOnlyMeAuthor(query: ParsedTaskQuery): boolean {
-  return query.authors.length === 1 && isMe(query.authors[0])
-}
-
-/** Who means author or reviewer, independent of assignee, labels and text; other people light no chip. */
-export function deriveGitHubPRWhoChip(query: ParsedTaskQuery): GitHubPRWhoChip | null {
-  if (query.reviewedBy !== null) {
-    return null
-  }
-  if (query.authors.length === 0) {
-    if (query.reviewRequested === null) {
-      return 'everyone'
-    }
-    return isMe(query.reviewRequested) ? 'reviewing' : null
-  }
-  return query.reviewRequested === null && isOnlyMeAuthor(query) ? 'mine' : null
-}
-
-export function gitHubPRWhoChange(who: GitHubPRWhoChip): PRFilterChange {
-  if (who === 'mine') {
-    return { authors: ['@me'], reviewer: null }
-  }
-  if (who === 'reviewing') {
-    return { authors: [], reviewer: { kind: 'requested', login: '@me' } }
-  }
-  return { authors: [], reviewer: null }
-}
-
-export function gitHubPRWhoPreset(who: GitHubPRWhoChip): TaskViewPresetId {
-  return PR_PRESET_BY_WHO[who]
 }
