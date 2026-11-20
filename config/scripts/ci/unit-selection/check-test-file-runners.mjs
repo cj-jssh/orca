@@ -65,15 +65,7 @@ const NON_UNIT_TEST_RUNNERS = [
     sources: ['tests/tools/benchmarks/bot-panel-fold/vitest.bot-panel-fold-bench.config.ts'],
     mirrors: ["'tests/tools/benchmarks/bot-panel-fold/bot-panel-fold-benchmark.test.tsx'"]
   },
-  {
-    name: 'mobile',
-    include: ['mobile/src/**/*.test.ts', 'mobile/src/**/*.test.tsx', 'mobile/scripts/**/*.test.ts'],
-    sources: ['mobile/vitest.config.ts'],
-    mirrors: [
-      'root: import.meta.dirname',
-      "'src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'"
-    ]
-  },
+
   ...['push', 'relay'].map((app) => ({
     name: `cloud ${app}`,
     include: [`cloud/apps/${app}/src/**/*.test.ts`],
