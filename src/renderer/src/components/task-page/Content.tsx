@@ -34,8 +34,9 @@ export function TaskPageContent({
   // Why: the merged list only earns its keep when there is more than one source to merge;
   // a single linked source keeps its own list, which owns paging, retry and its banners.
   const mergedView = linkedTaskProviders.length > 1
-  // Why the shared view: the panel dispatches on {scope, kind} instead of a variable per provider.
-  return taskSource === 'github' && dialogWorkItem ? (
+  // Why the dialog row decides, not taskSource: the merged list mixes providers, so a GitHub
+  // row must open the GitHub surface even while another source is the active tab.
+  return dialogWorkItem ? (
     dialogWorkItem.type === 'pr' ? (
       <PullRequestPage
         workItem={dialogWorkItem}
