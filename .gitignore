@@ -17,6 +17,8 @@ node_modules/
 node_modules
 
 dist/
+# electron-builder output directories used for size verification runs.
+dist-*/
 # The declarative sample ships its prebuilt bundle so it installs without a build step.
 !examples/plugins/hello-components/dist/
 dist-electron/
@@ -40,6 +42,7 @@ native/windows-security/bin/
 .pnpm-store/
 package-lock.json
 
+.codegraph/
 .env
 .env.local
 .env.*.local

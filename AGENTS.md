@@ -38,6 +38,14 @@ All UI work — layout, color, typography, spacing, component selection, UX beha
 
 Before writing new logic at any scale extend or generalize it instead of building a parallel version.
 
+## No New Files Without a Stated Reason
+
+Do not add a new file unless it is necessary. Necessity means the existing modules cannot hold the code without mixing unrelated responsibilities, or the alternative is a parallel implementation (see above).
+
+When you do add one, say why in the same response: name the existing file you could not extend, and what would go wrong if you did. "It was cleaner" is not a reason.
+
+Delete temporary files you created (scratch scripts, extracted archives, probe fixtures, build logs) before finishing. If one must survive the task, say where it is and why it is still needed. Leaving them behind silently is the failure mode this rule exists to prevent.
+
 ## Avoid Comments
 
 - Only use when code does not describe
