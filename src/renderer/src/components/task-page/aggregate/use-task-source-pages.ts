@@ -28,6 +28,12 @@ type AggregationInput = {
   githubLoading: boolean
   gitlabLoading: boolean
   cnbLoading: boolean
+  /**
+   * The panel's current kind. GitHub's own list kind follows its search preset, which can
+   * disagree with the panel; the merge must follow the panel or the table renders one kind
+   * while the data was filtered for another.
+   */
+  kind: 'issue' | 'change'
   /** True when GitHub has pages it has not loaded yet. */
   githubHasMore: boolean
   gitlabHasMore: boolean
@@ -49,9 +55,13 @@ type AggregationInput = {
 export function buildTaskSourcePages(args: AggregationInput, t: Translate): TaskSourcePages {
   const pages: TaskSourcePages = {}
 
-  const githubRows: TaskRow[] = args.allLoadedGitHubItems.map((item) =>
-    gitHubWorkItemToTaskRow(item, item.type === 'pr' ? formatPRDelta(item, t) : null)
-  )
+  // Why re-filter by the panel's kind: GitHub's rows were selected for its own preset kind, which
+  // can differ from what the merged table is showing.
+  const githubRows: TaskRow[] = args.allLoadedGitHubItems
+    .filter((item) => (args.kind === 'change' ? item.type === 'pr' : item.type === 'issue'))
+    .map((item) =>
+      gitHubWorkItemToTaskRow(item, item.type === 'pr' ? formatPRDelta(item, t) : null)
+    )
   pages.github = {
     provider: 'github',
     rows: githubRows,
@@ -103,6 +113,7 @@ export function useTaskSourcePages(args: AggregationInput, t: Translate): TaskSo
       githubLoading,
       gitlabLoading,
       cnbLoading,
+      args.kind,
       githubHasMore,
       gitlabHasMore,
       cnbHasMore,

@@ -29,10 +29,13 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   const ownerContexts = useSyncExternalStore(collections.subscribe, () =>
     JSON.stringify(selectedRepos.map((repo) => collections.context(repo)))
   )
-  const selectedReposKey =
-    taskSource === 'github'
-      ? JSON.stringify([repoSelectionKey, selectedRepos.map(githubTaskBinding), ownerContexts])
-      : repoSelectionKey
+  // Why the binding always: GitHub loads even when another source is the active tab, so keying
+  // its cache context off taskSource would collapse the key and mix two different fetches.
+  const selectedReposKey = JSON.stringify([
+    repoSelectionKey,
+    selectedRepos.map(githubTaskBinding),
+    ownerContexts
+  ])
   const [taskSearchInput, setTaskSearchInput] = useState(initialTaskQuery)
   const [appliedTaskSearch, setAppliedTaskSearch] = useState(initialTaskQuery)
   const taskSearchInputRef = useRef<HTMLInputElement>(null)

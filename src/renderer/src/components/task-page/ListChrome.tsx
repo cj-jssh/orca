@@ -1,14 +1,22 @@
-import type { TaskPageAggregationModel } from './use-task-page-aggregation'
+import React from 'react'
 import { cn } from '@/lib/class-names'
-import { TaskPageSourceBar } from './SourceBar'
 import { AlertCircle } from 'lucide-react'
 import { TaskPageGitHubModeControls } from './github/listing/ModeControls'
 import { TaskPageProviderFilters } from './ProviderFilters'
 import { TaskSourceFilter } from './aggregate/TaskSourceFilter'
+import { TaskPageSourceFilterRow } from './SourceBar'
+
+/**
+ * The panel's chrome above the list.
+ *
+ * The source filter leads the row that already carries the view chips, because narrowing sources
+ * and narrowing state/kind are the same kind of choice. There is no close button and no separate
+ * header box: the panel is a top-level view, so it is left the same way any other view is.
+ */
 export function TaskPageListChrome({
   model
 }: {
-  model: TaskPageAggregationModel
+  model: ReturnType<typeof import('./use-task-page-aggregation').useTaskPageAggregation>
 }): React.JSX.Element | null {
   const {
     taskSourceAvailabilityNotice,
@@ -21,15 +29,19 @@ export function TaskPageListChrome({
     <div className={cn('flex-none flex flex-col gap-2', taskPageListChromeHidden && 'hidden')}>
       <section className="flex flex-col gap-2">
         <div className="flex flex-col gap-2">
-          <TaskPageSourceBar model={model} />
-
-          {/* Why visibleTaskProviders: a source hidden under Integrations is not loaded,
-              so offering it here would promise rows the panel never fetches. */}
-          <TaskSourceFilter
-            selected={taskSourceFilter}
-            available={visibleTaskProviders}
-            onChange={setTaskSourceFilter}
+          <TaskPageSourceFilterRow
+            leading={
+              /* Why visibleTaskProviders: a source hidden under Integrations is not loaded,
+                 so offering it here would promise rows the panel never fetches. */
+              <TaskSourceFilter
+                selected={taskSourceFilter}
+                available={visibleTaskProviders}
+                onChange={setTaskSourceFilter}
+              />
+            }
+            trailing={<TaskPageGitHubModeControls model={model} />}
           />
+
           {taskSourceAvailabilityNotice ? (
             <div
               role="status"
@@ -40,8 +52,6 @@ export function TaskPageListChrome({
               <span className="min-w-0 truncate">{taskSourceAvailabilityNotice.label}</span>
             </div>
           ) : null}
-
-          <TaskPageGitHubModeControls model={model} />
 
           <TaskPageProviderFilters model={model} />
         </div>

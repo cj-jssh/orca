@@ -113,12 +113,13 @@ export function useTaskPageGitHubListProjection(model: TaskPageGitHubMutationSta
     provenPageLimit
   })
 
-  // Why the flatten: the merged view sorts across pages, so it cannot read only the current one.
-  const allLoadedTypeFilteredItems = useMemo(() => {
+  // Why unfiltered by kind: the merged view renders whatever kind the panel is on, which can
+  // differ from this list's preset kind. Filtering here would leave the panel with nothing to show.
+  const allLoadedItems = useMemo(() => {
     const merged: GitHubWorkItem[] = []
     for (const page of pages) {
       if (page) {
-        merged.push(...applyTypeFilter(page))
+        merged.push(...page)
       }
     }
     return merged.filter(
@@ -127,14 +128,14 @@ export function useTaskPageGitHubListProjection(model: TaskPageGitHubMutationSta
           taskPageGitHubItemKey(workItem.repoId, workItem.id)
         )
     )
-  }, [applyTypeFilter, githubWorkItemMutation.softHiddenItemKeys, pages])
+  }, [githubWorkItemMutation.softHiddenItemKeys, pages])
 
   // Why: load only the clicked page so a high-page jump doesn't exhaust GitHub's Search API rate bucket.
   return Object.assign(model, {
     applyTypeFilter,
     currentPageItems,
     typeFilteredCurrentPageItems,
-    allLoadedTypeFilteredItems,
+    allLoadedItems,
     filteredWorkItems,
     softHiddenVisibleCount,
     githubListPending,
