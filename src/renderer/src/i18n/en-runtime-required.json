@@ -101,8 +101,17 @@
         "filesFound_other": "{{count}} files found"
       },
       "TaskPage": {
+        "11a828abf8": "GitLab",
+        "154b0fa623": "Status",
+        "443f7dd928": "Merge",
+        "5eccb3c841": "Title / Context",
+        "acef77f7ca": "GitHub",
         "changedFileCount_one": "{{count}} file",
         "changedFileCount_other": "{{count}} files",
+        "cnbSource": "CNB",
+        "eb10c32872": "ID",
+        "f362667d55": "Updated",
+        "f6fa3c97d0": "Reviewers",
         "projectsFailedToLoad_one": "{{failed}} of {{count}} project failed to load",
         "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load"
       },
@@ -715,6 +724,11 @@
         "SshPane": {
           "syncedServerPlural": "Synced {{count}} servers",
           "syncedServerSingular": "Synced {{count}} server"
+        },
+        "TasksPane": {
+          "cnbDescription": "Browse cnb.cool issues, file new ones, and start workspaces from them.",
+          "githubDescription": "Browse GitHub issues and start workspaces from them.",
+          "gitlabDescription": "Browse GitLab issues and start workspaces from them."
         },
         "WarpThemeImportModal": {
           "found_theme": "Found {{value0}} themes",
