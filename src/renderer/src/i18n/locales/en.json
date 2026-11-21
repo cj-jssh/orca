@@ -19795,6 +19795,32 @@
       },
       "NewWorkspaceComposerFooter": {
         "create": "Create"
+      },
+      "TaskItemDetail": {
+        "titleRequired": "Enter a title.",
+        "untitled": "Work item",
+        "subtitle": "Work item detail",
+        "by": "by",
+        "refresh": "Refresh",
+        "close": "Close",
+        "description": "Description",
+        "conversation": "Conversation",
+        "fieldTitle": "Title",
+        "fieldDescription": "Description",
+        "fieldLabels": "Labels",
+        "fieldAssignees": "Assignees",
+        "cancel": "Cancel",
+        "save": "Save",
+        "edit": "Edit",
+        "noDescription": "No description.",
+        "unknownAuthor": "unknown",
+        "noComments": "No comments yet.",
+        "commentPlaceholder": "Write a comment…",
+        "comment": "Comment",
+        "openInHost": "Open in browser",
+        "createWorkspace": "Create workspace",
+        "closeIssue": "Close",
+        "reopenIssue": "Reopen"
       }
     },
     "i18n": {
