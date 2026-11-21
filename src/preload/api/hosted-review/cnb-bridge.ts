@@ -6,13 +6,17 @@ import type {
   CnbConnectionStatus
 } from '../../../shared/cnb/cnb-credentials'
 import type {
+  CnbAddIssueCommentArgs,
+  CnbAddIssueCommentResult,
   CnbCreateIssueArgs,
   CnbCreateIssueResult,
   CnbIssueContextResult,
   CnbIssueDetailResult,
   CnbIssueListResult,
   CnbMyIssuesArgs,
-  CnbRepoIssuesArgs
+  CnbRepoIssuesArgs,
+  CnbUpdateIssueArgs,
+  CnbUpdateIssueResult
 } from '../../../shared/cnb/cnb-issues'
 
 export const cnbApi = {
@@ -36,5 +40,11 @@ export const cnbApi = {
     ipcRenderer.invoke('cnb:issue:context', args),
 
   createIssue: (args: CnbCreateIssueArgs): Promise<CnbCreateIssueResult> =>
-    ipcRenderer.invoke('cnb:issue:create', args)
+    ipcRenderer.invoke('cnb:issue:create', args),
+
+  updateIssue: (args: CnbUpdateIssueArgs): Promise<CnbUpdateIssueResult> =>
+    ipcRenderer.invoke('cnb:issue:update', args),
+
+  addIssueComment: (args: CnbAddIssueCommentArgs): Promise<CnbAddIssueCommentResult> =>
+    ipcRenderer.invoke('cnb:issue:comment', args)
 } satisfies PreloadApi['cnb']

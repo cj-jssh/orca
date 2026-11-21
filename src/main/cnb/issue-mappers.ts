@@ -1,5 +1,5 @@
 import { CNB_WEB_BASE_URL } from './cnb-auth-config'
-import type { CnbIssueDetail, CnbIssueSummary } from '../../shared/cnb/cnb-issues'
+import type { CnbIssueComment, CnbIssueDetail, CnbIssueSummary } from '../../shared/cnb/cnb-issues'
 
 export type RawCnbLabel = { name?: string | null } | string
 
@@ -30,6 +30,7 @@ export type RawCnbIssue = {
 }
 
 export type RawCnbIssueComment = {
+  id?: string | number | null
   author?: RawCnbUser | null
   body?: string | null
   created_at?: string | null
@@ -87,7 +88,35 @@ export function mapCnbIssueSummary(
   }
 }
 
-export function mapIssueDetail(raw: RawCnbIssue, slug: string | null): CnbIssueDetail | null {
+export function mapIssueDetail(
+  raw: RawCnbIssue,
+  slug: string | null,
+  comments: readonly RawCnbIssueComment[] = []
+): CnbIssueDetail | null {
   const summary = mapCnbIssueSummary(raw, slug)
-  return summary ? { ...summary, body: raw.body ?? '' } : null
+  if (!summary) {
+    return null
+  }
+  return {
+    ...summary,
+    body: raw.body ?? '',
+    comments: comments.flatMap((comment) => {
+      const mapped = mapIssueComment(comment)
+      return mapped ? [mapped] : []
+    })
+  }
+}
+
+/** CNB comment ids arrive as strings or numbers; the body is the only required part. */
+export function mapIssueComment(raw: RawCnbIssueComment): CnbIssueComment | null {
+  const body = raw.body?.trim()
+  if (!body) {
+    return null
+  }
+  return {
+    id: String(raw.id ?? `${raw.created_at ?? ''}-${body.length}`),
+    author: userName(raw.author),
+    body,
+    createdAt: raw.created_at ?? ''
+  }
 }

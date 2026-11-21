@@ -15,7 +15,32 @@ export type CnbIssueSummary = {
   commentCount: number
 }
 
+export type CnbIssueComment = {
+  id: string
+  author: string | null
+  body: string
+  createdAt: string
+}
+
 export type CnbIssueDetail = CnbIssueSummary & {
+  body: string
+  comments: CnbIssueComment[]
+}
+
+/** Partial update of one issue; omitted fields keep their current value. */
+export type CnbUpdateIssueArgs = {
+  repoPath: string
+  number: number
+  title?: string
+  body?: string
+  state?: CnbIssueState
+  labels?: string[]
+  assignees?: string[]
+}
+
+export type CnbAddIssueCommentArgs = {
+  repoPath: string
+  number: number
   body: string
 }
 
@@ -40,6 +65,11 @@ export type CnbIssueRefArgs = {
   number: number
 }
 
+/** What the panel needs to reopen one issue's detail surface: which repo, and which issue. */
+export type CnbIssueRef = CnbIssueRefArgs & {
+  repoId?: string | null
+}
+
 export type CnbCreateIssueArgs = {
   repoPath: string
   title: string
@@ -62,6 +92,12 @@ export type CnbCreateIssueResult =
   | { ok: true; issue: CnbIssueSummary }
   | { ok: false; error: string; errorCode?: string }
 
+export type CnbUpdateIssueResult = CnbCreateIssueResult
+
+export type CnbAddIssueCommentResult =
+  | { ok: true; comment: CnbIssueComment }
+  | { ok: false; error: string; errorCode?: string }
+
 /** Single markdown block a workspace can paste into an agent prompt. */
 export type CnbIssueContextResult =
   | { ok: true; markdown: string; issue: CnbIssueDetail }
@@ -72,7 +108,8 @@ export const CNB_ISSUE_FAILURE_COPY = {
     'CNB is not authenticated. Next step: set ORCA_CNB_TOKEN or connect CNB in Settings > Integrations.',
   unreachable: 'Could not reach CNB. Check your connection, then try again.',
   rejected: 'CNB rejected the request. Check the repository, issue number, and token permissions.',
-  titleRequired: 'Enter an issue title.'
+  titleRequired: 'Enter an issue title.',
+  commentRequired: 'Enter a comment before posting.'
 } as const
 
 export type CnbIssueFailureCode = keyof typeof CNB_ISSUE_FAILURE_COPY

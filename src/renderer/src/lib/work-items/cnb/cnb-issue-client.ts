@@ -1,8 +1,13 @@
 import type {
+  CnbAddIssueCommentArgs,
+  CnbAddIssueCommentResult,
   CnbCreateIssueArgs,
   CnbCreateIssueResult,
+  CnbIssueDetailResult,
   CnbIssueState,
-  CnbIssueSummary
+  CnbIssueSummary,
+  CnbUpdateIssueArgs,
+  CnbUpdateIssueResult
 } from '../../../../../shared/cnb/cnb-issues'
 
 export type CnbIssueListScope = {
@@ -66,4 +71,21 @@ export async function listCnbIssues(scope: CnbIssueListScope): Promise<CnbIssueL
 
 export function createCnbIssue(args: CnbCreateIssueArgs): Promise<CnbCreateIssueResult> {
   return window.api.cnb.createIssue(args)
+}
+
+export function getCnbIssue(args: {
+  repoPath: string
+  number: number
+}): Promise<CnbIssueDetailResult> {
+  return window.api.cnb.getIssue(args)
+}
+
+export function updateCnbIssue(args: CnbUpdateIssueArgs): Promise<CnbUpdateIssueResult> {
+  return window.api.cnb.updateIssue(args)
+}
+
+export function addCnbIssueComment(
+  args: CnbAddIssueCommentArgs
+): Promise<CnbAddIssueCommentResult> {
+  return window.api.cnb.addIssueComment(args)
 }

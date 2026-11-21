@@ -2,11 +2,11 @@ import { ipcMain } from 'electron'
 import { connectCnb, disconnectCnb, getCnbConnectionStatus } from '../../cnb/credential-connection'
 import {
   buildCnbIssueContext,
-  createCnbIssue,
   getCnbIssue,
   listCnbMyIssues,
   listCnbRepoIssues
 } from '../../cnb/issues'
+import { addCnbIssueComment, createCnbIssue, updateCnbIssue } from '../../cnb/issue-mutations'
 import { _resetPreflightCache } from '../../preflight/agent-detection'
 import {
   cnbConnectFailure,
@@ -16,13 +16,17 @@ import {
 } from '../../../shared/cnb/cnb-credentials'
 import {
   CNB_ISSUE_FAILURE_COPY,
+  type CnbAddIssueCommentArgs,
+  type CnbAddIssueCommentResult,
   type CnbCreateIssueArgs,
   type CnbCreateIssueResult,
   type CnbIssueContextResult,
   type CnbIssueDetailResult,
   type CnbIssueListResult,
   type CnbMyIssuesArgs,
-  type CnbRepoIssuesArgs
+  type CnbRepoIssuesArgs,
+  type CnbUpdateIssueArgs,
+  type CnbUpdateIssueResult
 } from '../../../shared/cnb/cnb-issues'
 
 function optionalString(value: unknown): string | null {
@@ -112,6 +116,29 @@ function normalizeCreateIssueArgs(value: unknown): CnbCreateIssueArgs | null {
   }
 }
 
+function normalizeUpdateIssueArgs(value: unknown): CnbUpdateIssueArgs | null {
+  const ref = normalizeIssueRef(value)
+  if (!ref) {
+    return null
+  }
+  const raw = value as Record<string, unknown>
+  return {
+    repoPath: ref.repoPath,
+    number: ref.number,
+    ...(typeof raw.title === 'string' ? { title: raw.title } : {}),
+    ...(typeof raw.body === 'string' ? { body: raw.body } : {}),
+    ...(issueState(raw.state) ? { state: issueState(raw.state)! } : {}),
+    ...(stringList(raw.labels) ? { labels: stringList(raw.labels) } : {}),
+    ...(stringList(raw.assignees) ? { assignees: stringList(raw.assignees) } : {})
+  }
+}
+
+function normalizeAddIssueCommentArgs(value: unknown): CnbAddIssueCommentArgs | null {
+  const ref = normalizeIssueRef(value)
+  const body = optionalString((value as Record<string, unknown> | null)?.body)
+  return ref && body !== null ? { ...ref, body } : null
+}
+
 export function registerCnbHandlers(): void {
   ipcMain.handle('cnb:connect', async (_event, args: unknown): Promise<CnbConnectResult> => {
     const input = normalizeConnectInput(args)
@@ -178,6 +205,32 @@ export function registerCnbHandlers(): void {
         }
       }
       return createCnbIssue(input)
+    }
+  )
+
+  ipcMain.handle(
+    'cnb:issue:update',
+    async (_event, args: unknown): Promise<CnbUpdateIssueResult> => {
+      const input = normalizeUpdateIssueArgs(args)
+      if (!input) {
+        return { ok: false, error: CNB_ISSUE_FAILURE_COPY.rejected, errorCode: 'rejected' }
+      }
+      return updateCnbIssue(input)
+    }
+  )
+
+  ipcMain.handle(
+    'cnb:issue:comment',
+    async (_event, args: unknown): Promise<CnbAddIssueCommentResult> => {
+      const input = normalizeAddIssueCommentArgs(args)
+      if (!input) {
+        return {
+          ok: false,
+          error: CNB_ISSUE_FAILURE_COPY.commentRequired,
+          errorCode: 'commentRequired'
+        }
+      }
+      return addCnbIssueComment(input)
     }
   )
 }

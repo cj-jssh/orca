@@ -1,19 +1,14 @@
-import { CNB_API_BASE_URL } from './cnb-auth-config'
-import { resolveCnbToken } from './resolve-auth'
-import { cancelUnreadResponseBody } from '../lib/unread-response-body'
 import type { HostedReviewExecutionOptions } from '../source-control/hosted-review-git-options'
 import { getCnbRepoRef, type CnbRepoRef } from './repository-ref'
 import {
   mapCnbIssueSummary,
   mapIssueDetail,
-  userName,
   type RawCnbIssue,
   type RawCnbIssueComment
 } from './issue-mappers'
+import { cnbIssueFailure, cnbIssueRepoPath, requestCnbIssueJson } from './issue-request'
 import {
   CNB_ISSUE_FAILURE_COPY,
-  type CnbCreateIssueArgs,
-  type CnbCreateIssueResult,
   type CnbIssueDetailResult,
   type CnbIssueListResult,
   type CnbIssueState,
@@ -23,79 +18,7 @@ import {
   type CnbRepoIssuesArgs
 } from '../../shared/cnb/cnb-issues'
 
-const REQUEST_TIMEOUT_MS = 8000
 const DEFAULT_PAGE_SIZE = 30
-
-type CnbIssueRequestError = {
-  status: number | null
-  message: string
-}
-
-function authHeaders(): Record<string, string> | null {
-  const token = resolveCnbToken()
-  return token ? { Accept: 'application/json', Authorization: `Bearer ${token}` } : null
-}
-
-function apiUrl(path: string, searchParams?: Record<string, string | number>): URL {
-  const url = new URL(`${CNB_API_BASE_URL}${path}`)
-  if (searchParams) {
-    for (const [key, value] of Object.entries(searchParams)) {
-      url.searchParams.set(key, String(value))
-    }
-  }
-  return url
-}
-
-async function requestJson<T>(
-  path: string,
-  init: { method?: string; searchParams?: Record<string, string | number>; body?: unknown } = {}
-): Promise<{ ok: true; data: T } | { ok: false; error: CnbIssueRequestError }> {
-  const headers = authHeaders()
-  if (!headers) {
-    return { ok: false, error: { status: 401, message: CNB_ISSUE_FAILURE_COPY.authRequired } }
-  }
-  try {
-    const response = await fetch(apiUrl(path, init.searchParams), {
-      method: init.method ?? 'GET',
-      headers:
-        init.body === undefined ? headers : { ...headers, 'Content-Type': 'application/json' },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    })
-    if (!response.ok) {
-      await cancelUnreadResponseBody(response)
-      return { ok: false, error: { status: response.status, message: `HTTP ${response.status}` } }
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: CNB's JSON payload is the caller's T; the API shape is documented per endpoint.
-    return { ok: true, data: (await response.json()) as T }
-  } catch (error) {
-    return {
-      ok: false,
-      error: { status: null, message: error instanceof Error ? error.message : String(error) }
-    }
-  }
-}
-
-function failure(error: CnbIssueRequestError): {
-  ok: false
-  error: string
-  errorCode: keyof typeof CNB_ISSUE_FAILURE_COPY
-} {
-  const errorCode: keyof typeof CNB_ISSUE_FAILURE_COPY =
-    error.status === 401 || error.status === 403
-      ? 'authRequired'
-      : error.status === null
-        ? 'unreachable'
-        : 'rejected'
-  return { ok: false, error: CNB_ISSUE_FAILURE_COPY[errorCode], errorCode }
-}
-
-function encodedRepoPath(repo: CnbRepoRef): string {
-  return repo.slug
-    .split('/')
-    .map((segment) => encodeURIComponent(segment))
-    .join('/')
-}
 
 function listSearchParams(args: {
   state?: CnbIssueState
@@ -125,11 +48,11 @@ export async function listCnbRepoIssues(
   if (!repo) {
     return { ok: false, error: CNB_ISSUE_FAILURE_COPY.rejected, errorCode: 'rejected' }
   }
-  const result = await requestJson<RawCnbIssue[]>(`/${encodedRepoPath(repo)}/-/issues`, {
+  const result = await requestCnbIssueJson<RawCnbIssue[]>(`/${cnbIssueRepoPath(repo)}/-/issues`, {
     searchParams: listSearchParams(args)
   })
   if (!result.ok) {
-    return failure(result.error)
+    return cnbIssueFailure(result.error)
   }
   return {
     ok: true,
@@ -148,9 +71,9 @@ export async function listCnbMyIssues(args: CnbMyIssuesArgs): Promise<CnbIssueLi
   if (args.state) {
     params.state = args.state
   }
-  const result = await requestJson<RawCnbIssue[]>('/user/issues', { searchParams: params })
+  const result = await requestCnbIssueJson<RawCnbIssue[]>('/user/issues', { searchParams: params })
   if (!result.ok) {
-    return failure(result.error)
+    return cnbIssueFailure(result.error)
   }
   return {
     ok: true,
@@ -169,58 +92,31 @@ export async function getCnbIssue(
   if (!repo) {
     return { ok: false, error: CNB_ISSUE_FAILURE_COPY.rejected, errorCode: 'rejected' }
   }
-  const result = await requestJson<RawCnbIssue>(
-    `/${encodedRepoPath(repo)}/-/issues/${encodeURIComponent(String(args.number))}`
+  const result = await requestCnbIssueJson<RawCnbIssue>(
+    `/${cnbIssueRepoPath(repo)}/-/issues/${encodeURIComponent(String(args.number))}`
   )
   if (!result.ok) {
-    return failure(result.error)
+    return cnbIssueFailure(result.error)
   }
-  const issue = mapIssueDetail(result.data, repo.slug)
+  // Why one round trip: the detail panel shows the description and the comments together, so a
+  // second read after the first would only add a frame where the panel looks empty.
+  const comments = await listCnbIssueComments(repo, args.number)
+  const issue = mapIssueDetail(result.data, repo.slug, comments)
   return issue
     ? { ok: true, issue }
     : { ok: false, error: CNB_ISSUE_FAILURE_COPY.rejected, errorCode: 'rejected' }
 }
 
-export async function createCnbIssue(
-  args: CnbCreateIssueArgs,
-  connectionId?: string | null,
-  options: HostedReviewExecutionOptions = {}
-): Promise<CnbCreateIssueResult> {
-  const title = args.title.trim()
-  if (!title) {
-    return { ok: false, error: CNB_ISSUE_FAILURE_COPY.titleRequired, errorCode: 'titleRequired' }
-  }
-  const repo = await getCnbRepoRef(args.repoPath, connectionId, options.localGitExecOptions ?? {})
-  if (!repo) {
-    return { ok: false, error: CNB_ISSUE_FAILURE_COPY.rejected, errorCode: 'rejected' }
-  }
-  const body: Record<string, unknown> = { title }
-  if (args.body?.trim()) {
-    body.body = args.body
-  }
-  if (args.labels?.length) {
-    body.labels = args.labels
-  }
-  if (args.priority) {
-    body.priority = args.priority
-  }
-  if (args.assignees?.length) {
-    body.assignees = args.assignees
-  }
-  if (args.invisible === true) {
-    body.invisible = true
-  }
-  const result = await requestJson<RawCnbIssue>(`/${encodedRepoPath(repo)}/-/issues`, {
-    method: 'POST',
-    body
-  })
-  if (!result.ok) {
-    return failure(result.error)
-  }
-  const issue = mapCnbIssueSummary(result.data, repo.slug)
-  return issue
-    ? { ok: true, issue }
-    : { ok: false, error: CNB_ISSUE_FAILURE_COPY.rejected, errorCode: 'rejected' }
+async function listCnbIssueComments(
+  repo: CnbRepoRef,
+  number: number
+): Promise<RawCnbIssueComment[]> {
+  const result = await requestCnbIssueJson<RawCnbIssueComment[]>(
+    `/${cnbIssueRepoPath(repo)}/-/issues/${encodeURIComponent(String(number))}/comments`,
+    { searchParams: { page: 1, page_size: 50 } }
+  )
+  // Why: a failed comment read must not fail the issue; the panel then shows an empty thread.
+  return result.ok ? result.data : []
 }
 
 /**
@@ -236,14 +132,6 @@ export async function buildCnbIssueContext(
   if (!detail.ok) {
     return detail
   }
-  const repo = await getCnbRepoRef(args.repoPath, connectionId, options.localGitExecOptions ?? {})
-  const comments = repo
-    ? await requestJson<RawCnbIssueComment[]>(
-        `/${encodedRepoPath(repo)}/-/issues/${encodeURIComponent(String(args.number))}/comments`,
-        { searchParams: { page: 1, page_size: 50 } }
-      )
-    : null
-
   const issue = detail.issue
   const lines = [
     `# CNB issue #${issue.number}: ${issue.title}`,
@@ -259,12 +147,15 @@ export async function buildCnbIssueContext(
     '',
     issue.body.trim() || '_(empty)_'
   ]
-  if (comments?.ok && comments.data.length > 0) {
+  // Why the detail's own comments: the read above already fetched them, so this needs no second round trip.
+  if (issue.comments.length > 0) {
     lines.push('', '## Comments', '')
-    for (const comment of comments.data) {
-      const author = userName(comment.author) ?? 'unknown'
-      lines.push(`### ${author}${comment.created_at ? ` · ${comment.created_at}` : ''}`, '')
-      lines.push(comment.body?.trim() || '_(empty)_', '')
+    for (const comment of issue.comments) {
+      lines.push(
+        `### ${comment.author ?? 'unknown'}${comment.createdAt ? ` · ${comment.createdAt}` : ''}`,
+        ''
+      )
+      lines.push(comment.body.trim() || '_(empty)_', '')
     }
   }
   return { ok: true, markdown: lines.join('\n'), issue }

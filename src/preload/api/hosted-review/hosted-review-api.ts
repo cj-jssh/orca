@@ -9,13 +9,17 @@ import type {
   CnbConnectionStatus
 } from '../../../shared/cnb/cnb-credentials'
 import type {
+  CnbAddIssueCommentArgs,
+  CnbAddIssueCommentResult,
   CnbCreateIssueArgs,
   CnbCreateIssueResult,
   CnbIssueContextResult,
   CnbIssueDetailResult,
   CnbIssueListResult,
   CnbMyIssuesArgs,
-  CnbRepoIssuesArgs
+  CnbRepoIssuesArgs,
+  CnbUpdateIssueArgs,
+  CnbUpdateIssueResult
 } from '../../../shared/cnb/cnb-issues'
 import type {
   CreateHostedReviewArgs,
@@ -58,4 +62,6 @@ export type CnbApi = {
   getIssue: (args: { repoPath: string; number: number }) => Promise<CnbIssueDetailResult>
   issueContext: (args: { repoPath: string; number: number }) => Promise<CnbIssueContextResult>
   createIssue: (args: CnbCreateIssueArgs) => Promise<CnbCreateIssueResult>
+  updateIssue: (args: CnbUpdateIssueArgs) => Promise<CnbUpdateIssueResult>
+  addIssueComment: (args: CnbAddIssueCommentArgs) => Promise<CnbAddIssueCommentResult>
 }
