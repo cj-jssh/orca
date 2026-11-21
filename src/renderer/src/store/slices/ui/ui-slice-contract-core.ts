@@ -6,6 +6,7 @@ import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
+import type { TaskItemDetailRef } from '../../../../../shared/work-items/task-item-detail'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
@@ -82,6 +83,7 @@ export type TaskPageData = {
   openGitHubInitialTab?: 'conversation' | 'checks' | 'files'
   openGitLabWorkItem?: GitLabWorkItem
   openGitLabSourceContext?: TaskSourceContext | null
+  openTaskItemDetail?: TaskItemDetailRef
 }
 
 export type NewWorkspaceDraft = {

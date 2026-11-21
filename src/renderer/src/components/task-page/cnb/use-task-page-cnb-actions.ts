@@ -6,6 +6,7 @@ import { useAppStore } from '@/store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { createCnbIssue } from '@/lib/work-items/cnb/cnb-issue-client'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
+import type { TaskItemDetailRef } from '../../../../../shared/work-items/task-item-detail'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
 import { getCnbIssueWorkspaceSeed } from '../task-page-source-context'
 import type { CnbTaskItem } from './task-page-cnb-issues'
@@ -16,6 +17,8 @@ export type TaskPageCnbActionsModel = TaskPageComposerActionsModel & TaskPageCnb
 export type TaskPageCnbActions = {
   handleUseCnbIssue: (item: CnbTaskItem) => void
   handleCreateCnbIssue: () => Promise<void>
+  /** Create-workspace for a row opened on the neutral detail surface. */
+  handleUseTaskItemDetailRef: (ref: TaskItemDetailRef) => void
 }
 
 export function useTaskPageCnbActions(
@@ -30,7 +33,10 @@ export function useTaskPageCnbActions(
     setCnbNewIssueSubmitting,
     setCnbNewIssueOpen,
     cnbNewIssueTargetRepo,
-    setCnbRefreshNonce
+    setCnbRefreshNonce,
+    cnbItems,
+    gitlabItems,
+    handleUseGitLabItem
   } = model
 
   const handleUseCnbIssue = useCallback(
@@ -106,5 +112,30 @@ export function useTaskPageCnbActions(
     setCnbRefreshNonce
   ])
 
-  return Object.assign(model, { handleUseCnbIssue, handleCreateCnbIssue })
+  const handleUseTaskItemDetailRef = useCallback(
+    (ref: TaskItemDetailRef): void => {
+      const sameRow = (candidate: { number: number; repoId: string | null }): boolean =>
+        candidate.number === ref.number && (!ref.repoId || candidate.repoId === ref.repoId)
+      if (ref.provider === 'cnb') {
+        const item = cnbItems.find(sameRow)
+        if (item) {
+          handleUseCnbIssue(item)
+        }
+        return
+      }
+      if (ref.provider === 'gitlab') {
+        const item = gitlabItems.find(sameRow)
+        if (item) {
+          handleUseGitLabItem(item)
+        }
+      }
+    },
+    [cnbItems, gitlabItems, handleUseCnbIssue, handleUseGitLabItem]
+  )
+
+  return Object.assign(model, {
+    handleUseCnbIssue,
+    handleCreateCnbIssue,
+    handleUseTaskItemDetailRef
+  })
 }

@@ -35,8 +35,9 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
       )
     )
     setRepoSelection(resolvedInitialSelection)
-    const nextGithubMode = taskResumeState?.githubMode ?? 'items'
-    setGithubMode(nextGithubMode)
+    // Why always items: Projects is a separate surface, not a task source, so a profile that
+    // left it selected must not make the panel open on something other than the merged list.
+    setGithubMode('items')
     const preset = taskResumeState?.githubItemsPreset
     const restoredPreset =
       preset === null ? null : normalizeGitHubTaskPreset(preset ?? settings.defaultTaskViewPreset)

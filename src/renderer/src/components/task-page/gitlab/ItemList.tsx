@@ -3,6 +3,8 @@ import { useMemo } from 'react'
 import { TaskTable } from '../table/TaskTable'
 import { useGitLabTaskCells } from '../table/simple-provider-task-cells'
 import { gitLabWorkItemToTaskRow } from '../../../lib/work-items/task-row-gitlab-cnb'
+import { buildGitLabTaskItemDetailRef } from '../task-page-source-context'
+import { supportsTaskItemDetail } from '../../../lib/work-items/task-item-detail/task-item-detail-adapters'
 
 export function TaskPageGitLabItemList({
   model
@@ -15,6 +17,8 @@ export function TaskPageGitLabItemList({
     gitlabEmptyState,
     displayedGitLabItems,
     openGitLabDetailPage,
+    openTaskItemDetailPage,
+    repos,
     handleUseGitLabItem,
     taskView
   } = model
@@ -42,9 +46,15 @@ export function TaskPageGitLabItemList({
       emptyDescription={gitlabEmptyState.description}
       onRowActivate={(row) => {
         const item = itemByRowId.get(row.id)
-        if (item) {
-          openGitLabDetailPage(item)
+        if (!item) {
+          return
         }
+        const detailRef = buildGitLabTaskItemDetailRef(item, repos)
+        if (detailRef && supportsTaskItemDetail(detailRef)) {
+          openTaskItemDetailPage(detailRef)
+          return
+        }
+        openGitLabDetailPage(item)
       }}
     />
   )

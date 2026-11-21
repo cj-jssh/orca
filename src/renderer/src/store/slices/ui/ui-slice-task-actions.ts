@@ -50,6 +50,20 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
       if (data.openGitLabWorkItem) {
         get().recordFeatureInteraction?.('gitlab-tasks')
       }
+      if (data.openTaskItemDetail) {
+        // Why the switch: interaction ids are a closed catalog, so a template string cannot name one.
+        switch (data.openTaskItemDetail.provider) {
+          case 'github':
+            get().recordFeatureInteraction?.('github-tasks')
+            break
+          case 'gitlab':
+            get().recordFeatureInteraction?.('gitlab-tasks')
+            break
+          case 'cnb':
+            get().recordFeatureInteraction?.('cnb-tasks')
+            break
+        }
+      }
       // Why: record a Tasks visit in shared back/forward history; all task-source variants collapse to one deduped 'tasks' entry.
       const detailEntry = data.openGitHubWorkItem
         ? ({
@@ -66,7 +80,13 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
               workItem: data.openGitLabWorkItem,
               sourceContext: data.openGitLabSourceContext
             } as const)
-          : null
+          : data.openTaskItemDetail
+            ? ({
+                kind: 'task-detail',
+                source: 'neutral',
+                ref: data.openTaskItemDetail
+              } as const)
+            : null
       const currentEntry = get().worktreeNavHistory[get().worktreeNavHistoryIndex]
       const currentIsTaskStack =
         currentEntry === 'tasks' ||

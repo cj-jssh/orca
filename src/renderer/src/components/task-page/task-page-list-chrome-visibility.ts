@@ -4,21 +4,16 @@ export type TaskPageListChromeVisibilityState = {
   taskSource: TaskProvider
   hasGitHubDetail: boolean
   hasGitLabDetail: boolean
+  /** A row open on the neutral detail surface, whichever source it came from. */
+  hasItemDetail: boolean
 }
 
 export function shouldHideTaskPageListChrome({
-  taskSource,
   hasGitHubDetail,
-  hasGitLabDetail
+  hasGitLabDetail,
+  hasItemDetail
 }: TaskPageListChromeVisibilityState): boolean {
-  // Selections survive provider switches; another provider’s retained detail must not hide the active list chrome.
-  switch (taskSource) {
-    case 'github':
-      return hasGitHubDetail
-    case 'gitlab':
-      return hasGitLabDetail
-    case 'cnb':
-      // CNB rows open on cnb.cool, so its list chrome never yields to a detail surface.
-      return false
-  }
+  // Why any surface: whichever detail is showing replaces the list, so the chrome that
+  // describes the list must go with it — and only one surface can be open at a time.
+  return hasGitHubDetail || hasGitLabDetail || hasItemDetail
 }

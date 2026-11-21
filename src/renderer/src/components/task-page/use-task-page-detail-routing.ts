@@ -1,8 +1,9 @@
 import type { TaskPageGitHubIssueDraftModel } from './github/issue-creation/use-task-page-github-issue-draft'
+import type { TaskItemDetailRef } from '../../../../shared/work-items/task-item-detail'
 import { useCallback } from 'react'
 import { useAppStore } from '@/store'
 export function useTaskPageDetailRouting(model: TaskPageGitHubIssueDraftModel) {
-  const { setDialogWorkItem } = model
+  const { setDialogWorkItem, openTaskPage } = model
   const closeTaskDetailPage = useCallback(() => {
     const state = useAppStore.getState()
     const currentEntry = state.worktreeNavHistory[state.worktreeNavHistoryIndex]
@@ -22,10 +23,24 @@ export function useTaskPageDetailRouting(model: TaskPageGitHubIssueDraftModel) {
         openGitHubSourceContext: undefined,
         openGitHubInitialTab: undefined,
         openGitLabWorkItem: undefined,
-        openGitLabSourceContext: undefined
+        openGitLabSourceContext: undefined,
+        openTaskItemDetail: undefined
       }
     }))
   }, [setDialogWorkItem])
-  return Object.assign(model, { closeTaskDetailPage })
+  const openTaskItemDetailPage = useCallback(
+    (ref: TaskItemDetailRef) => {
+      openTaskPage(
+        {
+          taskSource: ref.provider,
+          ...(ref.repoId ? { preselectedRepoId: ref.repoId } : {}),
+          openTaskItemDetail: ref
+        },
+        { recordTasksInteraction: false }
+      )
+    },
+    [openTaskPage]
+  )
+  return Object.assign(model, { closeTaskDetailPage, openTaskItemDetailPage })
 }
 export type TaskPageDetailRoutingModel = ReturnType<typeof useTaskPageDetailRouting>

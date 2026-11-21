@@ -7,7 +7,9 @@ export {
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { CnbIssueSummary } from '../../../../shared/cnb/cnb-issues'
+import type { TaskItemDetailRef } from '../../../../shared/work-items/task-item-detail'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import type { TaskPageRepoCacheRowInput } from './task-page-cache-selectors'
 import {
   getLinkedWorkItemWorkspaceName,
@@ -61,6 +63,48 @@ export function getCnbIssueWorkspaceSeed(issue: CnbIssueSummary): string {
     })?.seedName ?? getLinkedWorkItemSuggestedName(issue)
   )
 }
+/** The neutral surface's routing identity for a CNB row; null when its repo is unknown. */
+export function buildCnbTaskItemDetailRef(args: {
+  number: number
+  repoId: string | null
+  repoPath: string | null
+  repo: Repo | null
+}): TaskItemDetailRef | null {
+  if (!args.repoPath || !args.repoId) {
+    return null
+  }
+  return {
+    provider: 'cnb',
+    repoPath: args.repoPath,
+    repoId: args.repoId,
+    number: args.number,
+    kind: 'issue',
+    sourceContext: getTaskPageRepoSourceContext(args.repo, 'cnb')
+  }
+}
+
+/** The neutral surface's routing identity for a GitLab row. */
+export function buildGitLabTaskItemDetailRef(
+  item: GitLabWorkItem,
+  repos: readonly Repo[]
+): TaskItemDetailRef | null {
+  const repo = getWorkItemRepo(repos, item) ?? null
+  if (!repo) {
+    return null
+  }
+  return {
+    provider: 'gitlab',
+    repoPath: repo.path,
+    repoId: repo.id,
+    ...(item.repoHostId ? { repoHostId: item.repoHostId } : {}),
+    number: item.number,
+    // Why: merge requests keep the richer GitLab dialog, so only issues route here yet.
+    kind: item.type === 'mr' ? 'change' : 'issue',
+    sourceContext: getTaskPageRepoSourceContext(repo, 'gitlab', item.projectRef),
+    ...(item.projectRef ? { projectRef: item.projectRef } : {})
+  }
+}
+
 /** The GitHub fan-out's repo arguments; a repo on a host known unreachable is marked, not dialled. */
 export function getTaskPageGitHubRepoArgs(
   repos: readonly Repo[],

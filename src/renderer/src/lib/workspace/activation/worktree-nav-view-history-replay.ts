@@ -30,7 +30,26 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
         openGitHubSourceContext: undefined,
         openGitHubInitialTab: undefined,
         openGitLabWorkItem: undefined,
-        openGitLabSourceContext: undefined
+        openGitLabSourceContext: undefined,
+        openTaskItemDetail: undefined
+      }
+    }))
+    return
+  }
+  if (entry.source === 'neutral') {
+    useAppStore.setState((state) => ({
+      activeView: 'tasks',
+      githubTaskDrawerWorkItem: null,
+      taskPageData: {
+        ...state.taskPageData,
+        taskSource: entry.ref.provider,
+        preselectedRepoId: entry.ref.repoId ?? undefined,
+        openGitHubWorkItem: undefined,
+        openGitHubSourceContext: undefined,
+        openGitHubInitialTab: undefined,
+        openGitLabWorkItem: undefined,
+        openGitLabSourceContext: undefined,
+        openTaskItemDetail: entry.ref
       }
     }))
     return
@@ -46,7 +65,8 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
         openGitHubSourceContext: entry.sourceContext,
         openGitHubInitialTab: entry.initialTab,
         openGitLabWorkItem: undefined,
-        openGitLabSourceContext: undefined
+        openGitLabSourceContext: undefined,
+        openTaskItemDetail: undefined
       }
     }))
     return
@@ -63,7 +83,8 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
         openGitHubSourceContext: undefined,
         openGitHubInitialTab: undefined,
         openGitLabWorkItem: entry.workItem,
-        openGitLabSourceContext: entry.sourceContext
+        openGitLabSourceContext: entry.sourceContext,
+        openTaskItemDetail: undefined
       }
     }))
   }

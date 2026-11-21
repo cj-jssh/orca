@@ -3,6 +3,7 @@ import type { AppState } from '../../types'
 import { findFirstIndexedWorktree } from '../../../lib/workspace/ownership/worktree-runtime-owner-index'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
+import type { TaskItemDetailRef } from '../../../../../shared/work-items/task-item-detail'
 import {
   getTaskSourceCacheScope,
   type TaskSourceContext
@@ -42,6 +43,12 @@ export type WorktreeNavHistoryTaskDetailEntry =
       source: 'gitlab'
       workItem: GitLabWorkItem
       sourceContext?: TaskSourceContext | null
+    }
+  | {
+      /** A row on the neutral detail surface; the provider is named by `ref`. */
+      kind: 'task-detail'
+      source: 'neutral'
+      ref: TaskItemDetailRef
     }
 /** One Automations sub-page, so titlebar Back steps through them like any other page. */
 export type WorktreeNavHistoryAutomationsPageEntry = {
@@ -115,6 +122,12 @@ function getHistoryEntryKey(entry: WorktreeNavHistoryEntry): string {
         ? getTaskSourceCacheScope(entry.sourceContext)
         : 'legacy'
     return `view:task-detail:github:${sourceScope}:${entry.workItem.repoId}:${entry.workItem.type}:${entry.workItem.number}:${entry.initialTab ?? 'conversation'}`
+  }
+  if (entry.source === 'neutral') {
+    const sourceScope = entry.ref.sourceContext
+      ? getTaskSourceCacheScope(entry.ref.sourceContext)
+      : 'legacy'
+    return `view:task-detail:neutral:${sourceScope}:${entry.ref.provider}:${entry.ref.repoId ?? 'none'}:${entry.ref.kind}:${entry.ref.number}`
   }
   const sourceScope =
     entry.sourceContext?.provider === 'gitlab'

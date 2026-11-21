@@ -16,6 +16,11 @@ import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/g
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { useAppStore } from '@/store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import {
+  buildCnbTaskItemDetailRef,
+  buildGitLabTaskItemDetailRef
+} from '../task-page-source-context'
+import { supportsTaskItemDetail } from '../../../lib/work-items/task-item-detail/task-item-detail-adapters'
 import { PaginationBar } from '../PaginationBar'
 import {
   normalizeTaskPageSize,
@@ -48,6 +53,8 @@ export function TaskPageAggregatedList({
     cnbItems,
     openGitHubDetailPage,
     openGitLabDetailPage,
+    openTaskItemDetailPage,
+    repos,
     handleUseWorkItem,
     handleOpenOrUseGitHubWorkItem,
     handleUseGitLabItem,
@@ -124,13 +131,35 @@ export function TaskPageAggregatedList({
       }
       case 'gitlab': {
         const item = gitlabByRowId.get(row.id)
-        if (item) {
-          openGitLabDetailPage(item)
+        if (!item) {
+          return
         }
+        // Why the neutral ref first: an issue gets the shared surface (it had no editor
+        // before), while a merge request keeps the dialog that owns its files and pipeline.
+        const detailRef = buildGitLabTaskItemDetailRef(item, repos)
+        if (detailRef && supportsTaskItemDetail(detailRef)) {
+          openTaskItemDetailPage(detailRef)
+          return
+        }
+        openGitLabDetailPage(item)
         return
       }
       case 'cnb': {
-        // CNB issues have no in-app detail surface; they open on the web like their own list did.
+        const item = cnbByRowId.get(row.id)
+        const detailRef = item
+          ? buildCnbTaskItemDetailRef({
+              number: item.number,
+              repoId: item.repoId,
+              repoPath: item.repoPath,
+              repo: repos.find((repo) => repo.id === item.repoId) ?? null
+            })
+          : null
+        if (detailRef) {
+          openTaskItemDetailPage(detailRef)
+          return
+        }
+        // Why the fallback: an issue whose repository is not in Orca has no adapter target,
+        // so the host's own page is the only place left to read it.
         useAppStore.getState().recordFeatureInteraction('cnb-tasks')
         openAppHttpLink(row.url)
       }
