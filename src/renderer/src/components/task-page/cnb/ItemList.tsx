@@ -64,7 +64,7 @@ export function TaskPageCnbItemList({
         const item = itemByRowId.get(row.id)
         const detailRef = item
           ? buildCnbTaskItemDetailRef({
-              number: item.number,
+              issue: item,
               repoId: item.repoId,
               repoPath: item.repoPath,
               repo: repos.find((repo) => repo.id === item.repoId) ?? null

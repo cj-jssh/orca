@@ -3355,7 +3355,9 @@
         "authorOpenedThisIssue": "<author/> opened this issue",
         "middotUpdatedRelativeTime": "· updated {{time}}",
         "resolvedThreadBy": "Resolved thread by {{author}}",
-        "resolvedCommentBy": "Resolved comment by {{author}}"
+        "resolvedCommentBy": "Resolved comment by {{author}}",
+        "copyHostLink": "Copy {{host}} link",
+        "openOnHost": "Open on {{host}}"
       },
       "GitLabItemDialog": {
         "65e784c1f1": "Reopen",

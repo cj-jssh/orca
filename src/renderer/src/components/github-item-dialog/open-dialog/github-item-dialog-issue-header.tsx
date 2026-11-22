@@ -48,7 +48,9 @@ export function GitHubItemDialogIssueHeader({
   localState,
   effectiveRepoId,
   repoPath,
-  issueAttachedWorkspaceLabel
+  issueAttachedWorkspaceLabel,
+  /** The host's display name; GitHub's own strings are the default. */
+  hostLabel
 }: {
   refreshTask?: () => Promise<void>
   refreshing: boolean
@@ -67,10 +69,19 @@ export function GitHubItemDialogIssueHeader({
   effectiveRepoId: string | null
   repoPath: string | null
   issueAttachedWorkspaceLabel: string | null
+  hostLabel?: string
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const ownerRepo = parseOwnerRepoFromItemUrl(workItem.url)
+  // Why the parameter: every source's detail mounts this header, so "GitHub" is this
+  // component's default, not an assumption baked into its strings.
+  const copyLinkLabel = hostLabel
+    ? t('auto.components.GitHubItemDialog.copyHostLink', 'Copy {{host}} link', { host: hostLabel })
+    : t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')
+  const openOnHostLabel = hostLabel
+    ? t('auto.components.GitHubItemDialog.openOnHost', 'Open on {{host}}', { host: hostLabel })
+    : t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')
   const issueStateBadgeTone =
     localState === 'closed' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
 
@@ -137,7 +148,7 @@ export function GitHubItemDialogIssueHeader({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => void handleCopyWorkItemLink()}
-                  aria-label={t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')}
+                  aria-label={copyLinkLabel}
                 >
                   {linkCopied ? (
                     <Check className="size-4 text-emerald-500" />
@@ -149,7 +160,7 @@ export function GitHubItemDialogIssueHeader({
               <TooltipContent side="bottom" sideOffset={6}>
                 {linkCopied
                   ? t('auto.components.GitHubItemDialog.038b3d39b1', 'Copied')
-                  : t('auto.components.GitHubItemDialog.c43fe79ee0', 'Copy GitHub link')}
+                  : copyLinkLabel}
               </TooltipContent>
             </Tooltip>
             <Tooltip>
@@ -158,13 +169,13 @@ export function GitHubItemDialogIssueHeader({
                   variant="ghost"
                   size="icon-sm"
                   onClick={(event) => openAppHttpLink(workItem.url, { event })}
-                  aria-label={t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
+                  aria-label={openOnHostLabel}
                 >
                   <ExternalLink className="size-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.components.GitHubItemDialog.3fdf777817', 'Open on GitHub')}
+                {openOnHostLabel}
               </TooltipContent>
             </Tooltip>
           </div>

@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { CircleDot, GitMerge, MessageSquare } from 'lucide-react'
+import { MessageSquare } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { hasBoundedCommentBodyText } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { useTranslate } from '@/i18n/use-translate'
-import type { GitHubAssignableUser } from '../../../../shared/github/pull-requests/pull-request-types'
 import type {
   TaskItemDetail,
   TaskItemDetailCapabilities,
@@ -12,12 +11,13 @@ import type {
   TaskItemDetailRef
 } from '../../../../shared/work-items/task-item-detail'
 import { getTaskItemDetailAdapter } from '../../lib/work-items/task-item-detail/task-item-detail-adapters'
-import { useGitHubTaskItemDetailSlots } from './github-task-item-detail-slots'
-import { useGitLabTaskItemDetailSlots } from './gitlab-task-item-detail-slots'
 import type { TaskItemDetailSlots, TaskItemDetailTab } from './task-item-detail-slots'
-import { TaskItemDetailHeader } from './TaskItemDetailHeader'
 import { TaskItemDetailBody, type TaskItemDetailDrafts } from './TaskItemDetailBody'
 import { TaskItemDetailEditSection } from './TaskItemDetailEditSection'
+import type { GitHubAssignableUser } from '../../../../shared/github/pull-requests/pull-request-types'
+import { useGitHubTaskItemDetailSlots } from './github-task-item-detail-slots'
+import { useGitLabTaskItemDetailSlots } from './gitlab-task-item-detail-slots'
+import { TaskItemDetailDefaultHeader } from './TaskItemDetailDefaultHeader'
 
 const EMPTY_DRAFTS: TaskItemDetailDrafts = { title: '', body: '' }
 
@@ -274,9 +274,6 @@ export function TaskItemDetailPage({
   if (!target) {
     return null
   }
-
-  const Icon = target.kind === 'change' ? GitMerge : CircleDot
-  const prefix = target.kind === 'change' && target.provider === 'gitlab' ? '!' : '#'
   const canEdit = capabilities !== null && (capabilities.title || capabilities.body)
 
   const conversationTab: TaskItemDetailTab = {
@@ -312,14 +309,13 @@ export function TaskItemDetailPage({
     : [conversationTab, ...providerTabs]
 
   const header = slots?.header ?? (
-    <TaskItemDetailHeader
+    <TaskItemDetailDefaultHeader
+      target={target}
       detail={detail}
-      number={target.number}
-      prefix={prefix}
-      icon={<Icon className="mt-0.5 size-5 text-muted-foreground" />}
       loading={loading}
-      onRefresh={refresh}
+      onRefresh={async () => refresh()}
       onClose={onClose}
+      onUse={() => onCreateWorkspace?.()}
     />
   )
   const editSection = slots?.aboveTabs ?? (

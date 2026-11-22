@@ -66,7 +66,7 @@ export function getCnbIssueWorkspaceSeed(issue: CnbIssueSummary): string {
 }
 /** The neutral surface's routing identity for a CNB row; null when its repo is unknown. */
 export function buildCnbTaskItemDetailRef(args: {
-  number: number
+  issue: CnbIssueSummary
   repoId: string | null
   repoPath: string | null
   repo: Repo | null
@@ -78,9 +78,10 @@ export function buildCnbTaskItemDetailRef(args: {
     provider: 'cnb',
     repoPath: args.repoPath,
     repoId: args.repoId,
-    number: args.number,
+    number: args.issue.number,
     kind: 'issue',
-    sourceContext: getTaskPageRepoSourceContext(args.repo, 'cnb')
+    sourceContext: getTaskPageRepoSourceContext(args.repo, 'cnb'),
+    row: { cnb: args.issue }
   }
 }
 

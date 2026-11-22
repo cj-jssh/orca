@@ -158,8 +158,13 @@
         "filesFound_other": "{{count}} files found"
       },
       "TaskItemDetail": {
+        "backToTasks": "Tasks",
+        "by": "by",
+        "close": "Close",
         "closeIssue": "Close",
         "description": "Description",
+        "openInHost": "Open in browser",
+        "refresh": "Refresh",
         "reopenIssue": "Reopen",
         "subtitle": "Work item detail",
         "untitled": "Work item"

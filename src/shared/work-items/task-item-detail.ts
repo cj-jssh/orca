@@ -1,6 +1,7 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { GitHubWorkItem } from '../github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../gitlab/gitlab-types'
+import type { CnbIssueSummary } from '../cnb/cnb-issues'
 import type { GitLabProjectRef } from '../gitlab/gitlab-types'
 import type { TaskProvider } from './task-providers'
 import type { TaskSourceContext } from './task-source-context'
@@ -74,7 +75,7 @@ export type TaskItemDetailRef = {
    * their own machinery instead of rebuilding identity. Only hosts whose sections need
    * it attach one; the neutral model never reads it.
    */
-  row?: { github?: GitHubWorkItem; gitlab?: GitLabWorkItem } | null
+  row?: { github?: GitHubWorkItem; gitlab?: GitLabWorkItem; cnb?: CnbIssueSummary } | null
 }
 
 /** A partial write. An omitted field keeps its stored value. */
