@@ -43,9 +43,7 @@ function titleCell(row: TaskRow): React.ReactNode {
                 {badge.text}
               </span>
             ) : (
-              <span key={`${badge.kind}-${index}`}>
-                {badge.kind === 'draft' ? '' : badge.text}
-              </span>
+              <span key={`${badge.kind}-${index}`}>{badge.kind === 'draft' ? '' : badge.text}</span>
             )
           )}
         </span>
@@ -62,15 +60,21 @@ function updatedCell(row: TaskRow): React.ReactNode {
   )
 }
 
-/** The start/open action both non-GitHub sources show; only the row's target differs. */
+/**
+ * The row's action, the same pill every source shows: Start — or Open/Resume when a
+ * workspace is already attached — beside the open-on-host shortcut.
+ */
 function StartActionCell({
   row,
   onUse,
+  attached,
   disabled,
   disabledHint
 }: {
   row: TaskRow
   onUse: () => void
+  /** A workspace is already linked to this row, so the pill reads Open/Resume. */
+  attached?: string | null
   disabled?: boolean
   disabledHint?: string
 }): React.JSX.Element {
@@ -81,19 +85,27 @@ function StartActionCell({
         <TooltipTrigger asChild>
           <Button
             type="button"
-            variant="ghost"
-            size="icon-xs"
+            variant={attached ? 'default' : 'outline'}
+            size="xs"
             data-contextual-tour-target="tasks-start-workspace"
             disabled={disabled}
             onClick={(event) => {
               event.stopPropagation()
               onUse()
             }}
+            className={cn(
+              'min-w-[72px] gap-1 font-semibold',
+              attached ? 'shadow-xs' : 'bg-background/80'
+            )}
             aria-label={
               row.kind === 'change'
-                ? t('auto.components.TaskPage.startWorkspaceFromMr', 'Start workspace from MR {{number}}', {
-                    number: row.number
-                  })
+                ? t(
+                    'auto.components.TaskPage.startWorkspaceFromMr',
+                    'Start workspace from MR {{number}}',
+                    {
+                      number: row.number
+                    }
+                  )
                 : t(
                     'auto.components.TaskPage.startWorkspaceFromIssue',
                     'Start workspace from issue {{number}}',
@@ -101,13 +113,23 @@ function StartActionCell({
                   )
             }
           >
-            <ArrowRight className="size-3.5" />
+            {attached
+              ? row.kind === 'change'
+                ? t('auto.components.TaskPage.7753652524', 'Resume')
+                : t('auto.components.TaskPage.606a85c774', 'Open')
+              : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
+            <ArrowRight className="size-3" />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
           {disabled && disabledHint
             ? disabledHint
-            : t('auto.components.TaskPage.9497f2787c', 'Start workspace')}
+            : attached
+              ? t(
+                  'auto.components.TaskPage.attachedWorkspaceTitle',
+                  'Open the workspace attached to this row'
+                )
+              : t('auto.components.TaskPage.9497f2787c', 'Start workspace')}
         </TooltipContent>
       </Tooltip>
       <button
@@ -129,14 +151,18 @@ function StartActionCell({
   )
 }
 
-function stateCell(row: TaskRow): React.ReactNode {
+/** The kind + state cell both non-GitHub sources show, in the shared column set. */
+function StateCell({ row }: { row: TaskRow }): React.JSX.Element {
   const t = useTranslate()
   return (
     <span className="text-xs text-muted-foreground">
       {row.kind === 'change'
         ? t('auto.components.TaskPage.e224d76876', 'MR')
         : t('auto.components.TaskPage.b1eaa18ace', 'Issue')}{' '}
-      · {row.state === 'closed' ? t('auto.components.TaskPage.d09bf34db7', 'Closed') : t('auto.components.TaskPage.606a85c774', 'Open')}
+      ·{' '}
+      {row.state === 'closed'
+        ? t('auto.components.TaskPage.d09bf34db7', 'Closed')
+        : t('auto.components.TaskPage.606a85c774', 'Open')}
     </span>
   )
 }
@@ -145,15 +171,23 @@ function stateCell(row: TaskRow): React.ReactNode {
 export function useGitLabTaskCells(args: {
   onUse: (item: GitLabWorkItem) => void
   byId: ReadonlyMap<string, GitLabWorkItem>
+  /** The workspace label already linked to an item, so its pill reads Open/Resume. */
+  attachedLabel?: (item: GitLabWorkItem) => string | null
 }): TaskColumnCells {
   return {
     id: (row) => <SimpleIdCell row={row} />,
     title: (row) => titleCell(row),
-    state: (row) => stateCell(row),
+    state: (row) => <StateCell row={row} />,
     updated: (row) => updatedCell(row),
     actions: (row) => {
       const item = args.byId.get(row.id)
-      return item ? <StartActionCell row={row} onUse={() => args.onUse(item)} /> : null
+      return item ? (
+        <StartActionCell
+          row={row}
+          onUse={() => args.onUse(item)}
+          attached={args.attachedLabel?.(item) ?? null}
+        />
+      ) : null
     }
   }
 }
@@ -163,11 +197,12 @@ export function useCnbTaskCells<T extends CnbIssueSummary>(args: {
   onUse: (item: T) => void
   byId: ReadonlyMap<string, T>
   disabledHint: string
+  attachedLabel?: (item: T) => string | null
 }): TaskColumnCells {
   return {
     id: (row) => <SimpleIdCell row={row} />,
     title: (row) => titleCell(row),
-    state: (row) => stateCell(row),
+    state: (row) => <StateCell row={row} />,
     updated: (row) => updatedCell(row),
     actions: (row) => {
       const item = args.byId.get(row.id)
@@ -179,6 +214,7 @@ export function useCnbTaskCells<T extends CnbIssueSummary>(args: {
         <StartActionCell
           row={row}
           onUse={() => args.onUse(item)}
+          attached={args.attachedLabel?.(item) ?? null}
           disabled={unlinked}
           disabledHint={args.disabledHint}
         />

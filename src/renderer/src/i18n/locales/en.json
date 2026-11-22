@@ -3940,7 +3940,8 @@
         "newIssueNoTarget": "Select a project whose remote is GitHub, GitLab or CNB.",
         "newIssueButton": "New issue",
         "refreshingAllSources": "Refreshing all sources…",
-        "refreshAllSources": "Refresh all sources"
+        "refreshAllSources": "Refresh all sources",
+        "attachedWorkspaceTitle": "Open the workspace attached to this row"
       },
       "Terminal": {
         "73768427cf": "Close",

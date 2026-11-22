@@ -13,6 +13,7 @@ import {
   cnbIssueToTaskRow
 } from '../../../lib/work-items/task-row-gitlab-cnb'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
+import { findWorkItemWorkspaceAttachment } from '../../../lib/work-items/work-item-workspace-attachment'
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { useAppStore } from '@/store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -57,9 +58,12 @@ export function TaskPageAggregatedList({
 
   // Why allLoadedItems and not filteredWorkItems: the merged table sorts across every page the
   // GitHub pipeline has loaded, so a row from any of them must find its item to render its cells.
+  // Every provider gets the same lookup, so the rows' pills agree on what "attached" means.
   const attachedLabelByItemId = useMemo(() => {
     const map = new Map<string, string | null>()
     for (const item of allLoadedItems) {
+      // Why GitHub's own finder: origin and upstream can share an issue number, and its
+      // slug match keeps a fork's row from claiming the wrong workspace.
       const attached = findGithubWorkItemWorkspaceAttachment(
         allWorktrees,
         item.repoId,
@@ -69,8 +73,29 @@ export function TaskPageAggregatedList({
       )
       map.set(item.id, attached ? getWorktreeAttachmentLabel(attached) : null)
     }
+    for (const item of gitlabItems) {
+      const attached = findWorkItemWorkspaceAttachment(
+        allWorktrees,
+        'gitlab',
+        item.repoId,
+        item.number
+      )
+      map.set(
+        gitLabWorkItemToTaskRow(item).id,
+        attached ? getWorktreeAttachmentLabel(attached) : null
+      )
+    }
+    for (const item of cnbItems) {
+      const attached = findWorkItemWorkspaceAttachment(
+        allWorktrees,
+        'cnb',
+        item.repoId,
+        item.number
+      )
+      map.set(cnbIssueToTaskRow(item).id, attached ? getWorktreeAttachmentLabel(attached) : null)
+    }
     return map
-  }, [allLoadedItems, allWorktrees])
+  }, [allLoadedItems, gitlabItems, cnbItems, allWorktrees])
 
   const githubCells = useGitHubTaskCells(allLoadedItems, {
     onOpen: (item) => {
@@ -88,7 +113,11 @@ export function TaskPageAggregatedList({
     () => new Map(gitlabItems.map((item) => [gitLabWorkItemToTaskRow(item).id, item])),
     [gitlabItems]
   )
-  const gitlabCells = useGitLabTaskCells({ onUse: handleUseGitLabItem, byId: gitlabByRowId })
+  const gitlabCells = useGitLabTaskCells({
+    onUse: handleUseGitLabItem,
+    byId: gitlabByRowId,
+    attachedLabel: (item) => attachedLabelByItemId.get(gitLabWorkItemToTaskRow(item).id) ?? null
+  })
 
   const cnbByRowId = useMemo(
     () => new Map(cnbItems.map((item) => [cnbIssueToTaskRow(item).id, item])),
@@ -100,7 +129,8 @@ export function TaskPageAggregatedList({
     disabledHint: t(
       'auto.components.TaskPage.cnbStartWorkspaceUnlinked',
       'Add this repository to Orca to start a workspace'
-    )
+    ),
+    attachedLabel: (item) => attachedLabelByItemId.get(cnbIssueToTaskRow(item).id) ?? null
   })
 
   const cells: TaskProviderCells = useMemo(() => {

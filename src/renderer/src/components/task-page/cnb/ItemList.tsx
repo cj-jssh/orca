@@ -7,6 +7,8 @@ import { TaskTable } from '../table/TaskTable'
 import { useCnbTaskCells } from '../table/simple-provider-task-cells'
 import { cnbIssueToTaskRow } from '../../../lib/work-items/task-row-gitlab-cnb'
 import { buildCnbTaskItemDetailRef } from '../task-page-source-context'
+import { findWorkItemWorkspaceAttachment } from '../../../lib/work-items/work-item-workspace-attachment'
+import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 export function TaskPageCnbItemList({
   model
 }: {
@@ -20,6 +22,7 @@ export function TaskPageCnbItemList({
     cnbEmptyState,
     handleUseCnbIssue,
     repos,
+    allWorktrees,
     openTaskItemDetailPage
   } = model
 
@@ -35,7 +38,16 @@ export function TaskPageCnbItemList({
     disabledHint: t(
       'auto.components.TaskPage.cnbStartWorkspaceUnlinked',
       'Add this repository to Orca to start a workspace'
-    )
+    ),
+    attachedLabel: (item) => {
+      const attached = findWorkItemWorkspaceAttachment(
+        allWorktrees,
+        'cnb',
+        item.repoId,
+        item.number
+      )
+      return attached ? getWorktreeAttachmentLabel(attached) : null
+    }
   })
 
   return (

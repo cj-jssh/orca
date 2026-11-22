@@ -1,11 +1,12 @@
-import { ChevronLeft, LoaderCircle, RefreshCw, X } from 'lucide-react'
+import { ChevronLeft, ExternalLink, LoaderCircle, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type { TaskItemDetail } from '../../../../shared/work-items/task-item-detail'
 
 /**
- * The default header strip of the neutral detail page: back, identity, and refresh.
+ * The default header strip of the shared detail page, laid out like GitHub's: a back row
+ * with the host shortcut, then the state badge, number, author and title.
  *
  * A provider whose header already carries more (GitHub's link copy and refresh-task)
  * replaces this strip with its own through its slots.
@@ -44,12 +45,27 @@ export function TaskItemDetailHeader({
         </Button>
         <span className="min-w-0 flex-1" />
         <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t('auto.components.TaskItemDetail.openInHost', 'Open in browser')}
+          disabled={!detail?.url}
+          onClick={(event) => {
+            if (detail?.url) {
+              openAppHttpLink(detail.url, { event })
+            }
+          }}
+          className="size-7 text-muted-foreground hover:text-foreground"
+        >
+          <ExternalLink className="size-3.5" />
+        </Button>
+        <Button
           variant="ghost"
           size="icon-sm"
           aria-label={t('auto.components.TaskItemDetail.refresh', 'Refresh')}
           disabled={loading}
           onClick={onRefresh}
-          className="size-7"
+          className="size-7 text-muted-foreground hover:text-foreground"
         >
           {loading ? (
             <LoaderCircle className="size-3.5 animate-spin" />
@@ -60,7 +76,7 @@ export function TaskItemDetailHeader({
         <Button
           variant="ghost"
           size="icon-sm"
-          className="size-7"
+          className="size-7 text-muted-foreground hover:text-foreground"
           aria-label={t('auto.components.TaskItemDetail.close', 'Close')}
           onClick={onClose}
         >
@@ -68,31 +84,29 @@ export function TaskItemDetailHeader({
         </Button>
       </div>
 
-      <div className="mt-2 flex items-start gap-3">
+      <div className="mt-3 flex items-start gap-3">
         {icon}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span
+              className={
+                detail?.state === 'open'
+                  ? 'inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white'
+                  : 'inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white'
+              }
+            >
+              {detail ? (detail.state === 'open' ? 'Open' : 'Closed') : ''}
+            </span>
             <span className="font-mono">
               {prefix}
               {number ?? ''}
             </span>
-            {detail ? (
-              <span
-                className={cn(
-                  'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide',
-                  detail.state === 'open'
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                )}
-              >
-                {detail.state}
-              </span>
-            ) : null}
             {detail?.author ? (
               <span>
                 {t('auto.components.TaskItemDetail.by', 'by')} {detail.author}
               </span>
             ) : null}
+            {detail?.updatedAt ? <span>{detail.updatedAt}</span> : null}
           </div>
           <h2 className="mt-1.5 text-lg font-semibold leading-tight text-foreground">
             {detail?.title ?? ''}

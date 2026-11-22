@@ -18,6 +18,7 @@ import type { TaskItemDetailSlots, TaskItemDetailTab } from './task-item-detail-
 import { TaskItemDetailHeader } from './TaskItemDetailHeader'
 import { TaskItemDetailBody, type TaskItemDetailDrafts } from './TaskItemDetailBody'
 import { TaskItemDetailFooter } from './TaskItemDetailFooter'
+import { TaskItemDetailEditStrip } from './TaskItemDetailEditStrip'
 
 const EMPTY_DRAFTS: TaskItemDetailDrafts = { title: '', body: '', labels: '', assignees: '' }
 
@@ -325,6 +326,18 @@ export function TaskItemDetailPage({
       onClose={onClose}
     />
   )
+  const editStrip = slots?.aboveTabs ?? (
+    <TaskItemDetailEditStrip
+      detail={detail}
+      capabilities={capabilities}
+      stateBusy={stateBusy}
+      canEdit={canEdit}
+      canCreateWorkspace={onCreateWorkspace !== undefined}
+      onToggleState={handleToggleState}
+      onStartEdit={handleStartEdit}
+      onCreateWorkspace={() => onCreateWorkspace?.()}
+    />
+  )
 
   return (
     <div
@@ -332,7 +345,7 @@ export function TaskItemDetailPage({
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/50 bg-background shadow-sm"
     >
       {header}
-      {slots?.aboveTabs}
+      {editStrip}
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
@@ -360,22 +373,16 @@ export function TaskItemDetailPage({
           ))}
         </div>
       </Tabs>
-      {slots && slots.ownsCommentComposer && slots.ownsStateActions ? null : (
-        <TaskItemDetailFooter
-          detail={detail}
-          capabilities={capabilities}
-          commentDraft={commentDraft}
-          commentSubmitting={commentSubmitting}
-          canSubmitComment={canSubmitComment}
-          stateBusy={stateBusy}
-          showComposer={!slots?.ownsCommentComposer}
-          showStateActions={!slots?.ownsStateActions}
-          onCommentChange={setCommentDraft}
-          onSubmitComment={handleSubmitComment}
-          onToggleState={handleToggleState}
-          {...(onCreateWorkspace && !slots ? { onCreateWorkspace } : {})}
-        />
-      )}
+      <TaskItemDetailFooter
+        detail={detail}
+        capabilities={capabilities}
+        commentDraft={commentDraft}
+        commentSubmitting={commentSubmitting}
+        canSubmitComment={canSubmitComment}
+        showComposer={!slots?.ownsCommentComposer}
+        onCommentChange={setCommentDraft}
+        onSubmitComment={handleSubmitComment}
+      />
     </div>
   )
 }

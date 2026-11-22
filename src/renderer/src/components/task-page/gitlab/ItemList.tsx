@@ -4,6 +4,8 @@ import { TaskTable } from '../table/TaskTable'
 import { useGitLabTaskCells } from '../table/simple-provider-task-cells'
 import { gitLabWorkItemToTaskRow } from '../../../lib/work-items/task-row-gitlab-cnb'
 import { buildGitLabTaskItemDetailRef } from '../task-page-source-context'
+import { findWorkItemWorkspaceAttachment } from '../../../lib/work-items/work-item-workspace-attachment'
+import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 
 export function TaskPageGitLabItemList({
   model
@@ -15,6 +17,7 @@ export function TaskPageGitLabItemList({
     gitlabError,
     gitlabEmptyState,
     displayedGitLabItems,
+    allWorktrees,
     openTaskItemDetailPage,
     repos,
     handleUseGitLabItem,
@@ -30,7 +33,19 @@ export function TaskPageGitLabItemList({
     () => new Map(displayedGitLabItems.map((item) => [gitLabWorkItemToTaskRow(item).id, item])),
     [displayedGitLabItems]
   )
-  const cells = useGitLabTaskCells({ onUse: handleUseGitLabItem, byId: itemByRowId })
+  const cells = useGitLabTaskCells({
+    onUse: handleUseGitLabItem,
+    byId: itemByRowId,
+    attachedLabel: (item) => {
+      const attached = findWorkItemWorkspaceAttachment(
+        allWorktrees,
+        'gitlab',
+        item.repoId,
+        item.number
+      )
+      return attached ? getWorktreeAttachmentLabel(attached) : null
+    }
+  })
 
   return (
     <TaskTable
