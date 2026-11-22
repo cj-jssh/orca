@@ -1,7 +1,7 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { AlertCircle } from 'lucide-react'
-import { TaskPageProviderFilters, TaskPageProviderToolbar } from './ProviderFilters'
+import { TaskPageProviderFilters, TaskPagePanelActions } from './ProviderFilters'
 import { TaskSourceFilter } from './aggregate/TaskSourceFilter'
 import { TaskProjectPicker } from './TaskProjectPicker'
 import type { TaskPageAggregationModel } from './use-task-page-aggregation'
@@ -9,10 +9,10 @@ import type { TaskPageAggregationModel } from './use-task-page-aggregation'
 /**
  * The panel's chrome above the list.
  *
- * One row answers "what am I looking at": which sources contribute rows, then the state, kind and
- * involvement every source is asked for. The per-source search and actions sit under it, because
- * they narrow one host's syntax rather than the panel's view. There is no header box and no close
- * button: the panel is a top-level view, left the same way as any other.
+ * One row answers "what am I looking at" and what to do about it: which sources contribute
+ * rows, the state, kind and involvement every source is asked for, and — pinned right — the
+ * creator and the refresh. There is no header box and no close button: the panel is a
+ * top-level view, left the same way as any other.
  */
 export function TaskPageListChrome({
   model
@@ -41,6 +41,11 @@ export function TaskPageListChrome({
         />
         <TaskProjectPicker model={model} />
         <TaskPageProviderFilters model={model} />
+        {/* Why a spacer: the actions read as row furniture, pinned right while the
+            filters read left-to-right. flex-wrap drops them to a second line on narrow
+            panels instead of squeezing the chips. */}
+        <div className="min-w-0 flex-1" />
+        <TaskPagePanelActions model={model} />
       </div>
 
       {taskSourceAvailabilityNotice ? (
@@ -53,8 +58,6 @@ export function TaskPageListChrome({
           <span className="min-w-0 truncate">{taskSourceAvailabilityNotice.label}</span>
         </div>
       ) : null}
-
-      <TaskPageProviderToolbar model={model} />
     </div>
   )
 }

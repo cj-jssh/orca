@@ -100,6 +100,9 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
   useEffect(() => {
     // Why: a source hidden under Integrations is not loaded at all, so it costs nothing.
     if (!visibleTaskProviders.includes('gitlab')) {
+      // Why converge: the render-time pending marker below compares query keys; a hidden
+      // source never fetches, so without this it would report loading forever.
+      setGitlabLoading(false)
       return
     }
     // Exclude folder workspaces without project remotes; read each repo on the host holding its GitLab sign-in.
@@ -265,7 +268,7 @@ export function useTaskPageGitLabLoading<Model extends GitLabLoadingInput>(model
     setGitlabListQueryKey
   ])
 
-  if (gitlabListQueryKey !== currentListQueryKey) {
+  if (visibleTaskProviders.includes('gitlab') && gitlabListQueryKey !== currentListQueryKey) {
     model.gitlabItems = []
     model.displayedGitLabItems = []
     model.gitlabError = null

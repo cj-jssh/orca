@@ -13,7 +13,7 @@ import {
   type TaskState,
   type TaskViewKind
 } from '../../../../shared/work-items/task-view-state'
-import { TaskPageGitHubToolbarExtras } from './github/listing/ToolbarExtras'
+import { TaskPageGitHubSourceChips } from './github/listing/source-chips'
 import { getTaskPageRepoProvider } from './task-page-source-context'
 
 function ViewChip({
@@ -148,17 +148,17 @@ export function TaskPageProviderFilters({
 }
 
 /**
- * The panel's actions, after the view chips have done all the filtering.
+ * The panel's actions, at the far right of the chrome row.
  *
- * Per-source search and filter rows are gone: the chips above are the whole filter. What
- * remains is one creator (the repo picker routes the issue to its host), one refresh for
- * every linked source, and GitHub's own surface shortcuts.
+ * Per-source search and filter rows are gone: the chips are the whole filter. What remains
+ * is one creator (the repo picker routes the issue to its host) and one refresh for every
+ * linked source, beside GitHub's divergence chips when a repo has two row sources.
  */
-export function TaskPageProviderToolbar({
+export function TaskPagePanelActions({
   model
 }: {
   model: TaskPageAggregationModel
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const t = useTranslate()
   const {
     linkedTaskProviders,
@@ -180,13 +180,8 @@ export function TaskPageProviderToolbar({
     setCnbRefreshNonce((nonce) => nonce + 1)
   }
   return (
-    <div
-      className="flex min-w-0 flex-wrap items-center gap-2"
-      data-contextual-tour-target="tasks-actions"
-    >
-      {linkedTaskProviders.includes('github') ? (
-        <TaskPageGitHubToolbarExtras model={model} />
-      ) : null}
+    <div className="flex shrink-0 items-center gap-2" data-contextual-tour-target="tasks-actions">
+      {linkedTaskProviders.includes('github') ? <TaskPageGitHubSourceChips model={model} /> : null}
       <Button
         variant="outline"
         size="sm"
