@@ -17,34 +17,15 @@ import { useGitLabTaskItemDetailSlots } from './gitlab-task-item-detail-slots'
 import type { TaskItemDetailSlots, TaskItemDetailTab } from './task-item-detail-slots'
 import { TaskItemDetailHeader } from './TaskItemDetailHeader'
 import { TaskItemDetailBody, type TaskItemDetailDrafts } from './TaskItemDetailBody'
-import { TaskItemDetailFooter } from './TaskItemDetailFooter'
-import { TaskItemDetailEditStrip } from './TaskItemDetailEditStrip'
+import { TaskItemDetailEditSection } from './TaskItemDetailEditSection'
 
-const EMPTY_DRAFTS: TaskItemDetailDrafts = { title: '', body: '', labels: '', assignees: '' }
+const EMPTY_DRAFTS: TaskItemDetailDrafts = { title: '', body: '' }
 
 function draftsFromDetail(detail: TaskItemDetail): TaskItemDetailDrafts {
   return {
     title: detail.title,
-    body: detail.body,
-    labels: detail.labels.join(', '),
-    assignees: detail.assignees.join(', ')
+    body: detail.body
   }
-}
-
-/** A comma-separated draft is how these hosts take a list, so parsing is shared. */
-function parseList(value: string): string[] {
-  const seen = new Set<string>()
-  const parsed: string[] = []
-  for (const entry of value.split(',')) {
-    const trimmed = entry.trim()
-    const key = trimmed.toLowerCase()
-    if (!trimmed || seen.has(key)) {
-      continue
-    }
-    seen.add(key)
-    parsed.push(trimmed)
-  }
-  return parsed
 }
 
 /**
@@ -194,18 +175,6 @@ export function TaskItemDetailPage({
     if (capabilities.body && drafts.body !== detail.body) {
       patch.body = drafts.body
     }
-    if (capabilities.labels) {
-      const labels = parseList(drafts.labels)
-      if (labels.join('\u0000') !== detail.labels.join('\u0000')) {
-        patch.labels = labels
-      }
-    }
-    if (capabilities.assignees) {
-      const assignees = parseList(drafts.assignees)
-      if (assignees.join('\u0000') !== detail.assignees.join('\u0000')) {
-        patch.assignees = assignees
-      }
-    }
     if (Object.keys(patch).length === 0) {
       handleCancelEdit()
       return
@@ -254,6 +223,31 @@ export function TaskItemDetailPage({
     }
   }, [adapter, capabilities, detail, refresh, target])
 
+  const [fieldBusy, setFieldBusy] = useState<'labels' | 'assignees' | null>(null)
+  const saveField = useCallback(
+    async (field: 'labels' | 'assignees', values: string[]): Promise<void> => {
+      if (!target || !adapter || !detail) {
+        return
+      }
+      setFieldBusy(field)
+      try {
+        const result = await adapter.save(target, { [field]: values }, detail)
+        if (!result.ok) {
+          toast.error(result.error)
+          return
+        }
+        refresh()
+      } catch (saveError) {
+        toast.error(saveError instanceof Error ? saveError.message : String(saveError))
+      } finally {
+        if (mountedRef.current) {
+          setFieldBusy(null)
+        }
+      }
+    },
+    [adapter, detail, refresh, target]
+  )
+
   const canSubmitComment = hasBoundedCommentBodyText(commentDraft)
   const handleSubmitComment = useCallback(async () => {
     if (!target || !adapter || !capabilities?.comment || !canSubmitComment || commentSubmitting) {
@@ -283,9 +277,7 @@ export function TaskItemDetailPage({
 
   const Icon = target.kind === 'change' ? GitMerge : CircleDot
   const prefix = target.kind === 'change' && target.provider === 'gitlab' ? '!' : '#'
-  const canEdit =
-    capabilities !== null &&
-    (capabilities.title || capabilities.body || capabilities.labels || capabilities.assignees)
+  const canEdit = capabilities !== null && (capabilities.title || capabilities.body)
 
   const conversationTab: TaskItemDetailTab = {
     id: 'conversation',
@@ -306,6 +298,10 @@ export function TaskItemDetailPage({
         onStartEdit={handleStartEdit}
         onCancelEdit={handleCancelEdit}
         onSave={handleSave}
+        commentDraft={commentDraft}
+        commentSubmitting={commentSubmitting}
+        onCommentChange={setCommentDraft}
+        onSubmitComment={handleSubmitComment}
       />
     )
   }
@@ -326,15 +322,16 @@ export function TaskItemDetailPage({
       onClose={onClose}
     />
   )
-  const editStrip = slots?.aboveTabs ?? (
-    <TaskItemDetailEditStrip
+  const editSection = slots?.aboveTabs ?? (
+    <TaskItemDetailEditSection
       detail={detail}
       capabilities={capabilities}
       stateBusy={stateBusy}
-      canEdit={canEdit}
+      fieldBusy={fieldBusy}
       canCreateWorkspace={onCreateWorkspace !== undefined}
       onToggleState={handleToggleState}
-      onStartEdit={handleStartEdit}
+      onSaveLabels={(labels) => saveField('labels', labels)}
+      onSaveAssignees={(assignees) => saveField('assignees', assignees)}
       onCreateWorkspace={() => onCreateWorkspace?.()}
     />
   )
@@ -345,7 +342,7 @@ export function TaskItemDetailPage({
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/50 bg-background shadow-sm"
     >
       {header}
-      {editStrip}
+      {editSection}
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
@@ -373,16 +370,6 @@ export function TaskItemDetailPage({
           ))}
         </div>
       </Tabs>
-      <TaskItemDetailFooter
-        detail={detail}
-        capabilities={capabilities}
-        commentDraft={commentDraft}
-        commentSubmitting={commentSubmitting}
-        canSubmitComment={canSubmitComment}
-        showComposer={!slots?.ownsCommentComposer}
-        onCommentChange={setCommentDraft}
-        onSubmitComment={handleSubmitComment}
-      />
     </div>
   )
 }

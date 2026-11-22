@@ -158,7 +158,9 @@
         "filesFound_other": "{{count}} files found"
       },
       "TaskItemDetail": {
+        "closeIssue": "Close",
         "description": "Description",
+        "reopenIssue": "Reopen",
         "subtitle": "Work item detail",
         "untitled": "Work item"
       },

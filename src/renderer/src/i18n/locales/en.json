@@ -19832,7 +19832,14 @@
         "createWorkspace": "Create workspace",
         "closeIssue": "Close",
         "reopenIssue": "Reopen",
-        "backToTasks": "Tasks"
+        "backToTasks": "Tasks",
+        "addValue": "Add value…",
+        "add": "Add",
+        "apply": "Apply",
+        "openState": "Open",
+        "closedState": "Closed",
+        "noValues": "None yet",
+        "noAssignees": "Nobody assigned"
       }
     },
     "i18n": {
