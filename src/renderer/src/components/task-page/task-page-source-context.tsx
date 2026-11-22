@@ -8,6 +8,7 @@ import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-i
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import type { CnbIssueSummary } from '../../../../shared/cnb/cnb-issues'
 import type { TaskItemDetailRef } from '../../../../shared/work-items/task-item-detail'
+import type { TaskProvider } from '../../../../shared/work-items/task-providers'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import type { TaskPageRepoCacheRowInput } from './task-page-cache-selectors'
@@ -127,6 +128,31 @@ export function buildGitHubTaskItemDetailRef(
 }
 
 /** The GitHub fan-out's repo arguments; a repo on a host known unreachable is marked, not dialled. */
+/**
+ * Which task source a repository's remote answers, from its canonical remote host.
+ *
+ * The panel files issues by repo choice, and the repo's remote is what binds it to a
+ * source — so this is the only classification the unified creator needs.
+ */
+export function getTaskPageRepoProvider(
+  repo: Pick<Repo, 'gitRemoteIdentity'>
+): TaskProvider | null {
+  const host = repo.gitRemoteIdentity?.canonicalKey.split('/')[0]?.toLowerCase() ?? ''
+  if (!host) {
+    return null
+  }
+  if (host === 'cnb.cool') {
+    return 'cnb'
+  }
+  if (host === 'github.com' || host.endsWith('.github.com')) {
+    return 'github'
+  }
+  if (host === 'gitlab.com' || host.includes('gitlab')) {
+    return 'gitlab'
+  }
+  return null
+}
+
 export function getTaskPageGitHubRepoArgs(
   repos: readonly Repo[],
   unreachableHostIds: ReadonlySet<TaskSourceContext['hostId']>

@@ -1,6 +1,9 @@
 import React from 'react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { Button } from '@/components/ui/button'
+import { LoaderCircle, Plus, RefreshCw } from 'lucide-react'
 import type { TaskPageAggregationModel } from './use-task-page-aggregation'
 import { getTaskProviderDescriptor } from '../../../../shared/work-items/task-provider-descriptor'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
@@ -10,10 +13,8 @@ import {
   type TaskState,
   type TaskViewKind
 } from '../../../../shared/work-items/task-view-state'
-import { TaskPageGitHubFilters } from './github/listing/Filters'
 import { TaskPageGitHubToolbarExtras } from './github/listing/ToolbarExtras'
-import { TaskPageGitLabFilters } from './gitlab/Filters'
-import { TaskPageCnbFilters } from './cnb/Filters'
+import { getTaskPageRepoProvider } from './task-page-source-context'
 
 function ViewChip({
   label,
@@ -147,27 +148,83 @@ export function TaskPageProviderFilters({
 }
 
 /**
- * Provider-owned search and actions, on the row under the view chips.
+ * The panel's actions, after the view chips have done all the filtering.
  *
- * These are per-source because each host speaks its own query syntax; the view chips above are
- * the shared part. A source hidden under Integrations renders nothing at all.
+ * Per-source search and filter rows are gone: the chips above are the whole filter. What
+ * remains is one creator (the repo picker routes the issue to its host), one refresh for
+ * every linked source, and GitHub's own surface shortcuts.
  */
 export function TaskPageProviderToolbar({
   model
 }: {
   model: TaskPageAggregationModel
 }): React.JSX.Element | null {
-  const { linkedTaskProviders } = model
+  const t = useTranslate()
+  const {
+    linkedTaskProviders,
+    newIssuePanelOpen,
+    setNewIssuePanelOpen,
+    eligibleRepos,
+    setTaskRefreshNonce,
+    setGitlabRefreshNonce,
+    setCnbRefreshNonce,
+    githubTasksBusy,
+    gitlabLoading,
+    cnbLoading
+  } = model
+  const canFile = eligibleRepos.some((repo) => getTaskPageRepoProvider(repo) !== null)
+  const refreshing = githubTasksBusy || gitlabLoading || cnbLoading
+  const refreshAll = (): void => {
+    setTaskRefreshNonce((nonce) => nonce + 1)
+    setGitlabRefreshNonce((nonce) => nonce + 1)
+    setCnbRefreshNonce((nonce) => nonce + 1)
+  }
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div
+      className="flex min-w-0 flex-wrap items-center gap-2"
+      data-contextual-tour-target="tasks-actions"
+    >
       {linkedTaskProviders.includes('github') ? (
-        <>
-          <TaskPageGitHubFilters model={model} />
-          <TaskPageGitHubToolbarExtras model={model} />
-        </>
+        <TaskPageGitHubToolbarExtras model={model} />
       ) : null}
-      {linkedTaskProviders.includes('gitlab') ? <TaskPageGitLabFilters model={model} /> : null}
-      {linkedTaskProviders.includes('cnb') ? <TaskPageCnbFilters model={model} /> : null}
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!canFile}
+        onClick={() => setNewIssuePanelOpen(!newIssuePanelOpen)}
+        className="h-8 border-border/60 bg-background hover:bg-muted/60"
+      >
+        <Plus className="size-3.5" />
+        {t('auto.components.TaskPage.newIssueButton', 'New issue')}
+      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={refreshAll}
+            disabled={refreshing}
+            aria-busy={refreshing}
+            aria-label={
+              refreshing
+                ? t('auto.components.TaskPage.refreshingAllSources', 'Refreshing all sources…')
+                : t('auto.components.TaskPage.refreshAllSources', 'Refresh all sources')
+            }
+            className="size-8 cursor-pointer border-border/60 bg-background text-foreground shadow-xs hover:bg-muted/60 disabled:pointer-events-auto disabled:cursor-wait"
+          >
+            {refreshing ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <RefreshCw className="size-4" />
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {refreshing
+            ? t('auto.components.TaskPage.refreshingAllSources', 'Refreshing all sources…')
+            : t('auto.components.TaskPage.refreshAllSources', 'Refresh all sources')}
+        </TooltipContent>
+      </Tooltip>
     </div>
   )
 }

@@ -139,6 +139,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const [cnbError, setCnbError] = useState<string | null>(null)
   const [cnbRefreshNonce, setCnbRefreshNonce] = useState(0)
   const [cnbNewIssueOpen, setCnbNewIssueOpen] = useState(false)
+  // The unified creator: one dialog files into whichever source the chosen repo's remote answers.
+  const [newIssuePanelOpen, setNewIssuePanelOpen] = useState(false)
   const [cnbNewIssueSubmitting, setCnbNewIssueSubmitting] = useState(false)
   const [cnbNewIssue, setCnbNewIssue] = useState<TaskPageCnbNewIssueDraft>({
     repoId: null,
@@ -231,6 +233,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     cnbRefreshNonce: typeof cnbRefreshNonce
     setCnbRefreshNonce: typeof setCnbRefreshNonce
     cnbNewIssueOpen: typeof cnbNewIssueOpen
+    newIssuePanelOpen: typeof newIssuePanelOpen
+    setNewIssuePanelOpen: typeof setNewIssuePanelOpen
     setCnbNewIssueOpen: typeof setCnbNewIssueOpen
     cnbNewIssueSubmitting: typeof cnbNewIssueSubmitting
     setCnbNewIssueSubmitting: typeof setCnbNewIssueSubmitting
@@ -286,6 +290,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.cnbRefreshNonce = cnbRefreshNonce
   nextModel.setCnbRefreshNonce = setCnbRefreshNonce
   nextModel.cnbNewIssueOpen = cnbNewIssueOpen
+  nextModel.newIssuePanelOpen = newIssuePanelOpen
+  nextModel.setNewIssuePanelOpen = setNewIssuePanelOpen
   nextModel.setCnbNewIssueOpen = setCnbNewIssueOpen
   nextModel.cnbNewIssueSubmitting = cnbNewIssueSubmitting
   nextModel.setCnbNewIssueSubmitting = setCnbNewIssueSubmitting

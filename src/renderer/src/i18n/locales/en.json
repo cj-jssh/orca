@@ -3935,7 +3935,13 @@
         "noMatchingTasksDescription": "No work from the linked sources matches this view.",
         "pageSizeLabel": "Per page",
         "sourceFilterAll": "All sources",
-        "sourceFilterLabel": "Filter by source"
+        "sourceFilterLabel": "Filter by source",
+        "newIssueTitle": "New issue",
+        "newIssueTarget": "Filing in {{target}} via {{source}}",
+        "newIssueNoTarget": "Select a project whose remote is GitHub, GitLab or CNB.",
+        "newIssueButton": "New issue",
+        "refreshingAllSources": "Refreshing all sources…",
+        "refreshAllSources": "Refresh all sources"
       },
       "Terminal": {
         "73768427cf": "Close",
