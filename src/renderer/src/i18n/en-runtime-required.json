@@ -167,6 +167,7 @@
         "refresh": "Refresh",
         "reopenIssue": "Reopen",
         "subtitle": "Work item detail",
+        "titleRequired": "Enter a title.",
         "untitled": "Work item"
       },
       "TaskPage": {

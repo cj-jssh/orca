@@ -14,7 +14,7 @@ import type {
 import { useTranslate } from '@/i18n/use-translate'
 
 /** The row-shaped identity the shared header needs, synthesized from whatever the ref carried. */
-function toHeaderWorkItem(
+export function toHeaderWorkItem(
   target: TaskItemDetailRef,
   detail: TaskItemDetail | null
 ): GitHubWorkItem | null {

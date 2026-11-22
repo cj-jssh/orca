@@ -8,15 +8,6 @@ import {
 } from '../../../../../shared/source-control/review-comments/pr-comment-audience'
 import { usePRBotAuthorOverrides } from '@/lib/source-control/review/pr-bot-author-overrides'
 import { groupPRComments } from '../../../../../shared/source-control/review-comments/pr-comment-groups'
-import {
-  getCommentReplyTargetCandidates,
-  resolveCommentReplyTarget
-} from '@/components/github/comment-reply-target-state'
-import {
-  attachPRReviewReplyParent,
-  canPostPRReviewThreadReply
-} from '@/components/right-sidebar/checks-panel/comments/pr-comments-ai-launch-ack'
-import { buildPRCommentConversationReplyBody } from '@/components/right-sidebar/checks-panel/comments/pr-comment-fixing-reply-body'
 import { useAppStore } from '@/store/index'
 import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 import { getGitHubMutationTarget } from '@/components/github/github-work-item-mutation-target'
@@ -41,13 +32,10 @@ import type {
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
 import { translate } from '@/i18n/i18n'
+import { useConversationCommentThread } from './use-conversation-comment-thread'
 import { useTranslate } from '@/i18n/use-translate'
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
 import { parseGitHubItemRepository as parseOwnerRepoFromItemUrl } from '../../../../../shared/github/work-items/work-item-target'
-import {
-  addIssueCommentForRepo,
-  addPRReviewCommentReplyForRepo
-} from '@/components/github/github-work-item-comment-mutations'
 import { runWorkItemBodyUpdate } from '@/components/github/github-work-item-edit-mutations'
 import type { GitHubItemDialogProjectOrigin } from '../load-item-details/github-item-dialog-types'
 import {
@@ -55,10 +43,11 @@ import {
   getIssueConversationEntries
 } from './issue-conversation-entries'
 import { GHCommentComposer } from './gh-comment-composer'
+import { ConversationComposer } from './conversation-composer'
+import type { TaskItemConversationWrites } from './conversation-writes'
 import { ConversationTabDescription } from './conversation-tab-description'
 import { ConversationTabActivity } from './conversation-tab-activity'
 import { ConversationTabPRSidebar } from './conversation-tab-pr-sidebar'
-import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export function ConversationTab({
   item,
@@ -82,7 +71,8 @@ export function ConversationTab({
   onChecksUpdated,
   onBodyUpdated,
   onCommentAdded,
-  onReviewersRequested
+  onReviewersRequested,
+  writes
 }: {
   item: GitHubWorkItem
   repoPath: string | null
@@ -106,6 +96,12 @@ export function ConversationTab({
   onBodyUpdated: (body: string, representation?: { bodyImageUrls?: Record<string, string> }) => void
   onCommentAdded: (comment: PRComment) => void
   onReviewersRequested: (reviewRequests: GitHubAssignableUser[]) => void
+  /**
+   * Provider-supplied writes: body edit and comment posting. GitHub's own helpers are the
+   * default, so its page is unchanged; every other source mounts this conversation with
+   * its adapter instead of a look-alike.
+   */
+  writes?: TaskItemConversationWrites
 }): React.JSX.Element {
   const t = useTranslate()
   const authorLabel = item.author ?? t('auto.components.GitHubItemDialog.773ff70035', 'unknown')
@@ -130,8 +126,22 @@ export function ConversationTab({
     () => getIssueConversationEntries(comments, resolvedTimelineItems),
     [comments, resolvedTimelineItems]
   )
-  const replyTargetComments = getCommentReplyTargetCandidates(item.type, comments, visibleComments)
-  const resolvedReplyingTo = resolveCommentReplyTarget(replyingTo, replyTargetComments)
+  const thread = useConversationCommentThread({
+    item,
+    repoPath,
+    repoId,
+    sourceContext,
+    projectOrigin,
+    comments,
+    visibleComments,
+    files,
+    headSha,
+    baseSha,
+    writes,
+    onCommentAdded,
+    replyState: { replyingTo, setReplyingTo }
+  })
+  const { resolvedReplyingTo } = thread
 
   if (resolvedReplyingTo !== replyingTo) {
     // Why: filters/refetches can hide the active reply target; clear before paint so a stale composer doesn't flash for the wrong comment set.
@@ -163,14 +173,29 @@ export function ConversationTab({
     }
     setBodySaving(true)
     try {
-      const representation = await runWorkItemBodyUpdate({
-        item,
-        repoPath,
-        sourceContext,
-        projectOrigin,
-        body: resolvedBodyDraft,
-        parsedSlug: bodySlug
-      })
+      let saved:
+        | {
+            ok: true
+            representation?: { bodyImageUrls?: Record<string, string> }
+          }
+        | { ok: false; error?: string }
+      if (writes?.saveBody) {
+        saved = await writes.saveBody(resolvedBodyDraft)
+      } else {
+        const representation = await runWorkItemBodyUpdate({
+          item,
+          repoPath,
+          sourceContext,
+          projectOrigin,
+          body: resolvedBodyDraft,
+          parsedSlug: bodySlug
+        })
+        saved = { ok: true, representation }
+      }
+      if (!saved.ok) {
+        throw new Error(saved.error ?? '')
+      }
+      const representation = saved.representation
       onBodyUpdated(resolvedBodyDraft, representation)
       setBodyEditing(false)
       useAppStore.getState().recordFeatureInteraction('github-tasks')
@@ -198,90 +223,9 @@ export function ConversationTab({
     onBodyUpdated,
     projectOrigin,
     repoPath,
-    sourceContext
-  ])
-
-  const handleReply = useCallback(
-    async (comment: PRComment, replyBody: string): Promise<boolean> => {
-      if (!canUseRepoMutationContext) {
-        toast.error(
-          translate(
-            'auto.components.GitHubItemDialog.745c9089ec',
-            'Unable to reply without a repository path.'
-          )
-        )
-        return false
-      }
-      // Reply within review threads instead of creating unrelated top-level conversation comments.
-      const isReviewThreadReply = item.type === 'pr' && canPostPRReviewThreadReply(comment)
-      const result = isReviewThreadReply
-        ? await addPRReviewCommentReplyForRepo({
-            repoPath: repoPath ?? '',
-            repoId: repoId ?? item.repoId,
-            sourceContext,
-            prNumber: item.number,
-            prRepo,
-            commentId: comment.id,
-            body: replyBody,
-            threadId: comment.threadId,
-            path: comment.path,
-            line: comment.line
-          })
-        : await addIssueCommentForRepo({
-            repoPath: repoPath ?? '',
-            repoId: repoId ?? item.repoId,
-            sourceContext,
-            number: item.number,
-            // Why: a GitHub App login carries a [bot] suffix that never resolves as a mention.
-            body: buildPRCommentConversationReplyBody(comment.author, replyBody),
-            type: item.type,
-            prRepo
-          })
-
-      if (!result.ok) {
-        toast.error(
-          codeHostErrorText(result) ||
-            translate('auto.components.GitHubItemDialog.283699bc82', 'Failed to post reply.')
-        )
-        return false
-      }
-      onCommentAdded(
-        isReviewThreadReply ? attachPRReviewReplyParent(result.comment, comment) : result.comment
-      )
-      setReplyingTo(null)
-      toast.success(translate('auto.components.GitHubItemDialog.10f4ff5be8', 'Reply posted.'))
-      return true
-    },
-    [
-      canUseRepoMutationContext,
-      item.number,
-      item.repoId,
-      item.type,
-      onCommentAdded,
-      prRepo,
-      repoId,
-      repoPath,
-      sourceContext
-    ]
-  )
-
-  const commentCardProps = {
-    repoPath,
-    repoId: repoId ?? item.repoId,
     sourceContext,
-    prNumber: item.number,
-    prRepo,
-    files,
-    headSha,
-    baseSha,
-    markdownGitHubRepo,
-    resolvedReplyingTo,
-    onToggleReply: (commentId: number) => {
-      setReplyingTo((current) => (current === commentId ? null : commentId))
-    },
-    onReply: handleReply,
-    onCancelReply: () => setReplyingTo(null)
-  }
+    writes
+  ])
 
   return (
     <div
@@ -293,24 +237,28 @@ export function ConversationTab({
     >
       <div className="flex min-w-0 flex-col gap-4">
         <ConversationTabDescription
-          imageUploadAddress={() => {
-            const slug = prRepo ?? markdownGitHubRepo
-            return (item.type === 'pr' || projectOrigin) && slug
-              ? {
-                  runtime:
-                    sourceContext?.provider === 'github'
-                      ? taskSourceRuntimeTarget(sourceContext)
-                      : getGitHubMutationTarget(item.repoId, projectOrigin),
-                  target: { kind: 'slug', ...slug, wakeWslDistro: true }
+          imageUploadAddress={
+            writes
+              ? undefined
+              : () => {
+                  const slug = prRepo ?? markdownGitHubRepo
+                  return (item.type === 'pr' || projectOrigin) && slug
+                    ? {
+                        runtime:
+                          sourceContext?.provider === 'github'
+                            ? taskSourceRuntimeTarget(sourceContext)
+                            : getGitHubMutationTarget(item.repoId, projectOrigin),
+                        target: { kind: 'slug', ...slug, wakeWslDistro: true }
+                      }
+                    : githubCommentImageUploadAddress({
+                        repoPath: repoPath ?? '',
+                        repoId: item.repoId,
+                        sourceContext,
+                        type: item.type,
+                        prRepo: bodySlug
+                      })
                 }
-              : githubCommentImageUploadAddress({
-                  repoPath: repoPath ?? '',
-                  repoId: item.repoId,
-                  sourceContext,
-                  type: item.type,
-                  prRepo: bodySlug
-                })
-          }}
+          }
           item={item}
           authorLabel={authorLabel}
           canEditBody={canEditBody}
@@ -340,12 +288,38 @@ export function ConversationTab({
             visibleCommentGroups={visibleCommentGroups}
             resolvedTimelineItemsLength={resolvedTimelineItems.length}
             issueConversationEntries={issueConversationEntries}
-            commentCardProps={commentCardProps}
+            commentCardProps={{
+              ...thread.commentCardProps,
+              markdownGitHubRepo: thread.markdownGitHubRepo
+            }}
             onCommentFilterChange={setCommentFilter}
           />
         ) : null}
 
-        {detailsLoaded && canUseRepoMutationContext && (
+        {writes ? (
+          <ConversationComposer
+            className="mt-1"
+            placeholder={t(
+              'auto.components.GitHubItemDialog.c08e1d5a57',
+              'Comment on {{value0}}{{value1}}…',
+              {
+                value0: '#',
+                value1: item.number
+              }
+            )}
+            onSubmit={async (body) => {
+              const posted = await writes.postComment(body)
+              if (posted) {
+                onCommentAdded(posted)
+                return true
+              }
+              toast.error(
+                translate('auto.components.GitHubItemDialog.283699bc82', 'Failed to post reply.')
+              )
+              return false
+            }}
+          />
+        ) : detailsLoaded && canUseRepoMutationContext ? (
           <GHCommentComposer
             className="mt-1"
             repoPath={repoPath ?? ''}
@@ -356,7 +330,7 @@ export function ConversationTab({
             prRepo={prRepo}
             onCommentAdded={onCommentAdded}
           />
-        )}
+        ) : null}
       </div>
 
       {item.type === 'pr' ? (

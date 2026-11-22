@@ -1,41 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { MessageSquare } from 'lucide-react'
+import { AlertCircle, MessageSquare } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { hasBoundedCommentBodyText } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
   TaskItemDetail,
-  TaskItemDetailCapabilities,
-  TaskItemDetailPatch,
   TaskItemDetailRef
 } from '../../../../shared/work-items/task-item-detail'
 import { getTaskItemDetailAdapter } from '../../lib/work-items/task-item-detail/task-item-detail-adapters'
 import type { TaskItemDetailSlots, TaskItemDetailTab } from './task-item-detail-slots'
-import { TaskItemDetailBody, type TaskItemDetailDrafts } from './TaskItemDetailBody'
-import { TaskItemDetailEditSection } from './TaskItemDetailEditSection'
 import type { GitHubAssignableUser } from '../../../../shared/github/pull-requests/pull-request-types'
+import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
+import type { PRComment } from '../../../../shared/github/comments/comment-types'
 import { useGitHubTaskItemDetailSlots } from './github-task-item-detail-slots'
 import { useGitLabTaskItemDetailSlots } from './gitlab-task-item-detail-slots'
-import { TaskItemDetailDefaultHeader } from './TaskItemDetailDefaultHeader'
-
-const EMPTY_DRAFTS: TaskItemDetailDrafts = { title: '', body: '' }
-
-function draftsFromDetail(detail: TaskItemDetail): TaskItemDetailDrafts {
-  return {
-    title: detail.title,
-    body: detail.body
-  }
-}
+import { TaskItemDetailDefaultHeader, toHeaderWorkItem } from './TaskItemDetailDefaultHeader'
+import { TaskItemDetailEditSection } from './TaskItemDetailEditSection'
+import { ConversationTab } from '../github-item-dialog/discuss-item/conversation-tab'
 
 /**
  * The one detail page every code-hosting work item opens on.
  *
- * The page owns the frame — routing, back, the tab bar, and a default header, body and
- * footer driven by the provider's neutral adapter. A provider contributes slots for the
- * regions it already owns richer machinery for (GitHub's header, edit strip and
- * conversation/checks/files tabs), so every source maps onto this page instead of
- * bringing its own.
+ * The page mounts GitHub's own detail implementation — its header, edit section and
+ * conversation — and every source fills it through its adapter: GitHub's helpers are
+ * the default writes, other sources inject theirs. A provider contributes slots only
+ * for the regions its host owns beyond this (checks, files, pipeline), so all sources
+ * are this page instead of each bringing their own.
  */
 export function TaskItemDetailPage({
   target,
@@ -53,23 +43,10 @@ export function TaskItemDetailPage({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const adapter = useMemo(() => (target ? getTaskItemDetailAdapter(target) : null), [target])
-  const capabilities: TaskItemDetailCapabilities | null = useMemo(
+  const capabilities = useMemo(
     () => (target && adapter ? adapter.capabilities(target) : null),
     [adapter, target]
   )
-
-  const [detail, setDetail] = useState<TaskItemDetail | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [refreshNonce, setRefreshNonce] = useState(0)
-  const [activeTab, setActiveTab] = useState('conversation')
-  const [editing, setEditing] = useState(false)
-  const [drafts, setDrafts] = useState<TaskItemDetailDrafts>(EMPTY_DRAFTS)
-  const [saving, setSaving] = useState(false)
-  const [stateBusy, setStateBusy] = useState(false)
-  const [commentDraft, setCommentDraft] = useState('')
-  const [commentSubmitting, setCommentSubmitting] = useState(false)
-  const mountedRef = useRef(true)
 
   // Why all hooks run unconditionally: each contribution guards by provider and returns
   // null, so the page composes whichever one claims the target without branching hooks.
@@ -78,11 +55,20 @@ export function TaskItemDetailPage({
     onClose,
     onCreateWorkspace,
     onReviewRequestsChange,
-    refreshNonce
+    refreshExternalKey(target)
   )
-  const gitLabSlots = useGitLabSlotsSafe(target, refreshNonce)
+  const gitLabSlots = useGitLabSlotsSafe(target, refreshExternalKey(target))
   const slots = gitHubSlots ?? gitLabSlots
 
+  const [detail, setDetail] = useState<TaskItemDetail | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [refreshNonce, setRefreshNonce] = useState(0)
+  const [activeTab, setActiveTab] = useState('conversation')
+  const [appendedComments, setAppendedComments] = useState<readonly PRComment[]>([])
+  const [stateBusy, setStateBusy] = useState(false)
+  const [fieldBusy, setFieldBusy] = useState<'labels' | 'assignees' | null>(null)
+  const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -97,20 +83,18 @@ export function TaskItemDetailPage({
     : null
 
   // Why keyed on the target: a re-render must not refetch, but switching rows must drop the
-  // previous item's body and drafts before anything is painted.
+  // previous item's body and optimistic comments before anything is painted.
   useEffect(() => {
     setDetail(null)
-    setEditing(false)
-    setDrafts(EMPTY_DRAFTS)
     setError(null)
-    setCommentDraft('')
+    setAppendedComments([])
     setActiveTab('conversation')
   }, [targetKey])
 
   useEffect(() => {
-    // Why: a provider that supplies its own sections loads through its own machinery, so
-    // the neutral adapter stays idle for it and owns the loading flag itself.
-    if (!target || !adapter || slots) {
+    // Why keyed on the header: a provider that claims the whole body (GitHub) loads through
+    // its own machinery; a provider adding only tabs (GitLab) still needs the adapter's read.
+    if (!target || !adapter || slots?.header) {
       setLoading(false)
       return
     }
@@ -146,60 +130,25 @@ export function TaskItemDetailPage({
 
   const refresh = useCallback(() => setRefreshNonce((nonce) => nonce + 1), [])
 
-  const handleStartEdit = useCallback(() => {
-    if (!detail) {
-      return
-    }
-    setDrafts(draftsFromDetail(detail))
-    setEditing(true)
-  }, [detail])
-
-  const handleCancelEdit = useCallback(() => {
-    setEditing(false)
-    setDrafts(EMPTY_DRAFTS)
+  // The adapter's comments mapped into the shape GitHub's conversation renders, plus the
+  // optimistic ones posted this session.
+  const comments = useMemo<PRComment[]>(() => {
+    const mapped = (detail?.comments ?? []).map((comment, index) => ({
+      id: Number(comment.id) || index + 1,
+      author: comment.author ?? '',
+      authorAvatarUrl: comment.avatarUrl ?? '',
+      body: comment.body,
+      createdAt: comment.createdAt,
+      url: detail?.url ?? ''
+    }))
+    return [...mapped, ...appendedComments]
+  }, [appendedComments, detail])
+  const commentAdded = useCallback((comment: PRComment) => {
+    setAppendedComments((current) => [...current, comment])
   }, [])
 
-  const handleSave = useCallback(async () => {
-    if (!target || !adapter || !detail || !capabilities) {
-      return
-    }
-    const nextTitle = drafts.title.trim()
-    if (capabilities.title && !nextTitle) {
-      toast.error(t('auto.components.TaskItemDetail.titleRequired', 'Enter a title.'))
-      return
-    }
-    const patch: TaskItemDetailPatch = {}
-    if (capabilities.title && nextTitle !== detail.title) {
-      patch.title = nextTitle
-    }
-    if (capabilities.body && drafts.body !== detail.body) {
-      patch.body = drafts.body
-    }
-    if (Object.keys(patch).length === 0) {
-      handleCancelEdit()
-      return
-    }
-    setSaving(true)
-    try {
-      const result = await adapter.save(target, patch, detail)
-      if (!result.ok) {
-        toast.error(result.error)
-        return
-      }
-      setEditing(false)
-      setDrafts(EMPTY_DRAFTS)
-      refresh()
-    } catch (saveError) {
-      toast.error(saveError instanceof Error ? saveError.message : String(saveError))
-    } finally {
-      if (mountedRef.current) {
-        setSaving(false)
-      }
-    }
-  }, [adapter, capabilities, detail, drafts, handleCancelEdit, refresh, t, target])
-
   const handleToggleState = useCallback(async () => {
-    if (!target || !adapter || !detail || !capabilities?.state) {
+    if (!target || !adapter || !detail) {
       return
     }
     setStateBusy(true)
@@ -221,9 +170,8 @@ export function TaskItemDetailPage({
         setStateBusy(false)
       }
     }
-  }, [adapter, capabilities, detail, refresh, target])
+  }, [adapter, detail, refresh, target])
 
-  const [fieldBusy, setFieldBusy] = useState<'labels' | 'assignees' | null>(null)
   const saveField = useCallback(
     async (field: 'labels' | 'assignees', values: string[]): Promise<void> => {
       if (!target || !adapter || !detail) {
@@ -247,34 +195,52 @@ export function TaskItemDetailPage({
     },
     [adapter, detail, refresh, target]
   )
+  const localState = detail?.state ?? 'open'
+  const onLocalStateChange = useCallback((state: 'open' | 'closed' | 'draft' | 'merged') => {
+    // Why the fold: the neutral detail has two states; merged/draft are display variants the
+    // hosts track — the shared model keeps open/closed.
+    setDetail((current) =>
+      current ? { ...current, state: state === 'open' ? 'open' : 'closed' } : current
+    )
+  }, [])
 
-  const canSubmitComment = hasBoundedCommentBodyText(commentDraft)
-  const handleSubmitComment = useCallback(async () => {
-    if (!target || !adapter || !capabilities?.comment || !canSubmitComment || commentSubmitting) {
-      return
-    }
-    setCommentSubmitting(true)
-    try {
-      const result = await adapter.addComment(target, commentDraft.trim())
-      if (!result.ok) {
-        toast.error(result.error)
-        return
-      }
-      setCommentDraft('')
-      refresh()
-    } catch (commentError) {
-      toast.error(commentError instanceof Error ? commentError.message : String(commentError))
-    } finally {
-      if (mountedRef.current) {
-        setCommentSubmitting(false)
-      }
-    }
-  }, [adapter, canSubmitComment, capabilities, commentDraft, commentSubmitting, refresh, target])
-
+  // Writes GitHub's conversation and edit section use in place of their gh helpers.
+  const conversationWrites = useMemo(
+    () =>
+      target && adapter
+        ? {
+            saveBody: async (body: string) => {
+              if (!detail) {
+                return { ok: false as const, error: 'Not loaded yet.' }
+              }
+              const result = await adapter.save(target, { body }, detail)
+              if (result.ok) {
+                refresh()
+              }
+              return result.ok ? { ok: true as const } : { ok: false as const, error: result.error }
+            },
+            postComment: async (body: string) => {
+              const result = await adapter.addComment(target, body)
+              if (!result.ok) {
+                return null
+              }
+              return {
+                id: Number(result.comment.id) || Date.now() % 1_000_000,
+                author: result.comment.author ?? '',
+                authorAvatarUrl: '',
+                body: result.comment.body,
+                createdAt: result.comment.createdAt,
+                url: detail?.url ?? ''
+              }
+            }
+          }
+        : undefined,
+    [adapter, detail, refresh, target]
+  )
   if (!target) {
     return null
   }
-  const canEdit = capabilities !== null && (capabilities.title || capabilities.body)
+  const headerWorkItem = toHeaderWorkItem(target, detail)
 
   const conversationTab: TaskItemDetailTab = {
     id: 'conversation',
@@ -282,23 +248,30 @@ export function TaskItemDetailPage({
     icon: <MessageSquare className="size-3.5" />,
     count: detail?.comments.length,
     content: (
-      <TaskItemDetailBody
-        capabilities={capabilities}
-        detail={detail}
-        error={error}
+      <ConversationTab
+        item={headerWorkItem ?? PLACEHOLDER_ITEM}
+        repoPath={target.repoPath}
+        repoId={target.repoId ?? null}
+        sourceContext={target.sourceContext}
+        body={detail?.body ?? ''}
+        comments={comments}
+        files={[]}
+        headSha={undefined}
+        baseSha={undefined}
         loading={loading}
-        editing={editing}
-        saving={saving}
-        drafts={drafts}
-        canEdit={canEdit}
-        onDraftChange={setDrafts}
-        onStartEdit={handleStartEdit}
-        onCancelEdit={handleCancelEdit}
-        onSave={handleSave}
-        commentDraft={commentDraft}
-        commentSubmitting={commentSubmitting}
-        onCommentChange={setCommentDraft}
-        onSubmitComment={handleSubmitComment}
+        detailsLoaded={detail !== null}
+        checks={[] as never}
+        localState={localState}
+        onStateChange={onLocalStateChange}
+        projectOrigin={undefined}
+        onMutated={refresh}
+        onChecksUpdated={() => {}}
+        onBodyUpdated={(nextBody) => {
+          setDetail((current) => (current ? { ...current, body: nextBody } : current))
+        }}
+        onCommentAdded={commentAdded}
+        onReviewersRequested={() => {}}
+        writes={conversationWrites}
       />
     )
   }
@@ -338,6 +311,14 @@ export function TaskItemDetailPage({
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/50 bg-background shadow-sm"
     >
       {header}
+      {error && !loading ? (
+        <div className="flex-none px-5 pt-3">
+          <div className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <AlertCircle className="size-3.5 shrink-0" />
+            {error}
+          </div>
+        </div>
+      ) : null}
       {editSection}
       <Tabs
         value={activeTab}
@@ -370,11 +351,29 @@ export function TaskItemDetailPage({
   )
 }
 
+const PLACEHOLDER_ITEM: GitHubWorkItem = {
+  id: 'placeholder',
+  repoId: '',
+  type: 'issue',
+  number: 0,
+  title: '',
+  state: 'open',
+  url: '',
+  labels: [],
+  updatedAt: '',
+  author: null
+}
+
 const EMPTY_TARGET: TaskItemDetailRef = {
   provider: 'cnb',
   repoPath: '',
   number: 0,
   kind: 'issue'
+}
+
+/** A stable key so the slot hooks' argument objects stay fresh per render without churn. */
+function refreshExternalKey(target: TaskItemDetailRef | null): number {
+  return target ? target.number : 0
 }
 
 /**

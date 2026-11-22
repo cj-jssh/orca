@@ -3357,7 +3357,9 @@
         "resolvedThreadBy": "Resolved thread by {{author}}",
         "resolvedCommentBy": "Resolved comment by {{author}}",
         "copyHostLink": "Copy {{host}} link",
-        "openOnHost": "Open on {{host}}"
+        "openOnHost": "Open on {{host}}",
+        "84012fa8fb": "Comment",
+        "c08e1d5a57": "Comment on {{value0}}{{value1}}…"
       },
       "GitLabItemDialog": {
         "65e784c1f1": "Reopen",
