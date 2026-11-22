@@ -1,10 +1,6 @@
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { useCallback } from 'react'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import { createCnbIssue } from '@/lib/work-items/cnb/cnb-issue-client'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { TaskItemDetailRef } from '../../../../../shared/work-items/task-item-detail'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
@@ -16,8 +12,7 @@ export type TaskPageCnbActionsModel = TaskPageComposerActionsModel & TaskPageCnb
 
 export type TaskPageCnbActions = {
   handleUseCnbIssue: (item: CnbTaskItem) => void
-  handleCreateCnbIssue: () => Promise<void>
-  /** Create-workspace for a row opened on the neutral detail surface. */
+  /** Create-workspace for a row opened on the shared detail page. */
   handleUseTaskItemDetailRef: (ref: TaskItemDetailRef) => void
 }
 
@@ -27,13 +22,6 @@ export function useTaskPageCnbActions(
   const {
     repos,
     openModal,
-    cnbNewIssue,
-    setCnbNewIssue,
-    cnbNewIssueSubmitting,
-    setCnbNewIssueSubmitting,
-    setCnbNewIssueOpen,
-    cnbNewIssueTargetRepo,
-    setCnbRefreshNonce,
     cnbItems,
     gitlabItems,
     filteredWorkItems,
@@ -66,53 +54,6 @@ export function useTaskPageCnbActions(
     },
     [openModal, repos]
   )
-
-  const handleCreateCnbIssue = useCallback(async (): Promise<void> => {
-    const targetRepo = cnbNewIssueTargetRepo
-    const title = cnbNewIssue.title.trim()
-    if (!targetRepo || !title || cnbNewIssueSubmitting) {
-      return
-    }
-    setCnbNewIssueSubmitting(true)
-    try {
-      const result = await createCnbIssue({
-        repoPath: targetRepo.path,
-        title,
-        ...(cnbNewIssue.body.trim() ? { body: cnbNewIssue.body } : {})
-      })
-      if (!result.ok) {
-        toast.error(result.error)
-        return
-      }
-      toast.success(
-        translate('auto.components.TaskPage.cnbIssueCreated', 'Opened issue #{{value0}}', {
-          value0: result.issue.number
-        }),
-        {
-          action: {
-            label: translate('auto.components.TaskPage.9c57663908', 'View'),
-            onClick: () => openAppHttpLink(result.issue.url)
-          }
-        }
-      )
-      setCnbNewIssueOpen(false)
-      setCnbNewIssue({ repoId: targetRepo.id, title: '', body: '' })
-      setCnbRefreshNonce((nonce) => nonce + 1)
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error))
-    } finally {
-      setCnbNewIssueSubmitting(false)
-    }
-  }, [
-    cnbNewIssue.body,
-    cnbNewIssue.title,
-    cnbNewIssueSubmitting,
-    cnbNewIssueTargetRepo,
-    setCnbNewIssue,
-    setCnbNewIssueOpen,
-    setCnbNewIssueSubmitting,
-    setCnbRefreshNonce
-  ])
 
   const handleUseTaskItemDetailRef = useCallback(
     (ref: TaskItemDetailRef): void => {
@@ -149,9 +90,5 @@ export function useTaskPageCnbActions(
     ]
   )
 
-  return Object.assign(model, {
-    handleUseCnbIssue,
-    handleCreateCnbIssue,
-    handleUseTaskItemDetailRef
-  })
+  return Object.assign(model, { handleUseCnbIssue, handleUseTaskItemDetailRef })
 }

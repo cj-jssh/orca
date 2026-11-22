@@ -164,7 +164,7 @@ export function TaskPagePanelActions({
     linkedTaskProviders,
     newIssuePanelOpen,
     setNewIssuePanelOpen,
-    eligibleRepos,
+    selectedRepos,
     setTaskRefreshNonce,
     setGitlabRefreshNonce,
     setCnbRefreshNonce,
@@ -172,7 +172,7 @@ export function TaskPagePanelActions({
     gitlabLoading,
     cnbLoading
   } = model
-  const canFile = eligibleRepos.some((repo) => getTaskPageRepoProvider(repo) !== null)
+  const canFile = selectedRepos.some((repo) => getTaskPageRepoProvider(repo) !== null)
   const refreshing = githubTasksBusy || gitlabLoading || cnbLoading
   const refreshAll = (): void => {
     setTaskRefreshNonce((nonce) => nonce + 1)

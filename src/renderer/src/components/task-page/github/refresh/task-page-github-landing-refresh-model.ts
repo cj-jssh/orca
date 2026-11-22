@@ -10,7 +10,6 @@ export type TaskPageGitHubLandingRefreshModel = Pick<
   | 'taskSource'
   | 'visibleTaskProviders'
   | 'taskResumeApplied'
-  | 'githubMode'
   | 'appliedTaskSearch'
   | 'setTasksLoading'
   | 'setLandingRequestKey'

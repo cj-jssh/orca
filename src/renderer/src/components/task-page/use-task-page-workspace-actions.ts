@@ -1,4 +1,4 @@
-import type { TaskPageSearchActionsModel } from './use-task-page-search-actions'
+import type { TaskPageGitHubQuietRefreshModel } from './github/refresh/use-task-page-github-quiet-refresh'
 import { useCallback } from 'react'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
@@ -14,7 +14,10 @@ import {
   getGitLabWorkItemWorkspaceSeed
 } from './task-page-source-context'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-type TaskPageWorkspaceActionsInput = Pick<TaskPageSearchActionsModel, 'repos' | 'openModal'>
+type TaskPageWorkspaceActionsInput = Pick<
+  TaskPageGitHubQuietRefreshModel,
+  'repos' | 'openModal' | 'filteredWorkItems'
+>
 
 export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActionsInput>(
   model: Model
@@ -137,5 +140,5 @@ export function useTaskPageWorkspaceActions<Model extends TaskPageWorkspaceActio
   return nextModel
 }
 export type TaskPageWorkspaceActionsModel = ReturnType<
-  typeof useTaskPageWorkspaceActions<TaskPageSearchActionsModel>
+  typeof useTaskPageWorkspaceActions<TaskPageGitHubQuietRefreshModel>
 >

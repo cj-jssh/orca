@@ -10,14 +10,22 @@ import {
 } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
 import { rowsRequiredPerSourceForPage } from '../../../../../shared/work-items/task-page-pagination'
 
 // Leave headroom below the runtime RPC foreground concurrency of eight for sidebar and other callers.
 export const GITLAB_TASK_FETCH_CONCURRENCY = 6
+
+/** What a GitLab call needs to route to the repo row that answered. */
+export type GitLabTaskRepoSelector = {
+  repoPath: string
+  repoId?: string | null
+  sourceContext?: TaskSourceContext | null
+  repoOwnerExecutionHostId?: string
+}
 
 // Rows and errors belong to the query that loaded them, so a changed filter never shows the previous filter's rows.
 export function gitLabListQueryKey(
@@ -29,7 +37,7 @@ export function gitLabListQueryKey(
   return JSON.stringify([view, filter, view === 'mrs' ? involvement : null, reposKey])
 }
 
-function gitLabTaskRepoSelector(repo: Repo): GitLabDialogRepoSelector {
+function gitLabTaskRepoSelector(repo: Repo): GitLabTaskRepoSelector {
   return {
     repoPath: repo.path,
     repoId: repo.id,

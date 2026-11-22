@@ -25,11 +25,6 @@ import { getRepoBackedTaskEmptyState } from './task-page-empty-state'
 import type { CnbTaskItem } from './cnb/task-page-cnb-issues'
 import { getCnbEligibleRepos, getCnbTaskEmptyState } from './cnb/task-page-cnb-issues'
 
-export type TaskPageCnbNewIssueDraft = {
-  repoId: string | null
-  title: string
-  body: string
-}
 export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel) {
   const {
     settings,
@@ -76,7 +71,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     }
   }, [settings?.defaultTaskSource, taskSource, visibleTaskProviders, setTaskSource])
 
-  const projectModeVisible = taskSource === 'github'
   // The panel is one panel: linked sources are summarized together, so the view is singular.
   // Why not normalize against taskSource: the panel merges every linked source, so a single
   // provider's capabilities must not drop the shared kind (a CNB tab would erase the PR view).
@@ -122,8 +116,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const setTaskPage = useCallback((page: number): void => {
     setTaskPageState(Number.isFinite(page) && page > 0 ? Math.trunc(page) : 0)
   }, [])
-  // Kept as real state until Projects is removed (a separate change); it is not a task source.
-  const [githubMode, setGithubMode] = useState<'items' | 'project'>('items')
 
   // GitLab fetches its list directly for the primary repo without GitHub’s workItemsCache/aggregation path.
   const [gitlabItems, setGitlabItems] = useState<GitLabWorkItem[]>([])
@@ -131,28 +123,15 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const [gitlabLoading, setGitlabLoading] = useState(false)
   const [gitlabError, setGitlabError] = useState<string | null>(null)
   const [gitlabRefreshNonce, setGitlabRefreshNonce] = useState(0)
-  // Keep dialog targets outside the list so filtering/refresh cannot remove their context.
-  const [gitlabDialogItem, setGitlabDialogItem] = useState<GitLabWorkItem | null>(null)
 
   const [cnbItems, setCnbItems] = useState<CnbTaskItem[]>([])
   const [cnbLoading, setCnbLoading] = useState(false)
   const [cnbError, setCnbError] = useState<string | null>(null)
   const [cnbRefreshNonce, setCnbRefreshNonce] = useState(0)
-  const [cnbNewIssueOpen, setCnbNewIssueOpen] = useState(false)
   // The unified creator: one dialog files into whichever source the chosen repo's remote answers.
   const [newIssuePanelOpen, setNewIssuePanelOpen] = useState(false)
-  const [cnbNewIssueSubmitting, setCnbNewIssueSubmitting] = useState(false)
-  const [cnbNewIssue, setCnbNewIssue] = useState<TaskPageCnbNewIssueDraft>({
-    repoId: null,
-    title: '',
-    body: ''
-  })
   // CNB answers one repository at a time, so only cnb.cool projects may join the fan-out.
   const cnbEligibleRepos = useMemo(() => getCnbEligibleRepos(selectedRepos), [selectedRepos])
-  const cnbNewIssueTargetRepo = useMemo(() => {
-    const preferred = cnbEligibleRepos.find((repo) => repo.id === cnbNewIssue.repoId)
-    return preferred ?? cnbEligibleRepos[0] ?? null
-  }, [cnbEligibleRepos, cnbNewIssue.repoId])
   const cnbEmptyState = useMemo(
     () =>
       getCnbTaskEmptyState({
@@ -196,7 +175,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     githubSearchPersistReadyRef: typeof githubSearchPersistReadyRef
     taskResumeApplied: typeof taskResumeApplied
     setTaskResumeApplied: typeof setTaskResumeApplied
-    projectModeVisible: typeof projectModeVisible
     taskView: typeof taskViewNormalized
     setTaskView: typeof setTaskView
     taskSourceFilter: typeof taskSourceFilter
@@ -205,8 +183,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     setTaskPage: typeof setTaskPage
     taskPageSize: typeof taskPageSize
     setTaskPageSize: typeof setTaskPageSize
-    githubMode: typeof githubMode
-    setGithubMode: typeof setGithubMode
     gitlabMRInvolvement: typeof gitlabMRInvolvement
     involvementMine: typeof involvementMine
     gitlabItems: typeof gitlabItems
@@ -219,8 +195,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     setGitlabError: typeof setGitlabError
     gitlabRefreshNonce: typeof gitlabRefreshNonce
     setGitlabRefreshNonce: typeof setGitlabRefreshNonce
-    gitlabDialogItem: typeof gitlabDialogItem
-    setGitlabDialogItem: typeof setGitlabDialogItem
     gitlabView: typeof gitlabView
     cnbFilter: typeof cnbFilter
     cnbScope: typeof cnbScope
@@ -232,16 +206,9 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     setCnbError: typeof setCnbError
     cnbRefreshNonce: typeof cnbRefreshNonce
     setCnbRefreshNonce: typeof setCnbRefreshNonce
-    cnbNewIssueOpen: typeof cnbNewIssueOpen
     newIssuePanelOpen: typeof newIssuePanelOpen
     setNewIssuePanelOpen: typeof setNewIssuePanelOpen
-    setCnbNewIssueOpen: typeof setCnbNewIssueOpen
-    cnbNewIssueSubmitting: typeof cnbNewIssueSubmitting
-    setCnbNewIssueSubmitting: typeof setCnbNewIssueSubmitting
-    cnbNewIssue: typeof cnbNewIssue
-    setCnbNewIssue: typeof setCnbNewIssue
     cnbEligibleRepos: typeof cnbEligibleRepos
-    cnbNewIssueTargetRepo: typeof cnbNewIssueTargetRepo
     cnbEmptyState: typeof cnbEmptyState
     gitlabEmptyState: typeof gitlabEmptyState
     activeGitlabFilter: typeof activeGitlabFilter
@@ -253,7 +220,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.githubSearchPersistReadyRef = githubSearchPersistReadyRef
   nextModel.taskResumeApplied = taskResumeApplied
   nextModel.setTaskResumeApplied = setTaskResumeApplied
-  nextModel.projectModeVisible = projectModeVisible
   nextModel.taskView = taskViewNormalized
   nextModel.setTaskView = setTaskView
   nextModel.taskSourceFilter = taskSourceFilter
@@ -262,8 +228,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.setTaskPage = setTaskPage
   nextModel.taskPageSize = taskPageSize
   nextModel.setTaskPageSize = setTaskPageSize
-  nextModel.githubMode = githubMode
-  nextModel.setGithubMode = setGithubMode
   nextModel.gitlabMRInvolvement = gitlabMRInvolvement
   nextModel.involvementMine = involvementMine
   nextModel.gitlabItems = gitlabItems
@@ -276,8 +240,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.setGitlabError = setGitlabError
   nextModel.gitlabRefreshNonce = gitlabRefreshNonce
   nextModel.setGitlabRefreshNonce = setGitlabRefreshNonce
-  nextModel.gitlabDialogItem = gitlabDialogItem
-  nextModel.setGitlabDialogItem = setGitlabDialogItem
   nextModel.gitlabView = gitlabView
   nextModel.cnbFilter = cnbFilter
   nextModel.cnbScope = cnbScope
@@ -289,16 +251,9 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.setCnbError = setCnbError
   nextModel.cnbRefreshNonce = cnbRefreshNonce
   nextModel.setCnbRefreshNonce = setCnbRefreshNonce
-  nextModel.cnbNewIssueOpen = cnbNewIssueOpen
   nextModel.newIssuePanelOpen = newIssuePanelOpen
   nextModel.setNewIssuePanelOpen = setNewIssuePanelOpen
-  nextModel.setCnbNewIssueOpen = setCnbNewIssueOpen
-  nextModel.cnbNewIssueSubmitting = cnbNewIssueSubmitting
-  nextModel.setCnbNewIssueSubmitting = setCnbNewIssueSubmitting
-  nextModel.cnbNewIssue = cnbNewIssue
-  nextModel.setCnbNewIssue = setCnbNewIssue
   nextModel.cnbEligibleRepos = cnbEligibleRepos
-  nextModel.cnbNewIssueTargetRepo = cnbNewIssueTargetRepo
   nextModel.cnbEmptyState = cnbEmptyState
   nextModel.gitlabEmptyState = gitlabEmptyState
   nextModel.activeGitlabFilter = activeGitlabFilter

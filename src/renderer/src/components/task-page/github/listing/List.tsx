@@ -225,7 +225,7 @@ export function TaskPageGitHubList({
           scrollRef={githubListScrollRef}
           onScroll={(event) => {
             const state = useAppStore.getState()
-            if (state.activeView !== 'tasks' || state.taskPageData.openGitHubWorkItem) {
+            if (state.activeView !== 'tasks' || state.taskPageData.openTaskItemDetail) {
               return
             }
             const scrollTop = event.currentTarget.scrollTop

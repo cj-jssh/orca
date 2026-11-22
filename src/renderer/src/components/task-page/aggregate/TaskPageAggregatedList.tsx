@@ -21,7 +21,6 @@ import {
   buildGitHubTaskItemDetailRef,
   buildGitLabTaskItemDetailRef
 } from '../task-page-source-context'
-import { supportsTaskItemDetail } from '../../../lib/work-items/task-item-detail/task-item-detail-adapters'
 import { PaginationBar } from '../PaginationBar'
 import {
   normalizeTaskPageSize,
@@ -52,8 +51,6 @@ export function TaskPageAggregatedList({
     allLoadedItems,
     gitlabItems,
     cnbItems,
-    openGitHubDetailPage,
-    openGitLabDetailPage,
     openTaskItemDetailPage,
     repos,
     handleUseWorkItem,
@@ -82,7 +79,12 @@ export function TaskPageAggregatedList({
   }, [allLoadedItems, allWorktrees])
 
   const githubCells = useGitHubTaskCells(allLoadedItems, {
-    onOpen: (item) => openGitHubDetailPage(item),
+    onOpen: (item) => {
+      const detailRef = buildGitHubTaskItemDetailRef(item, repos)
+      if (detailRef) {
+        openTaskItemDetailPage(detailRef)
+      }
+    },
     onStart: (item) => handleOpenOrUseGitHubWorkItem(item),
     onStartNew: (item) => handleUseWorkItem(item),
     attachedWorkspaceLabel: (item) => attachedLabelByItemId.get(item.id) ?? null
@@ -141,11 +143,9 @@ export function TaskPageAggregatedList({
           return
         }
         const detailRef = buildGitLabTaskItemDetailRef(item, repos)
-        if (detailRef && supportsTaskItemDetail(detailRef)) {
+        if (detailRef) {
           openTaskItemDetailPage(detailRef)
-          return
         }
-        openGitLabDetailPage(item)
         return
       }
       case 'cnb': {

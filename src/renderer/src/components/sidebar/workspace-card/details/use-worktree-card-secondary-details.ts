@@ -11,6 +11,7 @@ import { translate } from '@/i18n/i18n'
 import { openWorkspaceBrowserTab } from '@/lib/browser/workspace/workspace-browser-tab-open'
 import './WorktreeCardMeta'
 import { hasWorktreeCardDetails } from '../metadata/WorktreeCardMetaBadges'
+import { buildGitHubTaskItemDetailRef } from '@/components/task-page/task-page-source-context'
 import { usePromptCacheCountdownStartedAt } from '../activity/CacheTimer'
 import { useWorktreeAgentRows } from '../activity/useWorktreeAgentRows'
 import type { WorktreeCardSecondaryDetailsInputs } from './worktree-card-secondary-details-inputs'
@@ -83,7 +84,14 @@ export function useWorktreeCardSecondaryDetails({
         author: null,
         repoId: repo.id
       }
-      openTaskPage({ taskSource: 'github', preselectedRepoId: repo.id, openGitHubWorkItem: item })
+      const detailRef = buildGitHubTaskItemDetailRef(item, [repo])
+      if (detailRef) {
+        openTaskPage({
+          taskSource: 'github',
+          preselectedRepoId: repo.id,
+          openTaskItemDetail: detailRef
+        })
+      }
     },
     [hoverIssue, openTaskPage, repo]
   )
@@ -106,7 +114,14 @@ export function useWorktreeCardSecondaryDetails({
         headSha: 'headSha' in review ? review.headSha : undefined,
         repoId: repo.id
       }
-      openTaskPage({ taskSource: 'github', preselectedRepoId: repo.id, openGitHubWorkItem: item })
+      const detailRef = buildGitHubTaskItemDetailRef(item, [repo])
+      if (detailRef) {
+        openTaskPage({
+          taskSource: 'github',
+          preselectedRepoId: repo.id,
+          openTaskItemDetail: detailRef
+        })
+      }
     },
     [hoverReview, openTaskPage, repo]
   )

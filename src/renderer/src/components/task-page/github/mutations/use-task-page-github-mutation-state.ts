@@ -17,7 +17,6 @@ export function useTaskPageGitHubMutationState(model: TaskPageProviderMetadataMo
   const {
     selectedRepos,
     taskSource,
-    githubMode,
     appliedTaskSearch,
     activeTaskPreset,
     setQuietRefreshNonce,
@@ -40,8 +39,8 @@ export function useTaskPageGitHubMutationState(model: TaskPageProviderMetadataMo
       )
     ].sort()
     const repoIds = selectedRepos.map((repo) => repo.id).sort()
-    return `${githubMode}::${hostOrSetupIds.join(',')}::${repoIds.join(',')}::${appliedTaskSearch}`
-  }, [appliedTaskSearch, githubMode, selectedRepos])
+    return `${hostOrSetupIds.join(',')}::${repoIds.join(',')}::${appliedTaskSearch}`
+  }, [appliedTaskSearch, selectedRepos])
   useLayoutEffect(() => {
     setTaskPageGitHubMutationQueryKey(githubWorkItemMutationQueryKey)
   }, [githubWorkItemMutationQueryKey])
@@ -122,7 +121,6 @@ export function useTaskPageGitHubMutationState(model: TaskPageProviderMetadataMo
       scheduleQuietRevalidate()
     }
   }, [
-    githubMode,
     githubWorkItemMutation.softHiddenItemKeys,
     githubWorkItemMutationQueryKey,
     scheduleQuietRevalidate,

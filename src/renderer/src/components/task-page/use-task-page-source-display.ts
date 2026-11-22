@@ -1,9 +1,7 @@
 import type { TaskPageGitHubCacheReconciliationModel } from './github/cache/use-task-page-github-cache-reconciliation'
 import { useMemo } from 'react'
 import type { GitHubTaskKind } from '../../../../shared/work-items/task-github-search'
-import { buildGitHubRepoUrl } from '../../../../shared/github/repositories/links'
 import { getTaskSourceContextSummary } from './source-selection/task-source-context-summary'
-import { getGitHubProjectSourceSummary } from './task-page-source-context'
 
 type TaskPageSourceDisplayInput = TaskPageGitHubCacheReconciliationModel & {
   activeGithubTaskKind: GitHubTaskKind
@@ -13,15 +11,11 @@ type TaskPageSourceDisplayInput = TaskPageGitHubCacheReconciliationModel & {
 export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInput>(model: Model) {
   const {
     taskSource,
-    githubMode,
     sourceOptions,
     selectedRepos,
-    perRepoSourceState,
     githubSourceDisplayState,
     taskSourceRepoContexts,
     taskSourceHostAvailability,
-    accountBackedTaskSourceHostId,
-    hostRegistryById,
     hostLabelById,
     activeGithubTaskKind
   } = model
@@ -37,14 +31,6 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
   const taskSourceContextSummary = useMemo(() => {
     const providerLabel =
       sourceOptions.find((source) => source.id === taskSource)?.label ?? taskSource
-    if (taskSource === 'github' && githubMode === 'project') {
-      return getGitHubProjectSourceSummary({
-        providerLabel,
-        hostId: accountBackedTaskSourceHostId,
-        host: hostRegistryById.get(accountBackedTaskSourceHostId),
-        hostLabelById
-      })
-    }
     return getTaskSourceContextSummary({
       provider: taskSource,
       providerLabel,
@@ -61,38 +47,15 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
       selectedRepoCount: selectedRepos.length
     })
   }, [
-    accountBackedTaskSourceHostId,
     githubActiveSources,
-    githubMode,
     hostLabelById,
-    hostRegistryById,
     selectedRepos.length,
     sourceOptions,
     taskSource,
     taskSourceHostAvailability,
     taskSourceRepoContexts
   ])
-  const selectedGitHubRepoExternalLink = useMemo(() => {
-    if (selectedRepos.length !== 1) {
-      return null
-    }
-    const [repo] = selectedRepos
-    // Why: Projects keeps its selected-repository shortcut; Issues/PRs open exactly the listed source.
-    const projectSources =
-      githubMode === 'project'
-        ? perRepoSourceState.find((state) => state.repoId === repo.id)?.sources
-        : null
-    const slug =
-      githubMode === 'project'
-        ? activeGithubTaskKind === 'issues'
-          ? (projectSources?.issues ?? projectSources?.prs)
-          : (projectSources?.prs ?? projectSources?.issues)
-        : githubActiveSources[0]
-    const url = buildGitHubRepoUrl(slug)
-    return url && slug ? { url, label: `${slug.owner}/${slug.repo}` } : null
-  }, [activeGithubTaskKind, githubActiveSources, githubMode, perRepoSourceState, selectedRepos])
   return Object.assign(model, {
-    taskSourceContextSummary,
-    selectedGitHubRepoExternalLink
+    taskSourceContextSummary
   })
 }

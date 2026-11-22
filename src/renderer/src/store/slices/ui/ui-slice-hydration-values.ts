@@ -29,9 +29,6 @@ export function sanitizeTaskResumeState(value: unknown): TaskResumeState | undef
   }
   const input = value as Record<string, unknown>
   const next: TaskResumeState = {}
-  if (input.githubMode === 'items' || input.githubMode === 'project') {
-    next.githubMode = input.githubMode
-  }
   if (input.githubItemsPreset === null) {
     next.githubItemsPreset = null
   } else if (

@@ -36,7 +36,7 @@ export function useTaskPagePRCheckHydration(
   filteredWorkItems: GitHubWorkItem[],
   showPRManagementColumns: boolean
 ) {
-  const { repos, fetchPRChecks, taskSource, githubMode, patchTaskPageWorkItemRows } = model
+  const { repos, fetchPRChecks, taskSource, patchTaskPageWorkItemRows } = model
   const sourceContracts = useMemo(
     () =>
       model.selectedRepos.map((repo) => {
@@ -218,12 +218,12 @@ export function useTaskPagePRCheckHydration(
     ]
   )
   useEffect(() => {
-    if (taskSource !== 'github' || githubMode !== 'items' || !showPRManagementColumns) {
+    if (taskSource !== 'github' || !showPRManagementColumns) {
       return
     }
     for (const item of filteredWorkItems.slice(0, PR_CHECKS_EAGER_PREFETCH_LIMIT)) {
       ensurePRChecksLoaded(item)
     }
-  }, [ensurePRChecksLoaded, filteredWorkItems, githubMode, showPRManagementColumns, taskSource])
+  }, [ensurePRChecksLoaded, filteredWorkItems, showPRManagementColumns, taskSource])
   return ensurePRChecksLoaded
 }

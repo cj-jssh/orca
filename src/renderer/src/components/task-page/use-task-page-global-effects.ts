@@ -1,7 +1,7 @@
-import type { TaskPageGitHubIssueCreationModel } from './github/issue-creation/use-task-page-github-issue-creation'
+import type { TaskPageWorkspaceActionsModel } from './use-task-page-workspace-actions'
 import { useEffect } from 'react'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
-export function useTaskPageGlobalEffects(model: TaskPageGitHubIssueCreationModel) {
+export function useTaskPageGlobalEffects(model: TaskPageWorkspaceActionsModel) {
   const {
     closeTaskPage,
     activeModal,
@@ -11,14 +11,12 @@ export function useTaskPageGlobalEffects(model: TaskPageGitHubIssueCreationModel
     expectedPreflightContextKey,
     githubListPending,
     tasksRefreshing,
-    tasksFiltering,
-    dialogWorkItem,
-    newIssueOpen
+    tasksFiltering
   } = model
   const githubTasksBusy = githubListPending || tasksRefreshing || tasksFiltering
   useEffect(() => {
     // Why: when a modal is open, let it own Esc dismissal.
-    if (dialogWorkItem || newIssueOpen || activeModal !== 'none') {
+    if (activeModal !== 'none') {
       return
     }
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -55,7 +53,7 @@ export function useTaskPageGlobalEffects(model: TaskPageGitHubIssueCreationModel
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [activeModal, closeTaskPage, dialogWorkItem, newIssueOpen])
+  }, [activeModal, closeTaskPage])
   useEffect(() => {
     if (!preflightStatusCurrent || !preflightStatusChecked) {
       void refreshPreflightStatus()

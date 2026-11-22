@@ -56,7 +56,6 @@ export function runTaskPageGitHubQuietRefresh(model: TaskPageGitHubQuietRefreshP
     return
   }
   // Why visible, not active: the panel loads every source configured under Integrations.
-  // Why not githubMode: Projects is a separate surface, not a reason to stop fetching rows.
   if (!visibleTaskProviders.includes('github') || selectedRepos.length === 0) {
     return
   }

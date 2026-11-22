@@ -4,6 +4,8 @@ import { getWorkItemRepo } from '@/lib/work-items/work-item-repo-row'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { formatPRDelta } from '../../task-page-pr-delta-summary'
+import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
+import { buildGitHubTaskItemDetailRef } from '../../task-page-source-context'
 import {
   isTaskPageGitHubDraftPR,
   getTaskPageGitHubPRIconTone
@@ -55,7 +57,7 @@ export function TaskPageGitHubRows({
     repos,
     allWorktrees,
     selectedRepos,
-    openGitHubDetailPage,
+    openTaskItemDetailPage,
     githubWorkItemMutation,
     filteredWorkItems,
     showGitHubTaskSkeletons,
@@ -65,6 +67,12 @@ export function TaskPageGitHubRows({
     handleUseWorkItem,
     handleOpenOrUseGitHubWorkItem
   } = model
+  const openGithubRow = (item: GitHubWorkItem) => {
+    const detailRef = buildGitHubTaskItemDetailRef(item, repos)
+    if (detailRef) {
+      openTaskItemDetailPage(detailRef)
+    }
+  }
   return (
     <div className="divide-y divide-border/40">
       {!showGitHubTaskSkeletons &&
@@ -126,11 +134,11 @@ export function TaskPageGitHubRows({
               key={`${item.repoId}:${item.repoHostId ?? ''}:${item.id}`}
               role="button"
               tabIndex={0}
-              onClick={() => openGitHubDetailPage(item)}
+              onClick={() => openGithubRow(item)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault()
-                  openGitHubDetailPage(item)
+                  openGithubRow(item)
                 }
               }}
               className={cn(
@@ -232,7 +240,7 @@ export function TaskPageGitHubRows({
                   <div className="flex min-w-0 items-center">
                     <PRChecksCell
                       item={item}
-                      onOpen={() => openGitHubDetailPage(item, 'checks')}
+                      onOpen={() => openGithubRow(item)}
                       onLoadChecks={() => ensurePRChecksLoaded(item)}
                     />
                   </div>

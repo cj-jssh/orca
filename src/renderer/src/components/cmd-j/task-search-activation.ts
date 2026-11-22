@@ -19,6 +19,10 @@ import {
   type TaskSourceContext
 } from '../../../../shared/work-items/task-source-context'
 import type { CmdJTaskSearchResult } from './task-search-results'
+import {
+  buildGitHubTaskItemDetailRef,
+  buildGitLabTaskItemDetailRef
+} from '@/components/task-page/task-page-source-context'
 
 function sourceMatches(source: TaskSourceContext, target: TaskSourceContext): boolean {
   if (source.provider !== target.provider || source.hostId !== target.hostId) {
@@ -90,22 +94,20 @@ export function openCmdJTask(result: CmdJTaskSearchResult, createWorkspace = fal
     )
     return
   }
-  const common = {
-    taskSource: task.provider,
-    ...(result.initialRepoId ? { preselectedRepoId: result.initialRepoId } : {})
+  // The shared detail page routes by ref; the row object rides along for the host's sections.
+  const ref =
+    task.provider === 'github'
+      ? buildGitHubTaskItemDetailRef(task.issue, state.repos)
+      : buildGitLabTaskItemDetailRef(task.issue, state.repos)
+  if (!ref) {
+    return
   }
   state.openTaskPage(
-    task.provider === 'github'
-      ? {
-          ...common,
-          openGitHubWorkItem: task.issue,
-          openGitHubSourceContext: result.sourceContext
-        }
-      : {
-          ...common,
-          openGitLabWorkItem: task.issue,
-          openGitLabSourceContext: result.sourceContext
-        },
+    {
+      taskSource: ref.provider,
+      ...(ref.repoId ? { preselectedRepoId: ref.repoId } : {}),
+      openTaskItemDetail: ref
+    },
     { recordTasksInteraction: false }
   )
 }

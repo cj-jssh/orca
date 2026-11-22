@@ -27,7 +27,6 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     initialTaskQuery,
     taskSource,
     taskResumeApplied,
-    githubMode,
     taskView
   } = model
   const collections = useAppStore((s) => s.githubSourceCollections)
@@ -42,9 +41,7 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     selectedRepos.map(githubTaskBinding),
     ownerContexts
   ])
-  const [taskSearchInput, setTaskSearchInput] = useState(initialTaskQuery)
   const [appliedTaskSearch, setAppliedTaskSearch] = useState(initialTaskQuery)
-  const taskSearchInputRef = useRef<HTMLInputElement>(null)
   const [activeTaskPreset, setActiveTaskPreset] = useState<TaskViewPresetId | null>(
     defaultTaskViewPreset
   )
@@ -87,7 +84,6 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     }
     setActiveTaskPreset(null)
     setAppliedTaskSearch((current) => applyTaskViewToGitHubQuery(current, taskView))
-    setTaskSearchInput((current) => applyTaskViewToGitHubQuery(current, taskView))
     setTaskRefreshNonce((current) => current + 1)
   }, [activeTaskPreset, appliedTaskSearch, taskView, taskViewKey])
   // Distinguish explicit refresh nonce changes from repo/filter reruns while the nonce is already positive.
@@ -158,7 +154,6 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     collections,
     selectedRepos,
     currentPage,
-    githubMode,
     githubResumeContextKey,
     pages,
     taskResumeApplied,
@@ -172,8 +167,7 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   useLayoutEffect(() => {
     if (
       taskSource !== 'github' ||
-      githubMode !== 'items' ||
-      pageData.openGitHubWorkItem ||
+      pageData.openTaskItemDetail ||
       pendingGithubScrollRestoreRef.current !== null
     ) {
       return
@@ -183,12 +177,12 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
       page: currentPage,
       scrollTop: githubListScrollTopRef.current
     }
-  }, [currentPage, githubMode, githubResumeContextKey, pageData.openGitHubWorkItem, taskSource])
+  }, [currentPage, githubResumeContextKey, pageData.openTaskItemDetail, taskSource])
   useEffect(
     () => () => {
       const position = taskListPositionRef.current
       const state = useAppStore.getState()
-      if (position && !state.taskPageData.openGitHubWorkItem) {
+      if (position && !state.taskPageData.openTaskItemDetail) {
         state.setTaskListPosition({
           contextKey: position.contextKey,
           page: position.page,
@@ -210,18 +204,14 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     workItemsInvalidationNonce,
     taskRefreshNonce,
     taskSource,
-    githubMode,
     taskResumeApplied
   ])
 
   // Why: the dialog's "Use" button routes through the same direct-launch flow as the row-level "Use" CTA so behavior is consistent regardless of entry point.
   return Object.assign(model, {
     selectedReposKey,
-    taskSearchInput,
-    setTaskSearchInput,
     appliedTaskSearch,
     setAppliedTaskSearch,
-    taskSearchInputRef,
     activeTaskPreset,
     setActiveTaskPreset,
     tasksLoading,

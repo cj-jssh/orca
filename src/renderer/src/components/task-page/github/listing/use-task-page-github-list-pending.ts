@@ -30,7 +30,6 @@ export function useTaskPageGitHubListPending(
       | 'selectedRepos'
       | 'taskSource'
       | 'visibleTaskProviders'
-      | 'githubMode'
       | 'tasksLoading'
       | 'landingRequestKey'
       | 'selectedWorkItemsCacheEntries'

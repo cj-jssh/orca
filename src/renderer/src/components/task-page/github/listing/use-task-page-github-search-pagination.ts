@@ -10,11 +10,6 @@ import {
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { overlayPendingOnTaskPagePages } from '@/components/task-page/github/mutations/task-page-github-work-item-mutation-pages'
-import {
-  scopeGitHubTaskSearch,
-  taskViewFromGitHubQuery
-} from '../../../../../../shared/work-items/task-github-search'
-import { useGitHubTaskSearchCommit } from '@/components/task-page/github/listing/use-github-task-search-commit'
 import { getTaskPageGitHubRepoArgs } from '@/components/task-page/task-page-source-context'
 export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProjectionModel) {
   const {
@@ -22,11 +17,8 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
     selectedRepos,
     githubSearchPersistReadyRef,
     taskResumeApplied,
-    taskSearchInput,
     appliedTaskSearch,
-    setAppliedTaskSearch,
     activeTaskPreset,
-    setTasksFiltering,
     paginationGenerationRef,
     githubPerRepoPageLimit,
     githubPageSize,
@@ -42,10 +34,6 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
     setProvenPageLimit,
     countedTotalPagesRef,
     fetchWorkItemsNextPage,
-    activeGithubTaskKind,
-    taskView,
-    setTaskView,
-    setTaskPage,
     unreachableTaskSourceHostIds
   } = model
   // Why: load only the clicked page so a high-page jump doesn't exhaust GitHub's Search API rate bucket.
@@ -178,34 +166,6 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
       setPages
     ]
   )
-  const commitTaskSearch = useCallback(
-    (value: string): void => {
-      const scoped = scopeGitHubTaskSearch(value, activeGithubTaskKind)
-      if (scoped !== appliedTaskSearch) {
-        setTasksFiltering(true)
-      }
-      setAppliedTaskSearch(scoped)
-      // Why: a typed `is:pr` (or a login that names @me) is a change of the panel's view, so the
-      // chips must follow the query instead of describing a different one.
-      setTaskView(taskViewFromGitHubQuery(activeTaskPreset, scoped, taskView))
-      setTaskPage(0)
-    },
-    [
-      activeGithubTaskKind,
-      activeTaskPreset,
-      appliedTaskSearch,
-      setTasksFiltering,
-      setAppliedTaskSearch,
-      setTaskView,
-      setTaskPage,
-      taskView
-    ]
-  )
-  useGitHubTaskSearchCommit({
-    enabled: taskResumeApplied,
-    onCommit: commitTaskSearch,
-    value: taskSearchInput
-  })
   useEffect(() => {
     if (!taskResumeApplied) {
       return
@@ -228,10 +188,8 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
   ])
   const nextModel = model as typeof model & {
     handleLoadNextPage: typeof handleLoadNextPage
-    commitTaskSearch: typeof commitTaskSearch
   }
   nextModel.handleLoadNextPage = handleLoadNextPage
-  nextModel.commitTaskSearch = commitTaskSearch
   return nextModel
 }
 export type TaskPageGitHubSearchPaginationModel = ReturnType<

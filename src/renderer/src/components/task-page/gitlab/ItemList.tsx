@@ -15,7 +15,6 @@ export function TaskPageGitLabItemList({
     gitlabError,
     gitlabEmptyState,
     displayedGitLabItems,
-    openGitLabDetailPage,
     openTaskItemDetailPage,
     repos,
     handleUseGitLabItem,
@@ -51,9 +50,7 @@ export function TaskPageGitLabItemList({
         const detailRef = buildGitLabTaskItemDetailRef(item, repos)
         if (detailRef) {
           openTaskItemDetailPage(detailRef)
-          return
         }
-        openGitLabDetailPage(item)
       }}
     />
   )

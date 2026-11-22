@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink, FileText, LoaderCircle } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { jobStatusTone } from '@/components/gitlab-item-dialog/gitlab-item-dialog-parts'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import { cn } from '@/lib/class-names'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -117,6 +116,30 @@ export function useGitLabTaskItemDetailSlots(
     }
   ]
   return { tabs }
+}
+
+// Keep status tones in the renderer to avoid importing the main-process mapper.
+function jobStatusTone(status: string): string {
+  switch (status) {
+    case 'success':
+      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+    case 'failed':
+      return 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+    case 'running':
+    case 'pending':
+    case 'created':
+    case 'preparing':
+    case 'waiting_for_resource':
+    case 'scheduled':
+      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+    case 'warning':
+    case 'manual':
+      return 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+    case 'canceled':
+    case 'skipped':
+    default:
+      return 'bg-muted text-muted-foreground'
+  }
 }
 
 function GitLabPipelineBody({

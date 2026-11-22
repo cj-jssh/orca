@@ -19,8 +19,6 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
     taskResumeAppliedRef,
     setTaskResumeApplied,
     setTaskView,
-    setGithubMode,
-    setTaskSearchInput,
     setAppliedTaskSearch,
     setActiveTaskPreset
   } = model
@@ -35,9 +33,6 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
       )
     )
     setRepoSelection(resolvedInitialSelection)
-    // Why always items: Projects is a separate surface, not a task source, so a profile that
-    // left it selected must not make the panel open on something other than the merged list.
-    setGithubMode('items')
     const preset = taskResumeState?.githubItemsPreset
     const restoredPreset =
       preset === null ? null : normalizeGitHubTaskPreset(preset ?? settings.defaultTaskViewPreset)
@@ -45,7 +40,6 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
       preset === null
         ? (taskResumeState?.githubItemsQuery ?? '')
         : getTaskPresetQuery(restoredPreset ?? 'issues')
-    setTaskSearchInput(query)
     setAppliedTaskSearch(query)
     setActiveTaskPreset(restoredPreset)
     // Why from the query: the saved query already says which state/kind/involvement was open, so
@@ -62,13 +56,11 @@ export function useTaskPageResumeRestoration(model: TaskPageDetailRoutingModel) 
     resolvedInitialSelection,
     taskResumeState,
     visibleTaskProviders,
-    setTaskSearchInput,
     setActiveTaskPreset,
     taskResumeAppliedRef,
     setAppliedTaskSearch,
     setTaskSource,
     setRepoSelection,
-    setGithubMode,
     setTaskView,
     setTaskResumeApplied
   ])

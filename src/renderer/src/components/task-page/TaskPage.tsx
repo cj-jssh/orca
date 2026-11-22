@@ -7,7 +7,6 @@ import { useTaskPageProviderState } from './use-task-page-provider-state'
 import { useTaskPageGitHubListState } from './github/listing/use-task-page-github-list-state'
 import { useTaskPageGitHubDetail } from './github/use-task-page-github-detail'
 import { useTaskPageGitHubCacheReconciliation } from './github/cache/use-task-page-github-cache-reconciliation'
-import { useTaskPageGitHubIssueDraft } from './github/issue-creation/use-task-page-github-issue-draft'
 import { useTaskPageDetailRouting } from './use-task-page-detail-routing'
 import { useTaskPageResumeRestoration } from './use-task-page-resume-restoration'
 import { useTaskPageProviderMetadata } from './use-task-page-provider-metadata'
@@ -18,9 +17,7 @@ import { useTaskPageGitHubListProjection } from './github/listing/use-task-page-
 import { useTaskPageGitHubSearchPagination } from './github/listing/use-task-page-github-search-pagination'
 import { useTaskPageGitHubLandingRefresh } from './github/refresh/use-task-page-github-landing-refresh'
 import { useTaskPageGitHubQuietRefresh } from './github/refresh/use-task-page-github-quiet-refresh'
-import { useTaskPageSearchActions } from './use-task-page-search-actions'
 import { useTaskPageWorkspaceActions } from './use-task-page-workspace-actions'
-import { useTaskPageGitHubIssueCreation } from './github/issue-creation/use-task-page-github-issue-creation'
 import { useTaskPageGlobalEffects } from './use-task-page-global-effects'
 import { useTaskPageComposerActions } from './use-task-page-composer-actions'
 import { TaskPageSurface } from './Surface'
@@ -34,21 +31,18 @@ export default function TaskPage(): React.JSX.Element {
   const stage6 = useTaskPageGitHubListState(stage5)
   const stage7 = useTaskPageGitHubDetail(stage6)
   const stage8 = useTaskPageGitHubCacheReconciliation(stage7)
-  const stage9 = useTaskPageGitHubIssueDraft(stage8)
-  const stage10 = useTaskPageDetailRouting(stage9)
-  const stage11 = useTaskPageResumeRestoration(stage10)
-  const stage12 = useTaskPageProviderMetadata(stage11)
-  const stage13 = useTaskPageGitHubMutationState(stage12)
-  const stage14 = useTaskPageGitHubListProjection(stage13)
-  const stage15 = useTaskPageGitHubSearchPagination(stage14)
-  const stage16 = useTaskPageGitHubLandingRefresh(stage15)
-  const stage17 = useTaskPageGitHubQuietRefresh(stage16)
-  const stage18 = useTaskPageSearchActions(stage17)
-  const stage19 = useTaskPageWorkspaceActions(stage18)
-  const stage20 = useTaskPageGitHubIssueCreation(stage19)
-  const stage21 = useTaskPageGlobalEffects(stage20)
-  const stage22 = useTaskPageComposerActions(stage21)
-  const stage23 = useTaskPageCnbActions(stage22)
-  const model = useTaskPageAggregation(stage23)
+  const stage9 = useTaskPageDetailRouting(stage8)
+  const stage10 = useTaskPageResumeRestoration(stage9)
+  const stage11 = useTaskPageProviderMetadata(stage10)
+  const stage12 = useTaskPageGitHubMutationState(stage11)
+  const stage13 = useTaskPageGitHubListProjection(stage12)
+  const stage14 = useTaskPageGitHubSearchPagination(stage13)
+  const stage15 = useTaskPageGitHubLandingRefresh(stage14)
+  const stage16 = useTaskPageGitHubQuietRefresh(stage15)
+  const stage17 = useTaskPageWorkspaceActions(stage16)
+  const stage18 = useTaskPageGlobalEffects(stage17)
+  const stage19 = useTaskPageComposerActions(stage18)
+  const stage20 = useTaskPageCnbActions(stage19)
+  const model = useTaskPageAggregation(stage20)
   return <TaskPageSurface model={model} />
 }

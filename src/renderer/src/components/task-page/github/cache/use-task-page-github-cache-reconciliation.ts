@@ -71,7 +71,7 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
     [selectedRepos, perRepoSourceState]
   )
   useEffect(() => {
-    // Why not taskSource/githubMode: GitHub rows load for the merged panel too, so their cache
+    // Why not taskSource: GitHub rows load for the merged panel too, so their cache
     // reconciliation cannot depend on GitHub being the tab that happens to be selected.
     if (selectedRepos.length === 0) {
       return

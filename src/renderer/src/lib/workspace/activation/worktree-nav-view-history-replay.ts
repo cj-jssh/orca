@@ -1,5 +1,9 @@
 import { useAppStore } from '@/store/index'
 import type { WorktreeNavHistoryViewEntry } from '@/store/slices/ui/workspace-navigation-history'
+import {
+  buildGitHubTaskItemDetailRef,
+  buildGitLabTaskItemDetailRef
+} from '@/components/task-page/task-page-source-context'
 
 // Replay via setActiveView: open*Page would mutate previousViewBefore* or duplicate history (navigateToIndex).
 export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): void {
@@ -23,14 +27,8 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
   if (entry === 'tasks') {
     useAppStore.setState((state) => ({
       activeView: 'tasks',
-      githubTaskDrawerWorkItem: null,
       taskPageData: {
         ...state.taskPageData,
-        openGitHubWorkItem: undefined,
-        openGitHubSourceContext: undefined,
-        openGitHubInitialTab: undefined,
-        openGitLabWorkItem: undefined,
-        openGitLabSourceContext: undefined,
         openTaskItemDetail: undefined
       }
     }))
@@ -39,53 +37,29 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
   if (entry.source === 'neutral') {
     useAppStore.setState((state) => ({
       activeView: 'tasks',
-      githubTaskDrawerWorkItem: null,
       taskPageData: {
         ...state.taskPageData,
         taskSource: entry.ref.provider,
         preselectedRepoId: entry.ref.repoId ?? undefined,
-        openGitHubWorkItem: undefined,
-        openGitHubSourceContext: undefined,
-        openGitHubInitialTab: undefined,
-        openGitLabWorkItem: undefined,
-        openGitLabSourceContext: undefined,
         openTaskItemDetail: entry.ref
       }
     }))
     return
   }
-  if (entry.source === 'github') {
-    useAppStore.setState((state) => ({
-      activeView: 'tasks',
-      taskPageData: {
-        ...state.taskPageData,
-        taskSource: 'github',
-        preselectedRepoId: entry.workItem.repoId,
-        openGitHubWorkItem: entry.workItem,
-        openGitHubSourceContext: entry.sourceContext,
-        openGitHubInitialTab: entry.initialTab,
-        openGitLabWorkItem: undefined,
-        openGitLabSourceContext: undefined,
-        openTaskItemDetail: undefined
-      }
-    }))
-    return
-  }
-  if (entry.source === 'gitlab') {
-    useAppStore.setState((state) => ({
-      activeView: 'tasks',
-      githubTaskDrawerWorkItem: null,
-      taskPageData: {
-        ...state.taskPageData,
-        taskSource: 'gitlab',
-        preselectedRepoId: entry.workItem.repoId,
-        openGitHubWorkItem: undefined,
-        openGitHubSourceContext: undefined,
-        openGitHubInitialTab: undefined,
-        openGitLabWorkItem: entry.workItem,
-        openGitLabSourceContext: entry.sourceContext,
-        openTaskItemDetail: undefined
-      }
-    }))
-  }
+  // Legacy github/gitlab history entries predate the neutral ref; rebuild it so old
+  // Back/Forward stacks still land on the shared detail page.
+  const repos = useAppStore.getState().repos
+  const ref =
+    entry.source === 'github'
+      ? buildGitHubTaskItemDetailRef(entry.workItem, repos)
+      : buildGitLabTaskItemDetailRef(entry.workItem, repos)
+  useAppStore.setState((state) => ({
+    activeView: 'tasks',
+    taskPageData: {
+      ...state.taskPageData,
+      taskSource: entry.source,
+      preselectedRepoId: entry.workItem.repoId,
+      openTaskItemDetail: ref ?? undefined
+    }
+  }))
 }

@@ -55,7 +55,9 @@ export function TaskPageNewIssueDialog({
   const {
     newIssuePanelOpen,
     setNewIssuePanelOpen,
-    eligibleRepos,
+    // Why selected, not eligible: the project picker defines what the panel is about, so a
+    // repo outside it has no business appearing as a filing target.
+    selectedRepos,
     settings,
     repos,
     setTaskRefreshNonce,
@@ -65,11 +67,11 @@ export function TaskPageNewIssueDialog({
   const sourceLabels = useMemo(() => getSourceOptions(), [])
   const targets = useMemo<FileTarget[]>(
     () =>
-      eligibleRepos.flatMap((repo) => {
+      selectedRepos.flatMap((repo) => {
         const provider = getTaskPageRepoProvider(repo)
         return provider ? [{ repo, provider }] : []
       }),
-    [eligibleRepos]
+    [selectedRepos]
   )
   const [repoId, setRepoId] = useState<string | null>(null)
   const [title, setTitle] = useState('')

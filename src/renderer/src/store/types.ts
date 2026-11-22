@@ -40,7 +40,6 @@ import type { PinnedTabCloseConfirmSlice } from './slices/tabs/pinned-tab-close-
 import type { RecentlyClosedTerminalTabsSlice } from './terminals/tabs/recently-closed-terminal-tabs'
 import type { RecentlyClosedTabsSlice } from './slices/tabs/recently-closed-tabs'
 import type { OrcaProfilesSlice } from './slices/orca-profiles/create-orca-profiles-slice'
-import type { NewIssueDraftSlice } from './slices/task-creation/new-issue-draft'
 import type { FeedbackDraftSlice } from './slices/feedback/feedback-draft'
 import type { TaskCreationDraftsSlice } from './slices/task-creation/task-creation-drafts'
 import type { RemoteServerUpdatesSlice } from './slices/runtime-host-updates/remote-server-updates'
@@ -91,7 +90,6 @@ export type AppState = RepoSlice &
   RecentlyClosedTerminalTabsSlice &
   RecentlyClosedTabsSlice &
   OrcaProfilesSlice &
-  NewIssueDraftSlice &
   FeedbackDraftSlice &
   TaskCreationDraftsSlice &
   RemoteServerUpdatesSlice &

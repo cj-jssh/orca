@@ -28,7 +28,6 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
     taskPageData: {},
     taskResumeState: undefined,
     taskListPosition: null,
-    githubTaskDrawerWorkItem: null,
     newWorkspaceDraft: null,
     openTaskPage: (data = {}, options = {}) => {
       if (options.recordTasksInteraction !== false) {
@@ -43,12 +42,6 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
           }
         }))
         get().recordFeatureInteraction?.('tasks')
-      }
-      if (data.openGitHubWorkItem) {
-        get().recordFeatureInteraction?.('github-tasks')
-      }
-      if (data.openGitLabWorkItem) {
-        get().recordFeatureInteraction?.('gitlab-tasks')
       }
       if (data.openTaskItemDetail) {
         // Why the switch: interaction ids are a closed catalog, so a template string cannot name one.
@@ -65,28 +58,13 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
         }
       }
       // Why: record a Tasks visit in shared back/forward history; all task-source variants collapse to one deduped 'tasks' entry.
-      const detailEntry = data.openGitHubWorkItem
+      const detailEntry = data.openTaskItemDetail
         ? ({
             kind: 'task-detail',
-            source: 'github',
-            workItem: data.openGitHubWorkItem,
-            sourceContext: data.openGitHubSourceContext,
-            initialTab: data.openGitHubInitialTab
+            source: 'neutral',
+            ref: data.openTaskItemDetail
           } as const)
-        : data.openGitLabWorkItem
-          ? ({
-              kind: 'task-detail',
-              source: 'gitlab',
-              workItem: data.openGitLabWorkItem,
-              sourceContext: data.openGitLabSourceContext
-            } as const)
-          : data.openTaskItemDetail
-            ? ({
-                kind: 'task-detail',
-                source: 'neutral',
-                ref: data.openTaskItemDetail
-              } as const)
-            : null
+        : null
       const currentEntry = get().worktreeNavHistory[get().worktreeNavHistoryIndex]
       const currentIsTaskStack =
         currentEntry === 'tasks' ||
@@ -117,8 +95,7 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
         data.taskSource ?? state.settings?.defaultTaskSource,
         visibleTaskProviders
       )
-      const resolvedMode = state.taskResumeState?.githubMode ?? 'items'
-      if (resolvedSource === 'github' && resolvedMode === 'items') {
+      if (resolvedSource === 'github') {
         const eligibleRepos = state.repos.filter((repo) => isGitRepoKind(repo) && repo.path)
         const selectedRepos = (() => {
           const preferred = data.preselectedRepoId
@@ -145,11 +122,7 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
             : presetToQuery(resume?.githubItemsPreset ?? defaultPreset)
         for (const repo of selectedRepos) {
           state.prefetchWorkItems(repo.id, repo.path, PER_REPO_FETCH_LIMIT, query, {
-            sourceContext:
-              data.openGitHubSourceContext?.provider === 'github' &&
-              data.openGitHubSourceContext.repoId === repo.id
-                ? data.openGitHubSourceContext
-                : null
+            sourceContext: null
           })
         }
       }
@@ -161,7 +134,6 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
         return { taskResumeState: next }
       }),
     setTaskListPosition: (taskListPosition) => set({ taskListPosition }),
-    setGithubTaskDrawerWorkItem: (item) => set({ githubTaskDrawerWorkItem: item }),
     closeTaskPage: () =>
       set((state) => {
         // Leaving Tasks must rewind its parked history entry or Back/Forward does nothing; retain index zero if alone.
@@ -181,7 +153,6 @@ export function createUiTaskActions(set: UISliceSet, get: UISliceGet): Partial<U
         return {
           activeView: state.previousViewBeforeTasks,
           taskPageData: {},
-          githubTaskDrawerWorkItem: null,
           worktreeNavHistoryIndex: nextHistoryIndex
         }
       })

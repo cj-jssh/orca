@@ -4,7 +4,6 @@ import { z } from 'zod'
  * Only add cross-version state here; per-device view preferences belong in local storage. */
 export const TaskResumeState = z
   .object({
-    githubMode: z.enum(['items', 'project']).optional(),
     githubItemsPreset: z.string().nullable().optional(),
     githubItemsQuery: z.string().optional(),
     githubProjectHiddenFieldIdsByView: z.record(z.string(), z.array(z.string())).optional()
