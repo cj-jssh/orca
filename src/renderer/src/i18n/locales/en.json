@@ -3933,7 +3933,6 @@
         "cnbIssueCreated": "Opened issue #{{value0}}",
         "noMatchingTasksTitle": "No matching tasks",
         "noMatchingTasksDescription": "No work from the linked sources matches this view.",
-        "pageSizeLabel": "Per page",
         "sourceFilterAll": "All sources",
         "sourceFilterLabel": "Filter by source",
         "newIssueTitle": "New issue",

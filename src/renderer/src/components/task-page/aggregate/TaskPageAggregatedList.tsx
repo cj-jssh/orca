@@ -22,10 +22,6 @@ import {
   buildGitLabTaskItemDetailRef
 } from '../task-page-source-context'
 import { PaginationBar } from '../PaginationBar'
-import {
-  normalizeTaskPageSize,
-  TASK_PAGE_SIZE_OPTIONS
-} from '../../../../../shared/work-items/task-page-pagination'
 
 /**
  * The merged list for every linked source.
@@ -46,8 +42,6 @@ export function TaskPageAggregatedList({
     taskView,
     taskPage,
     setTaskPage,
-    taskPageSize,
-    setTaskPageSize,
     allLoadedItems,
     gitlabItems,
     cnbItems,
@@ -186,8 +180,8 @@ export function TaskPageAggregatedList({
           onRowActivate={activate}
         />
       </div>
-      {/* Why: explicit paging, and a page size the person chose — the merged list collects
-          from every source up to this page's prefix when the page changes. */}
+      {/* Why: explicit paging — the merged list collects from every source up to this
+          page's prefix when the page changes. */}
       <div className="flex-none border-t border-border/50 bg-background">
         <PaginationBar
           currentPage={taskPage}
@@ -195,25 +189,6 @@ export function TaskPageAggregatedList({
           loadingTarget={null}
           onPageChange={setTaskPage}
         />
-        <div className="flex items-center justify-end gap-2 px-4 pb-3 text-[11px] text-muted-foreground">
-          <label htmlFor="task-page-size">
-            {t('auto.components.TaskPage.pageSizeLabel', 'Per page')}
-          </label>
-          <select
-            id="task-page-size"
-            value={taskPageSize}
-            onChange={(event) =>
-              setTaskPageSize(normalizeTaskPageSize(Number(event.currentTarget.value)))
-            }
-            className="rounded-md border border-border/50 bg-transparent px-1.5 py-0.5 text-[11px]"
-          >
-            {TASK_PAGE_SIZE_OPTIONS.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
     </div>
   )

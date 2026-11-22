@@ -8,11 +8,7 @@ import {
   type TaskView
 } from '../../../../shared/work-items/task-view-state'
 import { taskViewFromGitHubQuery } from '../../../../shared/work-items/task-github-search'
-import {
-  DEFAULT_TASK_PAGE_SIZE,
-  normalizeTaskPageSize,
-  type TaskPageSize
-} from '../../../../shared/work-items/task-page-pagination'
+import { DEFAULT_TASK_PAGE_SIZE } from '../../../../shared/work-items/task-page-pagination'
 import type {
   CnbIssueFilter,
   CnbIssueScope
@@ -107,12 +103,8 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   const [taskSourceFilter, setTaskSourceFilter] = useState<TaskProvider[]>([])
   // The merged list pages explicitly: a page number plus how many rows one page holds.
   const [taskPage, setTaskPageState] = useState(0)
-  const [taskPageSize, setTaskPageSizeState] = useState<TaskPageSize>(DEFAULT_TASK_PAGE_SIZE)
-  const setTaskPageSize = useCallback((size: TaskPageSize): void => {
-    setTaskPageSizeState(normalizeTaskPageSize(size))
-    // Why: a smaller page may leave the current one past the end.
-    setTaskPageState(0)
-  }, [])
+  // Fixed reading rhythm: the panel pages at twenty rows; no per-page tuning.
+  const taskPageSize = DEFAULT_TASK_PAGE_SIZE
   const setTaskPage = useCallback((page: number): void => {
     setTaskPageState(Number.isFinite(page) && page > 0 ? Math.trunc(page) : 0)
   }, [])
@@ -182,7 +174,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
     taskPage: typeof taskPage
     setTaskPage: typeof setTaskPage
     taskPageSize: typeof taskPageSize
-    setTaskPageSize: typeof setTaskPageSize
     gitlabMRInvolvement: typeof gitlabMRInvolvement
     involvementMine: typeof involvementMine
     gitlabItems: typeof gitlabItems
@@ -227,7 +218,6 @@ export function useTaskPageProviderState(model: TaskPageSourceAvailabilityModel)
   nextModel.taskPage = taskPage
   nextModel.setTaskPage = setTaskPage
   nextModel.taskPageSize = taskPageSize
-  nextModel.setTaskPageSize = setTaskPageSize
   nextModel.gitlabMRInvolvement = gitlabMRInvolvement
   nextModel.involvementMine = involvementMine
   nextModel.gitlabItems = gitlabItems
