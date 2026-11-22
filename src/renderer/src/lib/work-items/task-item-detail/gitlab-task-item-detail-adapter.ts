@@ -56,9 +56,9 @@ function assigneeDelta(current: readonly string[], next: readonly string[]) {
  * the panel's single "save" needs.
  */
 export const gitlabTaskItemDetailAdapter: TaskItemDetailAdapter = {
-  // Why issues only for now: a merge request's files, pipeline and reviewers belong to the
-  // richer GitLab dialog, which keeps them until the neutral model expresses those facts.
-  supports: (ref) => ref.provider === 'gitlab' && ref.kind === 'issue',
+  // Why all kinds: an issue uses the default sections; a merge request adds its host's
+  // pipeline and files tabs through its slots, so both map onto the one page.
+  supports: (ref) => ref.provider === 'gitlab',
 
   capabilities: (ref) => ({
     title: true,

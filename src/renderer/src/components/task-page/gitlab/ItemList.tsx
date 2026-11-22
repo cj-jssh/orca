@@ -4,7 +4,6 @@ import { TaskTable } from '../table/TaskTable'
 import { useGitLabTaskCells } from '../table/simple-provider-task-cells'
 import { gitLabWorkItemToTaskRow } from '../../../lib/work-items/task-row-gitlab-cnb'
 import { buildGitLabTaskItemDetailRef } from '../task-page-source-context'
-import { supportsTaskItemDetail } from '../../../lib/work-items/task-item-detail/task-item-detail-adapters'
 
 export function TaskPageGitLabItemList({
   model
@@ -50,7 +49,7 @@ export function TaskPageGitLabItemList({
           return
         }
         const detailRef = buildGitLabTaskItemDetailRef(item, repos)
-        if (detailRef && supportsTaskItemDetail(detailRef)) {
+        if (detailRef) {
           openTaskItemDetailPage(detailRef)
           return
         }

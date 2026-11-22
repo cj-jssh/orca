@@ -18,6 +18,7 @@ import { useAppStore } from '@/store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import {
   buildCnbTaskItemDetailRef,
+  buildGitHubTaskItemDetailRef,
   buildGitLabTaskItemDetailRef
 } from '../task-page-source-context'
 import { supportsTaskItemDetail } from '../../../lib/work-items/task-item-detail/task-item-detail-adapters'
@@ -124,8 +125,13 @@ export function TaskPageAggregatedList({
     switch (row.provider as TaskProvider) {
       case 'github': {
         const item = allLoadedItems.find((candidate) => candidate.id === row.id)
-        if (item) {
-          openGitHubDetailPage(item)
+        if (!item) {
+          return
+        }
+        // Every provider opens on the one shared page; GitHub's rich sections ride in its slots.
+        const detailRef = buildGitHubTaskItemDetailRef(item, repos)
+        if (detailRef) {
+          openTaskItemDetailPage(detailRef)
         }
         return
       }
@@ -134,8 +140,6 @@ export function TaskPageAggregatedList({
         if (!item) {
           return
         }
-        // Why the neutral ref first: an issue gets the shared surface (it had no editor
-        // before), while a merge request keeps the dialog that owns its files and pipeline.
         const detailRef = buildGitLabTaskItemDetailRef(item, repos)
         if (detailRef && supportsTaskItemDetail(detailRef)) {
           openTaskItemDetailPage(detailRef)

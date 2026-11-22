@@ -9,7 +9,7 @@ import type {
   TaskItemDetailCapabilities
 } from '../../../../shared/work-items/task-item-detail'
 
-/** Write actions for the neutral detail panel: comment, open on the host, close/reopen. */
+/** Write actions for the neutral detail page: comment, open on the host, close/reopen. */
 export function TaskItemDetailFooter({
   detail,
   capabilities,
@@ -17,6 +17,8 @@ export function TaskItemDetailFooter({
   commentSubmitting,
   canSubmitComment,
   stateBusy,
+  showComposer,
+  showStateActions,
   onCommentChange,
   onSubmitComment,
   onToggleState,
@@ -28,6 +30,10 @@ export function TaskItemDetailFooter({
   commentSubmitting: boolean
   canSubmitComment: boolean
   stateBusy: boolean
+  /** False when the provider's own conversation posts comments (GitHub's does). */
+  showComposer: boolean
+  /** False when the provider's own sections handle close/reopen. */
+  showStateActions: boolean
   onCommentChange: (value: string) => void
   onSubmitComment: () => Promise<void>
   onToggleState: () => Promise<void>
@@ -36,7 +42,7 @@ export function TaskItemDetailFooter({
   const t = useTranslate()
   return (
     <footer className="flex-none space-y-3 border-t border-border/40 px-5 py-3">
-      {capabilities?.comment ? (
+      {showComposer && capabilities?.comment ? (
         <div className="flex items-end gap-2">
           <ImeTextarea
             value={commentDraft}
@@ -89,7 +95,7 @@ export function TaskItemDetailFooter({
               {t('auto.components.TaskItemDetail.createWorkspace', 'Create workspace')}
             </Button>
           ) : null}
-          {capabilities?.state && detail ? (
+          {capabilities?.state && detail && showStateActions ? (
             <Button
               variant="outline"
               size="sm"

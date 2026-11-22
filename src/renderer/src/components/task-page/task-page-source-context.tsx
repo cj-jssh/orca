@@ -83,7 +83,7 @@ export function buildCnbTaskItemDetailRef(args: {
   }
 }
 
-/** The neutral surface's routing identity for a GitLab row. */
+/** The shared page's routing identity for a GitLab row; the row rides along for its host's sections. */
 export function buildGitLabTaskItemDetailRef(
   item: GitLabWorkItem,
   repos: readonly Repo[]
@@ -98,10 +98,31 @@ export function buildGitLabTaskItemDetailRef(
     repoId: repo.id,
     ...(item.repoHostId ? { repoHostId: item.repoHostId } : {}),
     number: item.number,
-    // Why: merge requests keep the richer GitLab dialog, so only issues route here yet.
     kind: item.type === 'mr' ? 'change' : 'issue',
     sourceContext: getTaskPageRepoSourceContext(repo, 'gitlab', item.projectRef),
-    ...(item.projectRef ? { projectRef: item.projectRef } : {})
+    ...(item.projectRef ? { projectRef: item.projectRef } : {}),
+    row: { gitlab: item }
+  }
+}
+
+/** The shared page's routing identity for a GitHub row; the row rides along for its host's sections. */
+export function buildGitHubTaskItemDetailRef(
+  item: GitHubWorkItem,
+  repos: readonly Repo[]
+): TaskItemDetailRef | null {
+  const repo = getWorkItemRepo(repos, item) ?? null
+  if (!repo) {
+    return null
+  }
+  return {
+    provider: 'github',
+    repoPath: repo.path,
+    repoId: repo.id,
+    ...(item.repoHostId ? { repoHostId: item.repoHostId } : {}),
+    number: item.number,
+    kind: item.type === 'pr' ? 'change' : 'issue',
+    sourceContext: getTaskPageRepoSourceContext(repo, 'github'),
+    row: { github: item }
   }
 }
 

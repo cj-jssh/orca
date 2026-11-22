@@ -12,6 +12,7 @@ import { useAppStore } from '@/store/index'
 import { findGithubWorkItemWorkspaceAttachment } from '@/lib/work-items/github/github-work-item-workspace-attachment'
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { formatPRDelta } from '../../task-page-pr-delta-summary'
+import { buildGitHubTaskItemDetailRef } from '../../task-page-source-context'
 
 export function TaskPageGitHubList({
   model
@@ -46,7 +47,8 @@ export function TaskPageGitHubList({
     filteredWorkItems,
     showGitHubTaskSkeletons,
     allWorktrees,
-    openGitHubDetailPage,
+    openTaskItemDetailPage,
+    repos,
     handleUseWorkItem,
     handleOpenOrUseGitHubWorkItem,
     totalPages,
@@ -77,7 +79,12 @@ export function TaskPageGitHubList({
   }, [allWorktrees, filteredWorkItems])
 
   const cells = useGitHubTaskCells(filteredWorkItems, {
-    onOpen: (item) => openGitHubDetailPage(item),
+    onOpen: (item) => {
+      const detailRef = buildGitHubTaskItemDetailRef(item, repos)
+      if (detailRef) {
+        openTaskItemDetailPage(detailRef)
+      }
+    },
     onStart: (item) => handleOpenOrUseGitHubWorkItem(item),
     onStartNew: (item) => handleUseWorkItem(item),
     attachedWorkspaceLabel: (item) => attachedLabelByWorkItem.get(item.id) ?? null
@@ -210,8 +217,9 @@ export function TaskPageGitHubList({
           emptyDescription={suppressEmpty ? undefined : githubEmptyState.description}
           onRowActivate={(row) => {
             const item = filteredWorkItems.find((candidate) => candidate.id === row.id)
-            if (item) {
-              openGitHubDetailPage(item)
+            const detailRef = item ? buildGitHubTaskItemDetailRef(item, repos) : null
+            if (detailRef) {
+              openTaskItemDetailPage(detailRef)
             }
           }}
           scrollRef={githubListScrollRef}

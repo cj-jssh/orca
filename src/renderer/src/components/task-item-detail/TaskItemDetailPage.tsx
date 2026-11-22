@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { CircleDot, GitMerge } from 'lucide-react'
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CircleDot, GitMerge, MessageSquare } from 'lucide-react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { hasBoundedCommentBodyText } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { useTranslate } from '@/i18n/use-translate'
+import type { GitHubAssignableUser } from '../../../../shared/github/pull-requests/pull-request-types'
 import type {
   TaskItemDetail,
   TaskItemDetailCapabilities,
@@ -12,6 +12,9 @@ import type {
   TaskItemDetailRef
 } from '../../../../shared/work-items/task-item-detail'
 import { getTaskItemDetailAdapter } from '../../lib/work-items/task-item-detail/task-item-detail-adapters'
+import { useGitHubTaskItemDetailSlots } from './github-task-item-detail-slots'
+import { useGitLabTaskItemDetailSlots } from './gitlab-task-item-detail-slots'
+import type { TaskItemDetailSlots, TaskItemDetailTab } from './task-item-detail-slots'
 import { TaskItemDetailHeader } from './TaskItemDetailHeader'
 import { TaskItemDetailBody, type TaskItemDetailDrafts } from './TaskItemDetailBody'
 import { TaskItemDetailFooter } from './TaskItemDetailFooter'
@@ -44,20 +47,27 @@ function parseList(value: string): string[] {
 }
 
 /**
- * The one work-item detail surface.
+ * The one detail page every code-hosting work item opens on.
  *
- * It knows nothing about any host: the adapter for the row's provider loads the detail,
- * and writes go back through the same adapter. Adding a source adds an adapter, not a
- * page — which is the whole point of the neutral model.
+ * The page owns the frame — routing, back, the tab bar, and a default header, body and
+ * footer driven by the provider's neutral adapter. A provider contributes slots for the
+ * regions it already owns richer machinery for (GitHub's header, edit strip and
+ * conversation/checks/files tabs), so every source maps onto this page instead of
+ * bringing its own.
  */
-export function TaskItemDetailPanel({
+export function TaskItemDetailPage({
   target,
   onClose,
-  onCreateWorkspace
+  onCreateWorkspace,
+  onReviewRequestsChange
 }: {
   target: TaskItemDetailRef | null
   onClose: () => void
   onCreateWorkspace?: () => void
+  onReviewRequestsChange?: (
+    itemKey: { id: string; repoId: string },
+    reviewRequests: GitHubAssignableUser[]
+  ) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   const adapter = useMemo(() => (target ? getTaskItemDetailAdapter(target) : null), [target])
@@ -70,6 +80,7 @@ export function TaskItemDetailPanel({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [refreshNonce, setRefreshNonce] = useState(0)
+  const [activeTab, setActiveTab] = useState('conversation')
   const [editing, setEditing] = useState(false)
   const [drafts, setDrafts] = useState<TaskItemDetailDrafts>(EMPTY_DRAFTS)
   const [saving, setSaving] = useState(false)
@@ -77,6 +88,19 @@ export function TaskItemDetailPanel({
   const [commentDraft, setCommentDraft] = useState('')
   const [commentSubmitting, setCommentSubmitting] = useState(false)
   const mountedRef = useRef(true)
+
+  // Why all hooks run unconditionally: each contribution guards by provider and returns
+  // null, so the page composes whichever one claims the target without branching hooks.
+  const gitHubSlots = useGitHubSlotsSafe(
+    target,
+    onClose,
+    onCreateWorkspace,
+    onReviewRequestsChange,
+    refreshNonce
+  )
+  const gitLabSlots = useGitLabSlotsSafe(target, refreshNonce)
+  const slots = gitHubSlots ?? gitLabSlots
+
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -98,10 +122,13 @@ export function TaskItemDetailPanel({
     setDrafts(EMPTY_DRAFTS)
     setError(null)
     setCommentDraft('')
+    setActiveTab('conversation')
   }, [targetKey])
 
   useEffect(() => {
-    if (!target || !adapter) {
+    // Why: a provider that supplies its own sections loads through its own machinery, so
+    // the neutral adapter stays idle for it and owns the loading flag itself.
+    if (!target || !adapter || slots) {
       setLoading(false)
       return
     }
@@ -133,7 +160,7 @@ export function TaskItemDetailPanel({
     return () => {
       stale = true
     }
-  }, [adapter, refreshNonce, target])
+  }, [adapter, refreshNonce, slots, target])
 
   const refresh = useCallback(() => setRefreshNonce((nonce) => nonce + 1), [])
 
@@ -249,67 +276,91 @@ export function TaskItemDetailPanel({
     }
   }, [adapter, canSubmitComment, capabilities, commentDraft, commentSubmitting, refresh, target])
 
-  const Icon = target?.kind === 'change' ? GitMerge : CircleDot
-  const prefix = target?.kind === 'change' && target.provider === 'gitlab' ? '!' : '#'
+  if (!target) {
+    return null
+  }
+
+  const Icon = target.kind === 'change' ? GitMerge : CircleDot
+  const prefix = target.kind === 'change' && target.provider === 'gitlab' ? '!' : '#'
   const canEdit =
     capabilities !== null &&
     (capabilities.title || capabilities.body || capabilities.labels || capabilities.assignees)
 
+  const conversationTab: TaskItemDetailTab = {
+    id: 'conversation',
+    label: t('auto.components.TaskItemDetail.conversation', 'Conversation'),
+    icon: <MessageSquare className="size-3.5" />,
+    count: detail?.comments.length,
+    content: (
+      <TaskItemDetailBody
+        capabilities={capabilities}
+        detail={detail}
+        error={error}
+        loading={loading}
+        editing={editing}
+        saving={saving}
+        drafts={drafts}
+        canEdit={canEdit}
+        onDraftChange={setDrafts}
+        onStartEdit={handleStartEdit}
+        onCancelEdit={handleCancelEdit}
+        onSave={handleSave}
+      />
+    )
+  }
+  const providerTabs = slots?.tabs ?? []
+  const hasProviderConversation = providerTabs.some((tab) => tab.id === 'conversation')
+  const tabs: readonly TaskItemDetailTab[] = hasProviderConversation
+    ? providerTabs
+    : [conversationTab, ...providerTabs]
+
+  const header = slots?.header ?? (
+    <TaskItemDetailHeader
+      detail={detail}
+      number={target.number}
+      prefix={prefix}
+      icon={<Icon className="mt-0.5 size-5 text-muted-foreground" />}
+      loading={loading}
+      onRefresh={refresh}
+      onClose={onClose}
+    />
+  )
+
   return (
-    <Sheet open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent
-        side="right"
-        showCloseButton={false}
-        className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl"
+    <div
+      data-testid="task-item-detail"
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/50 bg-background shadow-sm"
+    >
+      {header}
+      {slots?.aboveTabs}
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        <SheetTitle className="sr-only">
-          {detail?.title ?? t('auto.components.TaskItemDetail.untitled', 'Work item')}
-        </SheetTitle>
-        <SheetDescription className="sr-only">
-          {t('auto.components.TaskItemDetail.subtitle', 'Work item detail')}
-        </SheetDescription>
-
-        <TaskItemDetailHeader
-          detail={detail}
-          number={target?.number ?? null}
-          icon={<Icon className="mt-0.5 size-5 text-muted-foreground" />}
-          prefix={prefix}
-          loading={loading}
-          onRefresh={refresh}
-          onClose={onClose}
-        />
-
-        <Tabs defaultValue="description" className="flex min-h-0 flex-1 flex-col">
-          <TabsList className="mx-5 mt-3 self-start">
-            <TabsTrigger value="description">
-              {t('auto.components.TaskItemDetail.description', 'Description')}
-            </TabsTrigger>
-            <TabsTrigger value="conversation">
-              {t('auto.components.TaskItemDetail.conversation', 'Conversation')}
-              {detail && detail.comments.length > 0 ? (
-                <span className="ml-1.5 rounded-full bg-muted px-1.5 text-[10px] font-medium">
-                  {detail.comments.length}
-                </span>
+        <TabsList
+          variant="line"
+          className="mx-4 mt-2 justify-start gap-3 border-b border-border/60 bg-transparent"
+        >
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} className="px-2">
+              {tab.icon}
+              {tab.label}
+              {tab.count !== undefined && tab.count > 0 ? (
+                <span className="ml-1 text-[10px] text-muted-foreground">{tab.count}</span>
               ) : null}
             </TabsTrigger>
-          </TabsList>
-
-          <TaskItemDetailBody
-            capabilities={capabilities}
-            detail={detail}
-            error={error}
-            loading={loading}
-            editing={editing}
-            saving={saving}
-            drafts={drafts}
-            canEdit={canEdit}
-            onDraftChange={setDrafts}
-            onStartEdit={handleStartEdit}
-            onCancelEdit={handleCancelEdit}
-            onSave={handleSave}
-          />
-        </Tabs>
-
+          ))}
+        </TabsList>
+        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
+          {tabs.map((tab) => (
+            <TabsContent key={tab.id} value={tab.id} className="mt-0 min-h-0">
+              {tab.content}
+            </TabsContent>
+          ))}
+        </div>
+      </Tabs>
+      {slots && slots.ownsCommentComposer && slots.ownsStateActions ? null : (
         <TaskItemDetailFooter
           detail={detail}
           capabilities={capabilities}
@@ -317,12 +368,58 @@ export function TaskItemDetailPanel({
           commentSubmitting={commentSubmitting}
           canSubmitComment={canSubmitComment}
           stateBusy={stateBusy}
+          showComposer={!slots?.ownsCommentComposer}
+          showStateActions={!slots?.ownsStateActions}
           onCommentChange={setCommentDraft}
           onSubmitComment={handleSubmitComment}
           onToggleState={handleToggleState}
-          {...(onCreateWorkspace ? { onCreateWorkspace } : {})}
+          {...(onCreateWorkspace && !slots ? { onCreateWorkspace } : {})}
         />
-      </SheetContent>
-    </Sheet>
+      )}
+    </div>
   )
+}
+
+const EMPTY_TARGET: TaskItemDetailRef = {
+  provider: 'cnb',
+  repoPath: '',
+  number: 0,
+  kind: 'issue'
+}
+
+/**
+ * The GitHub contribution behind a stable hook identity: it runs its own hooks
+ * unconditionally and yields slots only when a GitHub row is the target.
+ */
+function useGitHubSlotsSafe(
+  target: TaskItemDetailRef | null,
+  onClose: () => void,
+  onUse: (() => void) | undefined,
+  onReviewRequestsChange:
+    | ((itemKey: { id: string; repoId: string }, reviewRequests: GitHubAssignableUser[]) => void)
+    | undefined,
+  reloadKey: number
+): TaskItemDetailSlots | null {
+  const noop = useCallback(() => {}, [])
+  const slots = useGitHubTaskItemDetailSlots({
+    target: target ?? EMPTY_TARGET,
+    reloadKey,
+    onUse: onUse ?? noop,
+    onClose,
+    ...(onReviewRequestsChange ? { onReviewRequestsChange } : {})
+  })
+  return target?.provider === 'github' ? slots : null
+}
+
+/** Same rule for GitLab: the hook always runs, the slots only claim GitLab rows. */
+function useGitLabSlotsSafe(
+  target: TaskItemDetailRef | null,
+  reloadKey: number
+): TaskItemDetailSlots | null {
+  const slots = useGitLabTaskItemDetailSlots({
+    target: target ?? EMPTY_TARGET,
+    reloadKey,
+    onUse: () => {}
+  })
+  return target?.provider === 'gitlab' ? slots : null
 }

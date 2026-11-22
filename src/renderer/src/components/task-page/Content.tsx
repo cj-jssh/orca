@@ -8,6 +8,7 @@ import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageCnbItemList } from './cnb/ItemList'
 import { TaskPageAggregatedList } from './aggregate/TaskPageAggregatedList'
+import { TaskItemDetailPage } from '../task-item-detail/TaskItemDetailPage'
 export function TaskPageContent({
   model
 }: {
@@ -34,6 +35,7 @@ export function TaskPageContent({
   // Why not taskSource: the panel loads every configured source, so with exactly one linked the
   // row set is that source — whatever source the sidebar last selected.
   const onlyProvider = linkedTaskProviders.length === 1 ? linkedTaskProviders[0] : null
+  const openDetailRef = model.pageData.openTaskItemDetail ?? null
   // Why the dialog row decides, not taskSource: the merged list mixes providers, so a GitHub
   // row must open the GitHub surface even while another source is the active tab.
   return dialogWorkItem ? (
@@ -68,6 +70,16 @@ export function TaskPageContent({
         onClose={closeTaskDetailPage}
       />
     )
+  ) : openDetailRef ? (
+    /* Why here and not an overlay: the detail page replaces the list, like GitHub's own page. */
+    <TaskItemDetailPage
+      target={openDetailRef}
+      onClose={closeTaskDetailPage}
+      onCreateWorkspace={() => model.handleUseTaskItemDetailRef(openDetailRef)}
+      {...(openDetailRef.provider === 'github'
+        ? { onReviewRequestsChange: handleDialogReviewRequestsChange }
+        : {})}
+    />
   ) : githubMode === 'project' && linkedTaskProviders.includes('github') ? (
     <div className="mt-3 flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden rounded-md border border-border/50 bg-muted/50 shadow-sm">
       <ProjectViewWrapper

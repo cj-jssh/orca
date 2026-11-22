@@ -1,4 +1,6 @@
 import type { ExecutionHostId } from '../execution-host/execution-host'
+import type { GitHubWorkItem } from '../github/work-items/work-item-types'
+import type { GitLabWorkItem } from '../gitlab/gitlab-types'
 import type { GitLabProjectRef } from '../gitlab/gitlab-types'
 import type { TaskProvider } from './task-providers'
 import type { TaskSourceContext } from './task-source-context'
@@ -67,6 +69,12 @@ export type TaskItemDetailRef = {
   kind: 'issue' | 'change'
   sourceContext?: TaskSourceContext | null
   projectRef?: GitLabProjectRef | null
+  /**
+   * The list row this ref came from, carried so a provider's rich sections can reuse
+   * their own machinery instead of rebuilding identity. Only hosts whose sections need
+   * it attach one; the neutral model never reads it.
+   */
+  row?: { github?: GitHubWorkItem; gitlab?: GitLabWorkItem } | null
 }
 
 /** A partial write. An omitted field keeps its stored value. */

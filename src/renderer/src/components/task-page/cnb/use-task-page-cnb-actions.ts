@@ -36,6 +36,8 @@ export function useTaskPageCnbActions(
     setCnbRefreshNonce,
     cnbItems,
     gitlabItems,
+    filteredWorkItems,
+    handleOpenOrUseGitHubWorkItem,
     handleUseGitLabItem
   } = model
 
@@ -116,6 +118,13 @@ export function useTaskPageCnbActions(
     (ref: TaskItemDetailRef): void => {
       const sameRow = (candidate: { number: number; repoId: string | null }): boolean =>
         candidate.number === ref.number && (!ref.repoId || candidate.repoId === ref.repoId)
+      if (ref.provider === 'github') {
+        const item = filteredWorkItems.find(sameRow)
+        if (item) {
+          handleOpenOrUseGitHubWorkItem(item)
+        }
+        return
+      }
       if (ref.provider === 'cnb') {
         const item = cnbItems.find(sameRow)
         if (item) {
@@ -130,7 +139,14 @@ export function useTaskPageCnbActions(
         }
       }
     },
-    [cnbItems, gitlabItems, handleUseCnbIssue, handleUseGitLabItem]
+    [
+      cnbItems,
+      filteredWorkItems,
+      gitlabItems,
+      handleOpenOrUseGitHubWorkItem,
+      handleUseCnbIssue,
+      handleUseGitLabItem
+    ]
   )
 
   return Object.assign(model, {

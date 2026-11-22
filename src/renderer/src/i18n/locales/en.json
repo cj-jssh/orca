@@ -3420,7 +3420,12 @@
         "approvalsRemainingOfRequired_one": "{{count}} approval remaining of {{required}} required",
         "approvalsRemainingOfRequired_other": "{{count}} approvals remaining of {{required}} required",
         "approvalsRemaining_one": "{{count}} approval remaining",
-        "approvalsRemaining_other": "{{count}} approvals remaining"
+        "approvalsRemaining_other": "{{count}} approvals remaining",
+        "noPipeline": "No pipeline for this merge request.",
+        "viewPipeline": "View pipeline",
+        "pipelineLoadFailed": "Could not load the pipeline.",
+        "filesLoadFailed": "Could not load changed files.",
+        "noFilesChanged": "No files changed."
       },
       "Landing": {
         "f9eaa9e12d": "Add project",
@@ -19820,7 +19825,8 @@
         "openInHost": "Open in browser",
         "createWorkspace": "Create workspace",
         "closeIssue": "Close",
-        "reopenIssue": "Reopen"
+        "reopenIssue": "Reopen",
+        "backToTasks": "Tasks"
       }
     },
     "i18n": {
