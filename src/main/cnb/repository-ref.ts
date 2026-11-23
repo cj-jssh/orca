@@ -1,4 +1,5 @@
 import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
+import { resolveOriginWithStandIn } from '../git/remotes/origin-stand-in-remote'
 import { CNB_WEB_BASE_URL } from './cnb-auth-config'
 import { parseCnbRemoteUrl } from '../../shared/cnb/cnb-remote-url'
 
@@ -40,7 +41,12 @@ export async function getCnbRepoRef(
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<CnbRepoRef | null> {
-  return getCnbRepoRefForRemote(repoPath, 'origin', connectionId, localGitOptions)
+  // Why: a CNB clone may name its remote `cnb` instead of `origin`, so fall back to the project's
+  // primary remote the way GitHub resolves origin's stand-in. Hardcoding `origin` made every CNB
+  // call answer "rejected" for such repositories.
+  return resolveOriginWithStandIn(repoPath, connectionId, localGitOptions, (remoteName) =>
+    getCnbRepoRefForRemote(repoPath, remoteName, connectionId, localGitOptions)
+  )
 }
 
 /** Web URL of a review, matching the host the repository was cloned from. */
