@@ -20,6 +20,11 @@ import {
 
 const DEFAULT_PAGE_SIZE = 30
 
+/** CNB answers an empty 2xx body for "nothing here"; treat it as an empty list. */
+function asIssueArray(data: RawCnbIssue[] | undefined): RawCnbIssue[] {
+  return Array.isArray(data) ? data : []
+}
+
 function listSearchParams(args: {
   state?: CnbIssueState
   keyword?: string
@@ -56,7 +61,7 @@ export async function listCnbRepoIssues(
   }
   return {
     ok: true,
-    issues: result.data
+    issues: asIssueArray(result.data)
       .map((raw) => mapCnbIssueSummary(raw, repo.slug))
       .filter((issue): issue is CnbIssueSummary => issue !== null)
   }
@@ -77,7 +82,7 @@ export async function listCnbMyIssues(args: CnbMyIssuesArgs): Promise<CnbIssueLi
   }
   return {
     ok: true,
-    issues: result.data
+    issues: asIssueArray(result.data)
       .map((raw) => mapCnbIssueSummary(raw, raw.repo?.path?.trim() || null))
       .filter((issue): issue is CnbIssueSummary => issue !== null)
   }
@@ -116,7 +121,7 @@ async function listCnbIssueComments(
     { searchParams: { page: 1, page_size: 50 } }
   )
   // Why: a failed comment read must not fail the issue; the panel then shows an empty thread.
-  return result.ok ? result.data : []
+  return result.ok && Array.isArray(result.data) ? result.data : []
 }
 
 /**

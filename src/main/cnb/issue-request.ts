@@ -1,6 +1,5 @@
 import { CNB_API_BASE_URL } from './cnb-auth-config'
 import { resolveCnbToken } from './resolve-auth'
-import { cancelUnreadResponseBody } from '../lib/unread-response-body'
 import type { CnbRepoRef } from './repository-ref'
 import { CNB_ISSUE_FAILURE_COPY } from '../../shared/cnb/cnb-issues'
 
@@ -15,10 +14,12 @@ const REQUEST_TIMEOUT_MS = 8000
 export type CnbIssueRequestError = {
   status: number | null
   message: string
+  /** CNB's own `errmsg`, when the response carried one; it names the exact rejected field. */
+  serverMessage?: string
 }
 
-function authHeaders(): Record<string, string> | null {
-  const token = resolveCnbToken()
+async function authHeaders(): Promise<Record<string, string> | null> {
+  const token = await resolveCnbToken()
   return token ? { Accept: 'application/json', Authorization: `Bearer ${token}` } : null
 }
 
@@ -32,11 +33,26 @@ function apiUrl(path: string, searchParams?: Record<string, string | number>): U
   return url
 }
 
+/** CNB reports failures as `{ errcode, errmsg }`; the message is the only part worth showing. */
+async function readServerMessage(response: Response): Promise<string> {
+  try {
+    const text = await response.text()
+    const parsed: unknown = JSON.parse(text)
+    if (!parsed || typeof parsed !== 'object' || !('errmsg' in parsed)) {
+      return ''
+    }
+    const message: unknown = parsed.errmsg
+    return typeof message === 'string' ? message.trim() : ''
+  } catch {
+    return ''
+  }
+}
+
 export async function requestCnbIssueJson<T>(
   path: string,
   init: { method?: string; searchParams?: Record<string, string | number>; body?: unknown } = {}
 ): Promise<{ ok: true; data: T } | { ok: false; error: CnbIssueRequestError }> {
-  const headers = authHeaders()
+  const headers = await authHeaders()
   if (!headers) {
     return { ok: false, error: { status: 401, message: CNB_ISSUE_FAILURE_COPY.authRequired } }
   }
@@ -49,11 +65,25 @@ export async function requestCnbIssueJson<T>(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
     if (!response.ok) {
-      await cancelUnreadResponseBody(response)
-      return { ok: false, error: { status: response.status, message: `HTTP ${response.status}` } }
+      const serverMessage = await readServerMessage(response)
+      return {
+        ok: false,
+        error: {
+          status: response.status,
+          message: `HTTP ${response.status}`,
+          ...(serverMessage ? { serverMessage } : {})
+        }
+      }
+    }
+    // Why not response.json(): some CNB writes answer 2xx with an empty body, and parsing it
+    // would report a success as a failure.
+    const text = await response.text()
+    if (!text.trim()) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an empty body is the caller's "no payload"; endpoints that need fields map null away.
+      return { ok: true, data: undefined as T }
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: CNB's JSON payload is the caller's T; the API shape is documented per endpoint.
-    return { ok: true, data: (await response.json()) as T }
+    return { ok: true, data: JSON.parse(text) as T }
   } catch (error) {
     return {
       ok: false,
@@ -67,13 +97,23 @@ export function cnbIssueFailure(error: CnbIssueRequestError): {
   error: string
   errorCode: keyof typeof CNB_ISSUE_FAILURE_COPY
 } {
+  // Why 403 is not "authRequired": the token is valid but lacks a scope, so telling the user to
+  // reconnect would loop them through a login that cannot grant it.
   const errorCode: keyof typeof CNB_ISSUE_FAILURE_COPY =
-    error.status === 401 || error.status === 403
+    error.status === 401
       ? 'authRequired'
-      : error.status === null
-        ? 'unreachable'
-        : 'rejected'
-  return { ok: false, error: CNB_ISSUE_FAILURE_COPY[errorCode], errorCode }
+      : error.status === 403
+        ? 'forbidden'
+        : error.status === null
+          ? 'unreachable'
+          : 'rejected'
+  const copy = CNB_ISSUE_FAILURE_COPY[errorCode]
+  return {
+    ok: false,
+    // CNB's errmsg names the rejected field, so prefer it over our generic sentence.
+    error: error.serverMessage ? `${copy} (${error.serverMessage})` : copy,
+    errorCode
+  }
 }
 
 export function cnbIssueRepoPath(repo: CnbRepoRef): string {

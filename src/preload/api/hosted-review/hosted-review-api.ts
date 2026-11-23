@@ -3,11 +3,7 @@ import type {
   BitbucketConnectResult,
   BitbucketConnectionStatus
 } from '../../../shared/bitbucket/bitbucket-credentials'
-import type {
-  CnbConnectArgs,
-  CnbConnectResult,
-  CnbConnectionStatus
-} from '../../../shared/cnb/cnb-credentials'
+import type { CnbConnectionStatus } from '../../../shared/cnb/cnb-credentials'
 import type {
   CnbAddIssueCommentArgs,
   CnbAddIssueCommentResult,
@@ -54,8 +50,6 @@ export type BitbucketApi = {
 }
 
 export type CnbApi = {
-  connect: (args: CnbConnectArgs) => Promise<CnbConnectResult>
-  disconnect: () => Promise<void>
   status: () => Promise<CnbConnectionStatus>
   listRepoIssues: (args: CnbRepoIssuesArgs) => Promise<CnbIssueListResult>
   listMyIssues: (args: CnbMyIssuesArgs) => Promise<CnbIssueListResult>

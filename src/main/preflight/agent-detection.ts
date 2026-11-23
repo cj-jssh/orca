@@ -281,14 +281,15 @@ async function executePreflightCheck(
     _resetKnownHostsCache()
   }
 
-  const [gitProbe, ghProbe, glabProbe] = await Promise.all([
+  const [gitProbe, ghProbe, glabProbe, cnbProbe] = await Promise.all([
     detectCommandRuntime('git', context),
     detectCommandRuntime('gh', context),
-    detectCommandRuntime('glab', context)
+    detectCommandRuntime('glab', context),
+    detectCommandRuntime('cnb', context)
   ])
 
-  // CNB reads its encrypted credential synchronously, so it never joins this promise batch.
-  const cnb = getCnbConnectionStatus()
+  // CNB authenticates through the cnb CLI, so its login lives in the CLI's token file.
+  const cnb = await getCnbConnectionStatus()
   const [ghAuthenticated, glabAuthenticated, bitbucket, azureDevOps, gitea] = await Promise.all([
     ghProbe.installed ? isGhAuthenticated(ghProbe) : Promise.resolve(false),
     glabProbe.installed ? isGlabAuthenticated(glabProbe) : Promise.resolve(false),
@@ -304,7 +305,11 @@ async function executePreflightCheck(
     bitbucket,
     azureDevOps,
     gitea,
-    // CNB issues only need its own encrypted token, not a CLI install.
-    cnb: { configured: cnb.configured, authenticated: cnb.configured, account: cnb.account }
+    // `configured` is "the cnb CLI is installed"; `authenticated` is its saved login.
+    cnb: {
+      configured: cnbProbe.installed,
+      authenticated: cnb.configured,
+      account: cnb.account
+    }
   }
 }

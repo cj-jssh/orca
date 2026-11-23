@@ -4,6 +4,8 @@ import { mapCnbIssueSummary, mapIssueComment, type RawCnbIssue } from './issue-m
 import { cnbIssueFailure, cnbIssueRepoPath, requestCnbIssueJson } from './issue-request'
 import {
   CNB_ISSUE_FAILURE_COPY,
+  CNB_ISSUE_TITLE_MAX_LENGTH,
+  CNB_ISSUE_TITLE_MIN_LENGTH,
   type CnbAddIssueCommentArgs,
   type CnbAddIssueCommentResult,
   type CnbCreateIssueArgs,
@@ -11,6 +13,22 @@ import {
   type CnbUpdateIssueArgs,
   type CnbUpdateIssueResult
 } from '../../shared/cnb/cnb-issues'
+
+/** CNB enforces 2-255 characters; checking here keeps the round trip off the failure path. */
+function titleFailure(title: string): ReturnType<typeof cnbIssueFailure> | null {
+  if (title.length < CNB_ISSUE_TITLE_MIN_LENGTH || title.length > CNB_ISSUE_TITLE_MAX_LENGTH) {
+    return { ok: false, error: CNB_ISSUE_FAILURE_COPY.titleLength, errorCode: 'titleLength' }
+  }
+  return null
+}
+
+function logCnbIssueFailure(
+  action: string,
+  args: { repoPath: string },
+  failure: { error: string }
+): void {
+  console.warn(`CNB ${action} failed for ${args.repoPath}: ${failure.error}`)
+}
 
 export async function createCnbIssue(
   args: CnbCreateIssueArgs,
@@ -20,6 +38,10 @@ export async function createCnbIssue(
   const title = args.title.trim()
   if (!title) {
     return { ok: false, error: CNB_ISSUE_FAILURE_COPY.titleRequired, errorCode: 'titleRequired' }
+  }
+  const invalidTitle = titleFailure(title)
+  if (invalidTitle) {
+    return invalidTitle
   }
   const repo = await getCnbRepoRef(args.repoPath, connectionId, options.localGitExecOptions ?? {})
   if (!repo) {
@@ -46,7 +68,9 @@ export async function createCnbIssue(
     body
   })
   if (!result.ok) {
-    return cnbIssueFailure(result.error)
+    const failure = cnbIssueFailure(result.error)
+    logCnbIssueFailure('issue creation', args, failure)
+    return failure
   }
   const issue = mapCnbIssueSummary(result.data, repo.slug)
   return issue
@@ -73,6 +97,10 @@ export async function updateCnbIssue(
     if (!title) {
       return { ok: false, error: CNB_ISSUE_FAILURE_COPY.titleRequired, errorCode: 'titleRequired' }
     }
+    const invalidTitle = titleFailure(title)
+    if (invalidTitle) {
+      return invalidTitle
+    }
     body.title = title
   }
   if (args.body !== undefined) {
@@ -95,7 +123,9 @@ export async function updateCnbIssue(
     { method: 'PATCH', body }
   )
   if (!result.ok) {
-    return cnbIssueFailure(result.error)
+    const failure = cnbIssueFailure(result.error)
+    logCnbIssueFailure('issue update', args, failure)
+    return failure
   }
   const issue = mapCnbIssueSummary(result.data, repo.slug)
   return issue
@@ -125,7 +155,9 @@ export async function addCnbIssueComment(
     { method: 'POST', body: { body } }
   )
   if (!result.ok) {
-    return cnbIssueFailure(result.error)
+    const failure = cnbIssueFailure(result.error)
+    logCnbIssueFailure('issue comment', args, failure)
+    return failure
   }
   const comment = mapIssueComment(result.data)
   return comment

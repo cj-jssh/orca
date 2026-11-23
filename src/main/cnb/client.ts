@@ -34,8 +34,8 @@ type RequestOptions = {
   allowNotFound?: boolean
 }
 
-function authHeaders(): Record<string, string> {
-  const token = resolveCnbToken()
+async function authHeaders(): Promise<Record<string, string>> {
+  const token = await resolveCnbToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
@@ -56,7 +56,7 @@ async function requestJson<T>(
 ): Promise<T | null> {
   try {
     const response = await fetch(apiUrl(path, options.searchParams), {
-      headers: { Accept: 'application/json', ...authHeaders() },
+      headers: { Accept: 'application/json', ...(await authHeaders()) },
       signal: AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS)
     })
     if (!response.ok) {

@@ -3,7 +3,7 @@ import {
   GiteaIntegrationCard
 } from '../../integrations/source-control/token-source-control-integration-cards'
 import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
-import { CnbIntegrationCard } from '../../integrations/source-control/cnb-integration-card'
+import { CnbIntegrationCard } from '../../integrations/source-control/cnb-cli-integration-card'
 import {
   GitHubIntegrationCard,
   GitLabIntegrationCard

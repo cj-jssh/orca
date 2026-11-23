@@ -104,12 +104,18 @@ export type CnbIssueContextResult =
   | { ok: false; error: string; errorCode?: string }
 
 export const CNB_ISSUE_FAILURE_COPY = {
-  authRequired:
-    'CNB is not authenticated. Next step: set ORCA_CNB_TOKEN or connect CNB in Settings > Integrations.',
+  authRequired: 'CNB is not authenticated. Next step: run cnb login in a terminal, then try again.',
+  forbidden:
+    'The CNB token lacks permission for this action. Next step: check the token scope in cnb.cool, or run cnb login again.',
   unreachable: 'Could not reach CNB. Check your connection, then try again.',
   rejected: 'CNB rejected the request. Check the repository, issue number, and token permissions.',
   titleRequired: 'Enter an issue title.',
+  titleLength: 'An issue title must be 2 to 255 characters.',
   commentRequired: 'Enter a comment before posting.'
 } as const
+
+/** CNB rejects titles outside this range, so the dialog and the mutation agree on it. */
+export const CNB_ISSUE_TITLE_MIN_LENGTH = 2
+export const CNB_ISSUE_TITLE_MAX_LENGTH = 255
 
 export type CnbIssueFailureCode = keyof typeof CNB_ISSUE_FAILURE_COPY

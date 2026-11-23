@@ -21,12 +21,12 @@ import type { RawCnbPull } from './pull-request-mappers'
 
 const CREATE_REQUEST_TIMEOUT_MS = 60_000
 
-export function isCnbReviewCreationAuthenticated(): boolean {
-  return resolveCnbToken() !== null
+export function isCnbReviewCreationAuthenticated(): Promise<boolean> {
+  return resolveCnbToken().then((token) => token !== null)
 }
 
-function authHeaders(): Record<string, string> {
-  const token = resolveCnbToken()
+async function authHeaders(): Promise<Record<string, string>> {
+  const token = await resolveCnbToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
@@ -56,7 +56,7 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: CNB is not authenticated. Next step: set ORCA_CNB_TOKEN or connect CNB in Settings > Integrations.',
+        'Create PR failed: CNB is not authenticated. Next step: run cnb login in this environment.',
       reason: 'auth_required'
     }
   }
@@ -174,7 +174,7 @@ export async function createCnbPullRequest(
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...authHeaders()
+          ...(await authHeaders())
         },
         body: JSON.stringify(requestBody)
       },

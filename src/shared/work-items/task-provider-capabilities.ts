@@ -44,7 +44,7 @@ export function getTaskProviderProbe(
       if (!Object.hasOwn(preflightStatus, 'cnb')) {
         return 'unsupported'
       }
-      // CNB issues need only its own encrypted token, so `configured` is its "installed".
+      // CNB signs in through its CLI, so `configured` is "cnb is installed", like gh/glab.
       const cnb = preflightStatus.cnb
       return connection(cnb?.configured === true, cnb?.authenticated === true)
     }

@@ -1,15 +1,9 @@
-import { getEnvCnbAuthConfig } from './cnb-auth-config'
-import { loadStoredCnbSecret } from './credential-store'
+import { readCnbCliToken } from './cnb-token'
 
-// Environment auth wins; stored settings are decrypted only for API calls.
-export function resolveCnbToken(): string | null {
-  const env = getEnvCnbAuthConfig()
-  if (env.token) {
-    return env.token
-  }
-  try {
-    return loadStoredCnbSecret({ force: true })?.token ?? null
-  } catch {
-    return null
-  }
+/**
+ * CNB authentication is the `cnb` CLI's, exactly like GitHub's is `gh`'s: Orca never stores its
+ * own CNB token. Whatever `cnb login` saved in `~/.cnb/token` is what CNB requests use.
+ */
+export function resolveCnbToken(): Promise<string | null> {
+  return readCnbCliToken()
 }

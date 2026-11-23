@@ -16,7 +16,8 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-function integrationStatusLabel(
+/** Shared by every CLI-backed provider card, so their status wording cannot drift apart. */
+export function integrationStatusLabel(
   status: 'connected' | 'unavailable' | 'not-installed' | 'not-authenticated' | 'checking',
   t: Translate = translate
 ): string {
@@ -46,7 +47,8 @@ function integrationStatusLabel(
   }
 }
 
-function ProviderAccountScopeDetails({
+/** Shared by the CLI-backed provider cards: the account-scope row plus each provider's details. */
+export function ProviderAccountScopeDetails({
   children
 }: {
   children?: React.ReactNode

@@ -9953,7 +9953,7 @@
           "integrationsLink": "Integrations",
           "30255b39dc": "Task providers",
           "cnbDescription": "Browse cnb.cool issues, file new ones, and start workspaces from them.",
-          "cnbConnectDescription": "Connect CNB with an access token under Integrations so Orca can load and file issues."
+          "cnbConnectDescription": "Install and sign in to the CNB CLI under Integrations so Orca can load and file issues."
         },
         "TerminalAppearanceSection": {
           "a14a427ae4": "Thickness of the pane divider line.",
@@ -11235,21 +11235,16 @@
             "b3efe7ab71": "Azure DevOps integration"
           },
           "cnb": {
-            "decryptFailed": "Could not decrypt the saved CNB token. Reconnect CNB.",
-            "statusFailed": "Could not read the CNB connection status.",
-            "connectedAccount": "{{value0}} · Pull requests, commit statuses, and issues",
-            "connected": "Pull requests, commit statuses, and issues for cnb.cool repositories",
-            "disconnected": "Pull requests, commit statuses, and issues via the CNB OpenAPI.",
-            "envStatus": "Connected via env",
-            "storedStatus": "Connected",
-            "notConfiguredStatus": "Not connected",
-            "disconnect": "Disconnect",
-            "instructions": "Create an access token in cnb.cool (个人设置 → 访问令牌), then paste it here. Set",
-            "instructionsEnv": "instead to share one token with every Orca window.",
-            "tokenPlaceholder": "CNB access token",
-            "tokenLabel": "CNB access token",
-            "connect": "Connect",
-            "tokenEnvName": "ORCA_CNB_TOKEN"
+            "description": "Pull requests, commit statuses, and issues via the",
+            "descriptionTail": "CLI.",
+            "cliName": "cnb",
+            "connectedAccount": "Signed in as {{value0}}",
+            "statusUnavailable": "CNB CLI status is not available in this runtime yet.",
+            "notInstalled": "Install the CNB CLI to enable pull requests, commit statuses, and issues.",
+            "installCli": "Install CNB CLI",
+            "notAuthenticated": "The CNB CLI is installed but not signed in. Run this command in a terminal:",
+            "loginCommand": "cnb login",
+            "recheck": "Re-check"
           }
         },
         "machine": {
@@ -23309,9 +23304,7 @@
         "stackRegistrationUnavailable": "The pull request was created, but GitHub stacks are not available for this repository.",
         "stackRegistrationFailed": "The pull request was created, but GitHub could not add it to the stack. Retry to finish stack registration."
       },
-      "baseHeadTitleRequired": "base branch, head branch, and title are required.",
-      "authRequiredCnb": "CNB is not authenticated. Next step: set ORCA_CNB_TOKEN in this environment, or connect CNB in Settings > Integrations.",
-      "signInHintCnb": "Set ORCA_CNB_TOKEN or connect CNB in Settings > Integrations"
+      "baseHeadTitleRequired": "base branch, head branch, and title are required."
     },
     "variables": {
       "basePrompt": "Orca’s built-in prompt for this action, including the context Orca knows how to gather safely.",

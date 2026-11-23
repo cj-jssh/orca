@@ -105,7 +105,7 @@ export function reviewCopy(provider: HostedReviewProvider): {
       shortLabel: 'PR',
       reviewLabel: 'pull request',
       providerName: 'CNB',
-      authInstruction: 'Set ORCA_CNB_TOKEN or connect CNB in Settings > Integrations'
+      authInstruction: 'Run cnb login'
     }
   }
   if (provider === 'bitbucket') {

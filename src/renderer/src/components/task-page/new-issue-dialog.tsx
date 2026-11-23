@@ -34,6 +34,10 @@ import {
 } from '@/components/ui/select'
 import type { TaskPageAggregationModel } from './use-task-page-aggregation'
 import { getSourceOptions } from './task-page-localized-options'
+import {
+  CNB_ISSUE_TITLE_MAX_LENGTH,
+  CNB_ISSUE_TITLE_MIN_LENGTH
+} from '../../../../shared/cnb/cnb-issues'
 
 type FileTarget = {
   repo: Repo
@@ -106,7 +110,7 @@ export function TaskPageNewIssueDialog({
   const handleSubmit = async (): Promise<void> => {
     const target = selected
     const trimmedTitle = title.trim()
-    if (!target || !trimmedTitle || submitting) {
+    if (!target || !trimmedTitle || submitting || !titleFitsSource(target.provider, trimmedTitle)) {
       return
     }
     setSubmitting(true)
@@ -222,7 +226,12 @@ export function TaskPageNewIssueDialog({
           </Button>
           <Button
             size="sm"
-            disabled={submitting || !selected || title.trim().length === 0}
+            disabled={
+              submitting ||
+              !selected ||
+              title.trim().length === 0 ||
+              !titleFitsSource(selected.provider, title.trim())
+            }
             onClick={() => void handleSubmit()}
           >
             {submitting ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
@@ -237,6 +246,17 @@ export function TaskPageNewIssueDialog({
 type NewIssueFileResult =
   | { ok: true; number: number; url: string | null }
   | { ok: false; error: string }
+
+/**
+ * CNB rejects titles outside 2-255 characters, so the dialog refuses them before a round trip.
+ * GitHub and GitLab impose no such range here, so they stay unchecked.
+ */
+function titleFitsSource(provider: TaskProvider, title: string): boolean {
+  if (provider !== 'cnb') {
+    return true
+  }
+  return title.length >= CNB_ISSUE_TITLE_MIN_LENGTH && title.length <= CNB_ISSUE_TITLE_MAX_LENGTH
+}
 
 /** File one issue through the source the repo's remote answers. */
 async function fileNewIssue(args: {

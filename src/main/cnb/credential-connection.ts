@@ -1,20 +1,9 @@
-import { CNB_API_BASE_URL, getEnvCnbAuthConfig } from './cnb-auth-config'
-import {
-  cnbConnectFailure,
-  type CnbConnectArgs,
-  type CnbConnectResult,
-  type CnbConnectionStatus
-} from '../../shared/cnb/cnb-credentials'
+import { CNB_API_BASE_URL } from './cnb-auth-config'
+import type { CnbConnectionStatus } from '../../shared/cnb/cnb-credentials'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
-import {
-  clearStoredCnbCredential,
-  getCnbCredentialProtection,
-  getStoredCnbMetadata,
-  hasStoredCnbCredential,
-  saveCnbCredential
-} from './credential-store'
+import { readCnbCliToken } from './cnb-token'
 
-export type { CnbConnectArgs, CnbConnectResult, CnbConnectionStatus }
+export type { CnbConnectionStatus }
 
 const VERIFY_TIMEOUT_MS = 6000
 
@@ -60,46 +49,26 @@ export async function fetchCnbUserResult(
   }
 }
 
-export async function connectCnb(input: CnbConnectArgs): Promise<CnbConnectResult> {
-  const token = normalize(input.token)
+/**
+ * Whether the `cnb` CLI is signed in. Like `gh`, CNB's login belongs to its CLI, so Orca reads the
+ * token the CLI already saved and never keeps one of its own.
+ *
+ * Preflight calls this without `resolveAccount`: preflight must stay local, and the account name
+ * is display-only, so it costs a network read only where a human is looking.
+ */
+export async function getCnbConnectionStatus(
+  options: { resolveAccount?: boolean } = {}
+): Promise<CnbConnectionStatus> {
+  const token = await readCnbCliToken()
   if (!token) {
-    return cnbConnectFailure('tokenRequired')
+    return { configured: false, account: null }
   }
+  const account = options.resolveAccount === true ? await readCnbAccount(token) : null
+  return { configured: true, account }
+}
+
+/** Account name is display-only; a failed read must not report the connection as missing. */
+async function readCnbAccount(token: string): Promise<string | null> {
   const result = await fetchCnbUserResult(token)
-  if (!result.ok) {
-    return cnbConnectFailure(result.reason === 'rejected' ? 'rejected' : 'unreachable')
-  }
-  saveCnbCredential(token, result.account)
-  return { ok: true, account: result.account }
-}
-
-export function disconnectCnb(): void {
-  clearStoredCnbCredential()
-}
-
-// Status reads must avoid keychain prompts.
-export function getCnbConnectionStatus(): CnbConnectionStatus {
-  const env = getEnvCnbAuthConfig()
-  if (env.token) {
-    return {
-      configured: true,
-      source: 'environment',
-      account: null,
-      credentialProtection: null
-    }
-  }
-  if (hasStoredCnbCredential()) {
-    return {
-      configured: true,
-      source: 'stored',
-      account: getStoredCnbMetadata()?.account ?? null,
-      credentialProtection: getCnbCredentialProtection()
-    }
-  }
-  return {
-    configured: false,
-    source: 'none',
-    account: null,
-    credentialProtection: null
-  }
+  return result.ok ? result.account : null
 }

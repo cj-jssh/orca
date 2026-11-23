@@ -1,10 +1,6 @@
 import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../../api-types'
-import type {
-  CnbConnectArgs,
-  CnbConnectResult,
-  CnbConnectionStatus
-} from '../../../shared/cnb/cnb-credentials'
+import type { CnbConnectionStatus } from '../../../shared/cnb/cnb-credentials'
 import type {
   CnbAddIssueCommentArgs,
   CnbAddIssueCommentResult,
@@ -19,12 +15,8 @@ import type {
   CnbUpdateIssueResult
 } from '../../../shared/cnb/cnb-issues'
 
+// No connect/disconnect: CNB signs in through the cnb CLI, exactly like gh for GitHub.
 export const cnbApi = {
-  connect: (args: CnbConnectArgs): Promise<CnbConnectResult> =>
-    ipcRenderer.invoke('cnb:connect', args),
-
-  disconnect: (): Promise<void> => ipcRenderer.invoke('cnb:disconnect'),
-
   status: (): Promise<CnbConnectionStatus> => ipcRenderer.invoke('cnb:status'),
 
   listRepoIssues: (args: CnbRepoIssuesArgs): Promise<CnbIssueListResult> =>

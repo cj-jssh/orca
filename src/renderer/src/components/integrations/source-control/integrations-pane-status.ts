@@ -5,7 +5,8 @@ export type GlabStatus = GhStatus
 export type BitbucketStatus = 'checking' | 'connected' | 'not-configured' | 'not-authenticated'
 export type AzureDevOpsStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
 export type GiteaStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
-export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea'
+export type CnbStatus = GhStatus
+export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea' | 'cnb'
 
 export type PreflightIntegrationStatuses = {
   ghStatus: GhStatus
@@ -18,6 +19,8 @@ export type PreflightIntegrationStatuses = {
   giteaStatus: GiteaStatus
   giteaAccount: string | null
   giteaBaseUrl: string | null
+  cnbStatus: CnbStatus
+  cnbAccount: string | null
 }
 
 type TokenApiPreflightStatus = {
@@ -82,6 +85,13 @@ function bitbucketStatusFromPreflight(status: PreflightStatus['bitbucket']): Bit
   return status.authenticated ? 'connected' : 'not-authenticated'
 }
 
+function cnbStatusFromPreflight(status: PreflightStatus['cnb']): CnbStatus {
+  if (!status?.configured) {
+    return 'not-installed'
+  }
+  return status.authenticated ? 'connected' : 'not-authenticated'
+}
+
 function maybeChecking<T extends string>(
   provider: PreflightRefreshProvider,
   refreshingProviders: ReadonlySet<PreflightRefreshProvider>,
@@ -105,7 +115,9 @@ export function getPreflightIntegrationStatuses(
       azureDevOpsBaseUrl: null,
       giteaStatus: 'checking',
       giteaAccount: null,
-      giteaBaseUrl: null
+      giteaBaseUrl: null,
+      cnbStatus: 'checking',
+      cnbAccount: null
     }
   }
 
@@ -134,6 +146,12 @@ export function getPreflightIntegrationStatuses(
     azureDevOpsBaseUrl: azureDevOps?.baseUrl ?? null,
     giteaStatus: maybeChecking('gitea', refreshingProviders, giteaStatusFromPreflight(gitea)),
     giteaAccount: gitea?.account ?? null,
-    giteaBaseUrl: gitea?.baseUrl ?? null
+    giteaBaseUrl: gitea?.baseUrl ?? null,
+    cnbStatus: maybeChecking(
+      'cnb',
+      refreshingProviders,
+      cnbStatusFromPreflight(preflightStatus.cnb)
+    ),
+    cnbAccount: preflightStatus.cnb?.account ?? null
   }
 }

@@ -8,12 +8,22 @@ import {
 } from '@/i18n/hosted-review-localized-copy'
 
 // Commands and variable names stay untranslated.
-const SIGN_IN_COMMANDS = { github: 'gh auth login', gitlab: 'glab auth login' } as const
+const SIGN_IN_COMMANDS = {
+  github: 'gh auth login',
+  gitlab: 'glab auth login',
+  cnb: 'cnb login'
+} as const
 const SIGN_IN_VARIABLES = {
   'azure-devops': 'ORCA_AZURE_DEVOPS_TOKEN',
-  gitea: 'ORCA_GITEA_TOKEN',
-  cnb: 'ORCA_CNB_TOKEN'
+  gitea: 'ORCA_GITEA_TOKEN'
 } as const
+
+/** Providers whose sign-in is a CLI command rather than a token variable. */
+function isCommandSignInProvider(
+  provider: SupportedHostedReviewCopyProvider
+): provider is keyof typeof SIGN_IN_COMMANDS {
+  return provider === 'github' || provider === 'gitlab' || provider === 'cnb'
+}
 
 export function authRequiredDetail(
   provider: SupportedHostedReviewCopyProvider,
@@ -26,17 +36,11 @@ export function authRequiredDetail(
       'Bitbucket is not authenticated. Next step: connect Bitbucket in Settings > Integrations, or set ORCA_BITBUCKET_* in this environment.'
     )
   }
-  if (provider === 'github' || provider === 'gitlab') {
+  if (isCommandSignInProvider(provider)) {
     return t(
       'sourceControl.createReviewFailure.authRequiredCommand',
       '{{providerName}} is not authenticated. Next step: run {{command}} in this environment.',
       { providerName: copy.providerName, command: SIGN_IN_COMMANDS[provider] }
-    )
-  }
-  if (provider === 'cnb') {
-    return t(
-      'sourceControl.createReviewFailure.authRequiredCnb',
-      'CNB is not authenticated. Next step: set ORCA_CNB_TOKEN in this environment, or connect CNB in Settings > Integrations.'
     )
   }
   return t(
@@ -58,17 +62,11 @@ export function hostedReviewSignInHint(
       'Connect Bitbucket in Settings > Integrations'
     )
   }
-  if (supported === 'github' || supported === 'gitlab') {
+  if (isCommandSignInProvider(supported)) {
     return t(
       'sourceControl.createReviewFailure.signInHintCommand',
       'Run {{command}} in this environment',
       { command: SIGN_IN_COMMANDS[supported] }
-    )
-  }
-  if (supported === 'cnb') {
-    return t(
-      'sourceControl.createReviewFailure.signInHintCnb',
-      'Set ORCA_CNB_TOKEN or connect CNB in Settings > Integrations'
     )
   }
   return t(
