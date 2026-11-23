@@ -170,7 +170,7 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                   provider === 'cnb'
                     ? t(
                         'auto.components.settings.TasksPane.cnbConnectDescription',
-                        'Connect CNB with an access token under Integrations so Orca can load and file issues.'
+                        'Install and sign in to the CNB CLI under Integrations so Orca can load and file issues.'
                       )
                     : undefined
                 }

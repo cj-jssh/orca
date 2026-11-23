@@ -25,7 +25,7 @@ function filePath(id: string): string {
 }
 
 function createCache() {
-  return createIntegrationTokenFileCache({ service: 'CNB', filePath })
+  return createIntegrationTokenFileCache({ service: 'Bitbucket', filePath })
 }
 
 describe('integration token file cache', () => {

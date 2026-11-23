@@ -102,8 +102,3 @@ export async function readCnbCliToken(): Promise<string | null> {
   }
   return token
 }
-
-/** Drop the cache after a login, logout, or a token the API rejected. */
-export function invalidateCnbCliTokenCache(): void {
-  cached = null
-}
