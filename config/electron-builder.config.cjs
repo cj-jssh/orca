@@ -282,6 +282,9 @@ module.exports = {
     '!cloud{,/**/*}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
+    // Why: electron-builder's own output. Packing it would read the archive being written
+    // (self-reference) and stall, so a second run against an existing dist/ hung.
+    '!dist{,/**/*}',
     // Worktree-local Vite dependency caches are development inputs.
     '!.cache/vite{,.lock}{,/**/*}',
     '!docs{,/**/*}',
