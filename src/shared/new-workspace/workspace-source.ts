@@ -1,4 +1,5 @@
 import { branchRefLabel } from '../git/refs/branch-ref-label'
+import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
 import type { WorkspaceLinkedItem as FolderWorkspaceLinkedTask } from '../worktree/types'
 import {
   getLinkedWorkItemSuggestedName,
@@ -46,22 +47,41 @@ export type WorkspaceSourceSelection = {
 
 const GITLAB_ISSUE_PATH_RE = /\/-\/(?:issues|work_items)\//i
 
+/** CNB and Bitbucket serve the same `/-/issues/` path, so the host has to agree as well. */
+function isForeignForgeIssueHost(host: string): boolean {
+  const owner = getPublicForgeProviderForHost(host)
+  return owner !== null && owner !== 'gitlab'
+}
+
 export function isGitLabIssueUrl(url: string): boolean {
   try {
-    return GITLAB_ISSUE_PATH_RE.test(new URL(url).pathname)
+    const parsed = new URL(url)
+    return !isForeignForgeIssueHost(parsed.host) && GITLAB_ISSUE_PATH_RE.test(parsed.pathname)
   } catch {
     return GITLAB_ISSUE_PATH_RE.test(url)
   }
 }
 
+/**
+ * Guess a link's source when the caller did not carry one. The host decides, because CNB and
+ * Bitbucket share GitLab's `/-/issues/<n>` path and must not be reported as GitLab.
+ */
 export function getWorkspaceSourceProvider(item: WorkspaceSourceItemLike): WorkspaceSourceProvider {
   if (item.provider) {
     return item.provider
   }
-  if (item.type === 'mr' || isGitLabIssueUrl(item.url)) {
+  if (item.type === 'mr') {
     return 'gitlab'
   }
-  return 'github'
+  try {
+    const host = new URL(item.url).host
+    if (getPublicForgeProviderForHost(host) === 'cnb') {
+      return 'cnb'
+    }
+  } catch {
+    // An unparseable link falls through to the path-based guesses below.
+  }
+  return isGitLabIssueUrl(item.url) ? 'gitlab' : 'github'
 }
 
 export function buildGitHubWorkspaceSource(item: {

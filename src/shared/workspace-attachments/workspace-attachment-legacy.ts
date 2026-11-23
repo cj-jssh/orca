@@ -63,5 +63,24 @@ export function legacyWorkspaceAttachments(
       taskSourceContext: meta.linkedTaskSourceContext
     })
   }
-  return normalizeWorkspaceAttachments(items)
+  return normalizeWorkspaceAttachments(items).filter(
+    (item) => !isStaleProviderMirror(item, meta.linkedWorkItem)
+  )
+}
+
+/**
+ * Older builds wrote a numbered slot beside `linkedWorkItem` while guessing the provider from the
+ * URL path, so a CNB issue also landed in `linkedGitLabIssue`. The rich identity is authoritative:
+ * drop a slot that names the same item under a different provider, or the card lists it twice.
+ */
+function isStaleProviderMirror(
+  item: WorkspaceAttachment,
+  linkedWorkItem: WorkspaceAttachmentMetadata['linkedWorkItem']
+): boolean {
+  return Boolean(
+    linkedWorkItem &&
+    item.provider !== linkedWorkItem.provider &&
+    item.type === linkedWorkItem.type &&
+    item.number === linkedWorkItem.number
+  )
 }

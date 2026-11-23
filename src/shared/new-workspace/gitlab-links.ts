@@ -1,9 +1,19 @@
 import { isWorkItemLinkQueryTooLarge } from './work-item-link-query-bounds'
+import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
 
 // Use /-/ as the GitLab signal across self-hosted instances and nested groups. Both /issues and modern /work_items name issues;
 // /merge_requests names MRs, regardless of host.
 const GL_ITEM_PATH_RE = /\/(?:issues|work_items|merge_requests)\/(\d+)(?:\/.*)?$/i
 const GL_ITEM_PATH_FULL_RE = /^\/(.+)\/-\/(issues|work_items|merge_requests)\/(\d+)(?:\/.*)?$/i
+
+/**
+ * CNB and Bitbucket also serve `/-/issues/<n>`, so the path alone is not GitLab. Reject a host this
+ * build knows belongs to another forge; an unrecognized host may be a self-hosted GitLab and stays.
+ */
+function isForeignForgeHost(host: string): boolean {
+  const owner = getPublicForgeProviderForHost(host)
+  return owner !== null && owner !== 'gitlab'
+}
 
 export type ProjectSlug = {
   /** GitLab hostname, preserving self-hosted instances from pasted URLs. */
@@ -69,6 +79,10 @@ export function parseGitLabIssueOrMRLink(input: string): {
 
   const match = GL_ITEM_PATH_FULL_RE.exec(url.pathname)
   if (!match) {
+    return null
+  }
+  // Why: cnb.cool and bitbucket.org use the same /-/issues/<n> shape, so the host must agree.
+  if (isForeignForgeHost(url.host)) {
     return null
   }
 

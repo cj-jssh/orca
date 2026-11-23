@@ -269,3 +269,36 @@ describe('workspace attachments', () => {
     expect(result.linkedGitLabMR).toBeNull()
   })
 })
+
+describe('legacy slots beside a rich linked item', () => {
+  // Older builds guessed the provider from the URL path, so a CNB issue also filled linkedGitLabIssue.
+  it('drops a numbered slot that mirrors the linked item under another provider', () => {
+    const items = getWorkspaceAttachments({
+      linkedWorkItem: {
+        provider: 'cnb',
+        type: 'issue',
+        number: 3,
+        title: 'Menu rendering is broken',
+        url: 'https://cnb.cool/group/repo/-/issues/3'
+      },
+      linkedGitLabIssue: 3
+    })
+
+    expect(items).toEqual([expect.objectContaining({ provider: 'cnb', type: 'issue', number: 3 })])
+  })
+
+  it('keeps a numbered slot that names a different item', () => {
+    const items = getWorkspaceAttachments({
+      linkedWorkItem: {
+        provider: 'cnb',
+        type: 'issue',
+        number: 3,
+        title: 'Menu rendering is broken',
+        url: 'https://cnb.cool/group/repo/-/issues/3'
+      },
+      linkedGitLabIssue: 9
+    })
+
+    expect(items).toHaveLength(2)
+  })
+})
