@@ -2972,8 +2972,6 @@
         "noMatchingIssuesLoaded": "Подходящие задачи не загружены.",
         "editReviewersWithCurrent": "Изменить рецензентов: {{value0}}",
         "75a38d7df8": "Данные GitHub временно недоступны. Возможные причины: сбой API, ограничение запросов или отсутствие соединения. Попробуйте чуть позже.",
-        "noGithubSourceDetected": "Источник GitHub не найден для",
-        "noGithubSourceDetectedHint": "Возможно, у проекта нет удалённого репозитория GitHub или источник не удалось определить.",
         "loadPageUnreachable": "Страница {{value0}} выходит за пределы результатов поиска GitHub.",
         "loadPageFailed": "Не удалось загрузить страницу {{value0}} с GitHub.",
         "loadPageNoMoreResults": "На странице {{value0}} больше нет результатов.",

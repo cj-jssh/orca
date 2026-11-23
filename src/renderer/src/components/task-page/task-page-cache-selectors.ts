@@ -159,38 +159,6 @@ export function buildTaskPageRepoSourceState(
   })
 }
 
-export type TaskPageUnresolvedSourceRepo = {
-  repoId: string
-  sourceKey: string
-  label: string
-}
-
-/** Surface fetched both-null sources as unresolved; null means unfetched, and a non-null source can have genuine zero results. */
-export function selectTaskPageUnresolvedSourceRepos(
-  repos: readonly (TaskPageRepoCacheInput & { displayName?: string })[],
-  sourceState: readonly TaskPageRepoSourceState[]
-): TaskPageUnresolvedSourceRepo[] {
-  const stateBySourceKey = new Map(sourceState.map((state) => [state.sourceKey, state]))
-  const unresolved: TaskPageUnresolvedSourceRepo[] = []
-  for (const repo of repos) {
-    const state = stateBySourceKey.get(taskPageRepoSourceKey(repo))
-    if (
-      state?.sources &&
-      !state.sources.ineligible &&
-      !state.sources.issues &&
-      !state.sources.prs &&
-      !state.error
-    ) {
-      unresolved.push({
-        repoId: repo.id,
-        sourceKey: state.sourceKey,
-        label: repo.displayName ?? repo.path
-      })
-    }
-  }
-  return unresolved
-}
-
 export function reconcileTaskPagePagesWithWorkItemsCache(
   pages: TaskPageWorkItemPages,
   entries: readonly (CacheEntry<readonly GitHubWorkItem[]> | undefined)[]

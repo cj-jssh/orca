@@ -2846,8 +2846,6 @@
         "noMatchingIssuesLoaded": "没有加载到匹配的议题",
         "editReviewersWithCurrent": "编辑评审人：{{value0}}",
         "75a38d7df8": "GitHub 数据暂时不可用，其 API 可能已宕机、被限流或无法访问，请稍后重试",
-        "noGithubSourceDetected": "未检测到 GitHub 来源：",
-        "noGithubSourceDetectedHint": "它可能没有 GitHub 远程仓库，或来源无法解析",
         "loadPageUnreachable": "第 {{value0}} 页超出了 GitHub 搜索可返回的范围",
         "loadPageFailed": "无法从 GitHub 加载第 {{value0}} 页",
         "loadPageNoMoreResults": "第 {{value0}} 页没有更多结果",

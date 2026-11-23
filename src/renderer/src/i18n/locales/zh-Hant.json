@@ -2828,8 +2828,6 @@
         "noMatchingIssuesLoaded": "沒有載入到符合的議題。",
         "editReviewersWithCurrent": "編輯審查人：{{value0}}",
         "75a38d7df8": "GitHub 資料暫時無法使用。其 API 可能已當機、受到速率限制或無法連線。請稍後重試。",
-        "noGithubSourceDetected": "未偵測到 GitHub 來源：",
-        "noGithubSourceDetectedHint": "它可能沒有 GitHub 遠端存放庫，或來源無法解析。",
         "loadPageUnreachable": "第 {{value0}} 頁超出了 GitHub 搜尋可回傳的範圍。",
         "loadPageFailed": "無法從 GitHub 載入第 {{value0}} 頁。",
         "loadPageNoMoreResults": "第 {{value0}} 頁沒有更多結果。",

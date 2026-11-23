@@ -2895,8 +2895,6 @@
         "noMatchingIssuesLoaded": "Keine passenden Issues geladen.",
         "editReviewersWithCurrent": "Prüfer bearbeiten: {{value0}}",
         "75a38d7df8": "Die GitHub-Daten sind vorübergehend nicht verfügbar. Die API ist möglicherweise ausgefallen, durch ein Ratenlimit eingeschränkt oder nicht erreichbar. In Kürze erneut versuchen.",
-        "noGithubSourceDetected": "Keine GitHub-Quelle erkannt für",
-        "noGithubSourceDetectedHint": "möglicherweise ist kein GitHub-Remote vorhanden oder die Quelle konnte nicht ermittelt werden.",
         "loadPageUnreachable": "Seite {{value0}} liegt außerhalb der Ergebnisse, die die GitHub-Suche liefern kann.",
         "loadPageFailed": "Seite {{value0}} konnte nicht von GitHub geladen werden.",
         "loadPageNoMoreResults": "Keine weiteren Ergebnisse auf Seite {{value0}}.",

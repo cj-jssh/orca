@@ -40,7 +40,6 @@ export function TaskPageGitHubList({
     githubListRevalidating,
     taskListPositionRef,
     perRepoSourceState,
-    unresolvedSourceRepos,
     retryingSourceKeys,
     handleRetryIssuesFetch,
     activeGithubTaskKind,
@@ -157,40 +156,6 @@ export function TaskPageGitHubList({
             </div>
           )
         })}
-
-      {unresolvedSourceRepos.map((repo) => (
-        // Why: null-source repos render empty like genuine zero — name the repo and offer Retry so a transient resolve blip is recoverable.
-        <div
-          key={`source-unresolved-${repo.repoId}`}
-          role="status"
-          aria-atomic="true"
-          className="flex items-center justify-between gap-3 border-b border-border/50 bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
-        >
-          <span>
-            {t('auto.components.TaskPage.noGithubSourceDetected', 'No GitHub source detected for')}{' '}
-            <span className="font-mono">{repo.label}</span> —{' '}
-            {t(
-              'auto.components.TaskPage.noGithubSourceDetectedHint',
-              'it may have no GitHub remote, or the source could not be resolved.'
-            )}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleRetryIssuesFetch(repo.sourceKey)}
-            disabled={githubListPending || retryingSourceKeys.has(repo.sourceKey)}
-          >
-            {retryingSourceKeys.has(repo.sourceKey) ? (
-              <span className="flex items-center gap-1">
-                <LoaderCircle className="h-3 w-3 animate-spin" />
-                {t('auto.components.TaskPage.5b6b2af943', 'Retrying…')}
-              </span>
-            ) : (
-              t('auto.components.TaskPage.0bfbf62f75', 'Retry')
-            )}
-          </Button>
-        </div>
-      ))}
     </>
   )
 
@@ -199,7 +164,6 @@ export function TaskPageGitHubList({
     tasksError !== null ||
     githubUnavailable ||
     failedCount > 0 ||
-    unresolvedSourceRepos.length > 0 ||
     perRepoSourceState.some((state) => state.error)
 
   return (

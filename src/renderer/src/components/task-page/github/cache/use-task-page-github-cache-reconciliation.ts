@@ -9,7 +9,6 @@ import {
 import {
   type TaskPageRepoSourceState,
   buildTaskPageRepoSourceState,
-  selectTaskPageUnresolvedSourceRepos,
   reconcileTaskPagePagesWithWorkItemsCache
 } from '@/components/task-page/task-page-cache-selectors'
 import { toast } from 'sonner'
@@ -65,11 +64,6 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
     [selectedRepos, sourceDisplayWorkItemsCacheEntries]
   )
 
-  // Unresolved sources otherwise look like genuine zero results; name them and offer Retry.
-  const unresolvedSourceRepos = useMemo(
-    () => selectTaskPageUnresolvedSourceRepos(selectedRepos, perRepoSourceState),
-    [selectedRepos, perRepoSourceState]
-  )
   useEffect(() => {
     // Why not taskSource: GitHub rows load for the merged panel too, so their cache
     // reconciliation cannot depend on GitHub being the tab that happens to be selected.
@@ -141,7 +135,6 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
     handleDialogReviewRequestsChange,
     perRepoSourceState,
     githubSourceDisplayState,
-    unresolvedSourceRepos,
     fellBackToastedRef,
     retryingSourceKeys,
     setRetryingSourceKeys,

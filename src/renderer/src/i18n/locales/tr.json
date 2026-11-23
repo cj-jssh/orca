@@ -2994,8 +2994,6 @@
         "noMatchingIssuesLoaded": "Yüklenen sorunlar arasında eşleşme yok.",
         "editReviewersWithCurrent": "İnceleyenleri düzenle: {{value0}}",
         "75a38d7df8": "GitHub verileri geçici olarak kullanılamıyor. API'si çökmüş, hız sınırına takılmış veya erişilemez olabilir. Lütfen kısa süre sonra tekrar deneyin.",
-        "noGithubSourceDetected": "Şunun için GitHub kaynağı tespit edilemedi:",
-        "noGithubSourceDetectedHint": "GitHub remote'u olmayabilir veya kaynak çözümlenemedi.",
         "loadPageUnreachable": "Sayfa {{value0}}, GitHub aramasının döndürebileceği sınırın ötesinde.",
         "loadPageFailed": "Sayfa {{value0}} GitHub'dan yüklenemedi.",
         "loadPageNoMoreResults": "Sayfa {{value0}}'da başka sonuç yok.",

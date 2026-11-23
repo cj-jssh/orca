@@ -2308,8 +2308,6 @@
         "noMatchingIssuesLoaded": "일치하는 이슈를 불러오지 않았습니다.",
         "editReviewersWithCurrent": "리뷰어 편집: {{value0}}",
         "75a38d7df8": "GitHub 데이터를 일시적으로 사용할 수 없습니다. 해당 API가 다운되었거나, 속도가 제한되었거나, 연결할 수 없을 수 있습니다. 잠시 후 다시 시도해 주세요.",
-        "noGithubSourceDetected": "다음 대상의 GitHub 소스를 찾지 못했습니다:",
-        "noGithubSourceDetectedHint": "GitHub 원격이 없거나 소스를 확인할 수 없습니다.",
         "loadPageUnreachable": "{{value0}} 페이지는 GitHub 검색이 반환할 수 있는 범위를 벗어났습니다.",
         "loadPageFailed": "GitHub에서 {{value0}} 페이지를 불러오지 못했습니다.",
         "loadPageNoMoreResults": "{{value0}} 페이지에 더 이상 결과가 없습니다.",

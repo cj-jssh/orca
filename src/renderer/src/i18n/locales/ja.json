@@ -2814,8 +2814,6 @@
         "noMatchingIssuesLoaded": "一致する Issue がありません。",
         "editReviewersWithCurrent": "レビュアーを編集: {{value0}}",
         "75a38d7df8": "GitHub のデータを一時的に取得できません。API の停止、レート制限、または到達不能が考えられます。しばらくしてから、もう一度お試しください。",
-        "noGithubSourceDetected": "GitHub のソースが見つかりませんでした:",
-        "noGithubSourceDetectedHint": "GitHub のリモートが設定されていないか、ソースを解決できなかった可能性があります。",
         "loadPageUnreachable": "ページ {{value0}} は GitHub 検索が返せる範囲を超えています。",
         "loadPageFailed": "GitHub からページ {{value0}} を読み込めませんでした。",
         "loadPageNoMoreResults": "ページ {{value0}} にはこれ以上結果がありません。",

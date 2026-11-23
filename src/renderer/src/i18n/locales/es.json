@@ -2346,8 +2346,6 @@
         "noMatchingIssuesLoaded": "No se cargaron issues coincidentes.",
         "editReviewersWithCurrent": "Editar revisores: {{value0}}",
         "75a38d7df8": "Los datos de GitHub no están disponibles temporalmente. Su API puede estar caída, limitando las solicitudes o inaccesible. Vuelve a intentarlo en breve.",
-        "noGithubSourceDetected": "No se detectó ninguna fuente GitHub para",
-        "noGithubSourceDetectedHint": "puede que no tenga un remoto de GitHub o que no se haya podido determinar el origen.",
         "loadPageUnreachable": "La página {{value0}} está más allá de lo que la búsqueda de GitHub puede devolver.",
         "loadPageFailed": "No se pudo cargar la página {{value0}} desde GitHub.",
         "loadPageNoMoreResults": "No hay más resultados en la página {{value0}}.",

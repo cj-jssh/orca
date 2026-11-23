@@ -2615,8 +2615,6 @@
         "noMatchingIssuesLoaded": "Aucune issue correspondante n'a été chargée.",
         "editReviewersWithCurrent": "Modifier les reviewers : {{value0}}",
         "75a38d7df8": "Les données GitHub sont temporairement indisponibles. Son API est peut-être en panne, limitée en débit ou injoignable. Réessayez dans quelques instants.",
-        "noGithubSourceDetected": "Aucune source GitHub détectée pour",
-        "noGithubSourceDetectedHint": "il n'a peut-être aucun remote GitHub, ou la source n'a pas pu être résolue.",
         "loadPageUnreachable": "La page {{value0}} dépasse ce que la recherche GitHub peut renvoyer.",
         "loadPageFailed": "La page {{value0}} n'a pas pu être chargée depuis GitHub.",
         "loadPageNoMoreResults": "Aucun autre résultat sur la page {{value0}}.",
